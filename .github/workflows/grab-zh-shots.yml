@@ -1,0 +1,33 @@
+name: Grab Chinese UI Screenshots
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag"
+        default: "zh"
+
+permissions:
+  contents: read
+
+jobs:
+  grab:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps
+        run: sudo apt-get update && sudo apt-get install -y libfreetype-dev libdrm-dev zlib1g-dev imagemagick
+      - name: Build banana-ui host
+        run: make -C ui host -j 4
+      - name: Capture real zh-cn screenshots
+        run: |
+          mkdir -p /tmp/fx /tmp/shots
+          sh ui/tests/fixture.sh /tmp/fx
+          echo 'language = zh-cn' >> /tmp/fx/data/settings.conf
+          printf 'nds/Yellow Planet [!].zip\t14\t45600\t%s\n' "$(date +%s)" > /tmp/fx/data/playstats.tsv
+          ./ui/banana-ui --headless /tmp/shots/ --size 1024x768             --assets ui/assets/rnds --splash ui/assets/splash --banana ui/assets/banana             --systems system/rootfs/etc/banana/systems.conf --roms /tmp/fx/roms --data /tmp/fx/data             --script 'home 0; wait 2400; shot zh-home; press start; wait 800; shot zh-settings; press a; wait 600; shot zh-nds-1; press right; wait 600; shot zh-nds-2; press down; press down; press down; press down; wait 400; shot zh-nds-qr; press b; wait 400; press right; press right; wait 400; shot zh-settings-disp; press a; wait 600; shot zh-display; press b; wait 400; press down; wait 400; shot zh-settings-sys; press a; wait 600; press down; wait 400; shot zh-system-lang'
+          ./ui/banana-ui --headless /tmp/shots/ --size 1024x768             --assets ui/assets/rnds --splash ui/assets/splash --banana ui/assets/banana             --systems system/rootfs/etc/banana/systems.conf --roms /tmp/fx/roms --data /tmp/fx/data             --script 'lib 0 0; wait 2400; shot zh-lib'
+          ls -lh /tmp/shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zh-cn-screenshots
+          path: /tmp/shots/*.png
