@@ -12,8 +12,7 @@
 
 ## 汉化维护信息
 
-- **原译者**：Majirefy
-- **补充与维护**：zhimiao
+- **汉化、补充与维护**：Majirefy、Zhimiao
 - **语言文件位置**：[`ui/assets/lang/zh-cn.tsv`](ui/assets/lang/zh-cn.tsv)
 
 ## 当前更新内容
