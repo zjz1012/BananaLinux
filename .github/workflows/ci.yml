@@ -101,7 +101,6 @@ jobs:
 
   image:
     if: github.event_name == 'workflow_dispatch' && inputs.image
-    needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     strategy:
