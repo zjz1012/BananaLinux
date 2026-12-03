@@ -1,3 +1,5 @@
+> 简体中文汉化维护分支说明请见 [README.zh-CN.md](README.zh-CN.md)
+
 <p align="center">
   <img src="docs/img/readme/banner.png" width="100%" alt="BananaOS on an RG DS Plus, showing play statistics above the system library">
 </p>
