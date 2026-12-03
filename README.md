@@ -4,7 +4,12 @@
 
 # BananaOS（国内简体中文维护分支）
 
-本仓库 Fork 自 [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux)，面向国内用户持续维护与补充 **BananaOS**（适用于 Anbernic RG DS / RG DS Plus 的轻量级双屏 Linux 系统）的**简体中文（`zh-cn`）**界面翻译。
+本仓库 Fork 自 [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux)，面向国内用户持续维护与补充 **BananaOS**（适用于 Anbernic RG DS / RG DS Plus 的轻量级双屏 Linux 系统）的 **简体中文（`zh-cn`）** 界面翻译。
+
+> [!WARNING]
+> **Beta 0.6.0 注意事项**：当前版本基于官方 **Beta 0.6.0** 构建，仍处于 Beta 测试阶段。
+> - 本仓库的 [Releases 页面](https://github.com/zjz1012/BananaLinux/releases/latest) 直接提供了完整全量刷机镜像（`.img.gz`）和离线增量升级包（`.update.tar`），新刷机直接烧录对应机型的 `.img.gz`，已有旧版可直接用 `.update.tar` 升级；
+> - 如遇到开机或系统级异常，请参考 [docs/FIRST-BOOT.md](docs/FIRST-BOOT.md) 收集日志以便排查。
 
 > 原版英文说明请查看 [README.en.md](README.en.md)。
 
@@ -14,11 +19,21 @@
 
 - **汉化、补充与维护**：Majirefy、Zhimiao
 - **语言文件位置**：[`ui/assets/lang/zh-cn.tsv`](ui/assets/lang/zh-cn.tsv)
+- **最新版本下载**：[v0.6.0-zh-cn.1](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0-zh-cn.1)
 
-## 当前更新内容
+## 当前更新内容（v0.6.0-zh-cn.1）
 
-- **同步并补全 PR #211 & PR #233**：补充了设置界面重构后新增/重写的 **242 条**设置说明与选项动态提示（Choice hints），并按掌机小屏阅读习惯进行了精简；
-- **修正 0.5.0 已知问题**：修复了宝可梦伴侣属性克制（`Against {lang}`）、浅红市道馆（`Fuchsia City gym`）、DS 多语言启动说明等误译与笔误，并补齐了上游漏空的翻译条目。
+- **升级至官方 v0.6.0 底子**：同步上游最新特性与修复（包含中文垂直基线对齐修复、拼音首字母搜索等），保持零源码改动；
+- **全模块汉化补全（+1,002 条，共 2,844 条）**：完整补齐 `0.6.0` 新增的扬声器均衡器（Speaker EQ）、DS CPU 速度、整数缩放、Game Boy 配色、GBC 色彩校正、游戏面板主题、RetroAchievements / IGDB、布局主题、文件管理、Bshare、宝可梦伴侣与成就列表等全部界面词条。
+
+## 官方 v0.6.0 主要功能更新
+
+- **修复 RG DS Plus 扬声器静音问题**：功放随音频播放同步启动，菜单待机后再进游戏两侧扬声器都能正常发声（#272 by VektorKnight）；
+- **新增 Nintendo 3DS 专区**：双机型均支持通过 Pocket Native PC 工具套件从自有备份重建的游戏（将套件中的 `Pocket Native` 文件夹复制到 `roms/3ds`）；
+- **Commodore 64 全速运行**：RG DS Plus 上可全速运行 C64，BananaFront 支持 C64 的 50 Hz 刷新率，并支持通过屏幕键盘在 C64 和 ZX Spectrum 游戏中输入；
+- **双屏独立封面设置**：可为全部游戏、单个系统或单个游戏分别指定上屏与下屏的封面来源（libretro、TwilightBoxart 或 IGDB）；
+- **应用商店上新**：新增 Pixelado Party（Pixelado Dev）、Banana Kana（Parzival3971）、EasyCast 与 EasyPSP（artmanul7）、PokeDaisy 及 Pocket Native；
+- **社区反馈修复**：修复暂停菜单中的中日韩（CJK）游戏名显示、RG DS Plus 上 PortMaster 摇杆漂移、拆分互换 A/B 与互换 X/Y、游玩时长排除合盖时间并支持可选排除应用、SuperDrastic 换屏后触控、部分 PortMaster 移植无法启动，以及 `.7z` 格式 DS/N64 游戏支持。
 
 ## 问题反馈与协作
 
@@ -26,4 +41,4 @@
 
 ## 致谢
 
-感谢 [JorreFog](https://github.com/JorreFog) 及所有 BananaLinux 贡献者打造了优秀的双屏掌机系统，感谢 **Majirefy** 完成的早期简体中文翻译基础。本仓库遵循原项目的开源协议。
+感谢 [JorreFog](https://github.com/JorreFog) 及所有 BananaLinux 贡献者打造了优秀的双屏掌机系统，感谢 **Majirefy** 与 **Zhimiao** 共同合作完成简体中文汉化与持续维护。本仓库遵循原项目的开源协议。
