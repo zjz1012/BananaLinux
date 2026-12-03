@@ -1,9 +1,9 @@
 # BananaOS translation: Simplified Chinese(简体中文)
-# Translated by Majirefy.
+# Translated by Majirefy, zhimiao.
 # Made by tools/lang-from-docx.py from BananaOS-0.3.0-translation-zh-cn.doc. Columns: part, context, English, translation.
 #: language = 简体中文
 #: language-en = Simplified Chinese
-#: translated-by = Majirefy
+#: translated-by = Majirefy, zhimiao
 # 2026-10-27: Majirefy's BananaOS-0.5.0-translation.docx merged in: every line it has is theirs now; the draft notes below
 # apply only to the lines it didn't have yet (added after that document was made).
 # 2026-12-03: Majirefy's updated zh-cn.tsv merged in: their revised and newly translated lines, and the Settings
