@@ -40,6 +40,13 @@
 - **应用商店上新**：新增 Pixelado Party（Pixelado Dev）、Banana Kana（Parzival3971）、EasyCast 与 EasyPSP（artmanul7）、PokeDaisy 及 Pocket Native；
 - **社区反馈修复**：修复暂停菜单中的中日韩（CJK）游戏名显示、RG DS Plus 上 PortMaster 摇杆漂移、拆分互换 A/B 与互换 X/Y、游玩时长排除合盖时间并支持可选排除应用、SuperDrastic 换屏后触控、部分 PortMaster 移植无法启动，以及 `.7z` 格式 DS/N64 游戏支持。
 
+## 可选增强外挂（中国区社区适配）
+
+本仓库 [`extras/`](extras/README.md) 目录额外收录了由 **LQ** 制作的两项可选 `/data` 外挂（**零内核/系统分区改动，按需拷贝至 TF 卡即可使用**）：
+
+- **PortMaster 国内防闪退与加速**：[`extras/portmaster-optimize/`](extras/portmaster-optimize/README.md)（解决国内网络打开 PortMaster 闪退及下载超时）；
+- **armhf（32 位）游戏兼容环境**：[`extras/armhf-compat/`](extras/armhf-compat/README.md)（支持运行 32 位 ARM PortMaster 移植游戏）。
+
 ## 问题反馈与协作
 
 如果你在使用过程中发现**漏翻、误译、排版过长或术语不统一**，欢迎直接在 [Issues](https://github.com/zjz1012/BananaLinux/issues) 中提交反馈（附带截图或英文原文更佳），也可以直接发起 Pull Request 共同完善。
