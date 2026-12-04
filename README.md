@@ -20,13 +20,16 @@
 ## 汉化维护信息
 
 - **汉化、补充与维护**：Majirefy、Zhimiao
-- **语言文件位置**：[`ui/assets/lang/zh-cn.tsv`](ui/assets/lang/zh-cn.tsv)
-- **最新版本下载**：[v0.6.0-zh-cn.1](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0-zh-cn.1)
+- **语言文件位置**：
+  - 简体中文：[`ui/assets/lang/zh-cn.tsv`](ui/assets/lang/zh-cn.tsv)
+  - 繁體中文：[`ui/assets/lang/zh-hant.tsv`](ui/assets/lang/zh-hant.tsv)
+- **最新版本下载**：[v0.6.0-zh.2（含简/繁双中文）](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0-zh.2)
 
-## 当前更新内容（v0.6.0-zh-cn.1）
+## 当前更新内容（v0.6.0-zh.2）
 
+- **新增完整繁體中文（`zh-hant`，共 2,844 条）**：覆盖 BananaOS 0.6.0 全部界面模块，逐字比对内置像素字体完成零缺字校验，单镜像同时内置简/繁双中文可自由切换；
 - **升级至官方 v0.6.0 底子**：同步上游最新特性与修复（包含中文垂直基线对齐修复、拼音首字母搜索等），保持零源码改动；
-- **全模块汉化补全（+1,002 条，共 2,844 条）**：完整补齐 `0.6.0` 新增的扬声器均衡器（Speaker EQ）、DS CPU 速度、整数缩放、Game Boy 配色、GBC 色彩校正、游戏面板主题、RetroAchievements / IGDB、布局主题、文件管理、Bshare、宝可梦伴侣与成就列表等全部界面词条。
+- **全模块汉化补全（2,844 条）**：完整补齐 `0.6.0` 新增的扬声器均衡器（Speaker EQ）、DS CPU 速度、整数缩放、Game Boy 配色、GBC 色彩校正、游戏面板主题、RetroAchievements / IGDB、布局主题、文件管理、Bshare、宝可梦伴侣与成就列表等全部界面词条。
 
 ## 官方 v0.6.0 主要功能更新
 
