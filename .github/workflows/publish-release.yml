@@ -46,12 +46,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat <<'EOF' > notes.md
-          ## BananaOS 简体中文维护版（zh-cn）
+          ## BananaOS 简体 / 繁體中文维护版（v0.6.0）
 
-          本版本基于 [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux) 主分支构建，包含最新的简体中文界面翻译：
+          本版本基于 [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux) 官方 **v0.6.0** 构建（零源码改动），单镜像同时内置完整 **简体中文（`zh-cn`）** 与 **繁體中文（`zh-hant`）**：
 
-          - **同步并补全 PR #211 & PR #233**：新增/重写 242 条设置说明与选项动态提示（Choice hints），按掌机小屏阅读习惯精简；
-          - **修正 0.5.0 已知问题**：修复宝可梦伴侣属性克制、浅红市道馆、DS 多语言启动说明等误译与笔误；
+          - **全模块汉化补全（各 2,844 条）**：完整覆盖 `0.6.0` 新增的扬声器均衡器（Speaker EQ）、DS CPU 速度、整数缩放、Game Boy 配色、GBC 色彩校正、游戏面板主题、RetroAchievements / IGDB、布局主题、文件管理、Bshare、宝可梦伴侣与成就列表等全部界面词条；
+          - **新增标准繁體中文（`zh-hant`）**：逐字比对内置像素字体完成零缺字校验，进入系统后可在设置中自由切换简/繁中文；
           - **汉化、补充与维护**：Majirefy、Zhimiao。
 
           ### 更新方法
