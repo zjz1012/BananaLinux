@@ -2,9 +2,11 @@
   <img src="docs/img/readme/banner.png" width="100%" alt="BananaOS on an RG DS Plus, showing play statistics above the system library">
 </p>
 
-# BananaOS（国内简体中文维护分支）
+# BananaOS（国内中文维护分支）
 
-本仓库 Fork 自 [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux)，面向国内用户持续维护与补充 **BananaOS**（适用于 Anbernic RG DS / RG DS Plus 的轻量级双屏 Linux 系统）的 **简体中文（`zh-cn`）** 界面翻译。
+> **语言切换**：**简体中文** | [繁體中文](README.zh-hant.md) | [English](README.en.md)
+
+本仓库 Fork 自 [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux)，面向中文玩家持续维护与补充 **BananaOS**（适用于 Anbernic RG DS / RG DS Plus 的轻量级双屏 Linux 系统）的 **简体中文（`zh-cn`）** 与 **繁體中文（`zh-hant`）** 界面翻译。
 
 > [!WARNING]
 > **Beta 0.6.0 注意事项**：当前版本基于官方 **Beta 0.6.0** 构建，仍处于 Beta 测试阶段。
