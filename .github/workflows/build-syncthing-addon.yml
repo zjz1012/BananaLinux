@@ -19,9 +19,47 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install build tools and arm64 libs
+        run: |
+          sudo dpkg --add-architecture arm64
+          cat <<'EOF' | sudo tee /etc/apt/sources.list.d/arm64.list
+          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports/ noble main universe
+          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports/ noble-updates main universe
+          EOF
+          sudo sed -i 's/^Types: deb$/Types: deb\nArchitectures: amd64/' /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update
+          sudo apt-get install -y jq zip curl g++ g++-aarch64-linux-gnu \
+            libfreetype-dev libdrm-dev libfreetype-dev:arm64 libdrm-dev:arm64 python3-pil
+
+      - name: Build host preview and render screenshots
+        run: |
+          mkdir -p previews
+          g++ -O2 -std=c++17 -DPREVIEW_ONLY extras/syncthing/syncthing-ui.cpp \
+            -I/usr/include/freetype2 -lfreetype -o /tmp/syncthing-ui-preview
+          /tmp/syncthing-ui-preview --preview /tmp/running.ppm running
+          /tmp/syncthing-ui-preview --preview /tmp/stopped.ppm stopped
+          python3 -c '
+          from PIL import Image
+          Image.open("/tmp/running.ppm").save("previews/syncthing-ui-running.png")
+          Image.open("/tmp/stopped.ppm").save("previews/syncthing-ui-stopped.png")
+          '
+          ls -lh previews/
+
+      - name: Upload preview screenshots artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: syncthing-ui-previews
+          path: previews/*.png
+
+      - name: Cross-compile syncthing-ui for aarch64
+        run: |
+          aarch64-linux-gnu-g++ -O2 -std=c++17 extras/syncthing/syncthing-ui.cpp \
+            -I/usr/include/libdrm -I/usr/include/freetype2 \
+            -ldrm -lfreetype -o /tmp/syncthing-ui
+          file /tmp/syncthing-ui
+
       - name: Download official Syncthing linux-arm64 and package
         run: |
-          sudo apt-get update && sudo apt-get install -y jq zip curl
           URL=$(curl -fsSL https://api.github.com/repos/syncthing/syncthing/releases/latest \
             | jq -r '.assets[] | select(.name | test("syncthing-linux-arm64-.*\\.tar\\.gz$")) | .browser_download_url' | head -n1)
           echo "Downloading: $URL"
@@ -30,8 +68,9 @@ jobs:
           tar -xzf /tmp/syncthing.tar.gz -C /tmp/st-extract
           cp /tmp/st-extract/syncthing-linux-arm64-*/syncthing /tmp/st-stage/syncthing/
           cp /tmp/st-extract/syncthing-linux-arm64-*/LICENSE.txt /tmp/st-stage/syncthing/ 2>/dev/null || true
-          cp extras/syncthing/* /tmp/st-stage/syncthing/
-          chmod +x /tmp/st-stage/syncthing/syncthing /tmp/st-stage/syncthing/*.sh
+          cp /tmp/syncthing-ui /tmp/st-stage/syncthing/
+          cp extras/syncthing/start.sh extras/syncthing/stop.sh extras/syncthing/status.sh extras/syncthing/Syncthing.sh extras/syncthing/README.md /tmp/st-stage/syncthing/
+          chmod +x /tmp/st-stage/syncthing/syncthing /tmp/st-stage/syncthing/syncthing-ui /tmp/st-stage/syncthing/*.sh
           (cd /tmp/st-stage && zip -r "$GITHUB_WORKSPACE/out/syncthing-addon.zip" syncthing/)
           ls -lh out/
 
