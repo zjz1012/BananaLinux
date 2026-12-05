@@ -1,0 +1,97 @@
+name: Build & Publish Extras
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag for extras (e.g. extras-v1)"
+        required: false
+        default: "extras-v1"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-extras:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install qemu-user-static and debootstrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user-static binfmt-support debootstrap zip
+
+      - name: Build Ubuntu 24.04 armhf 32-bit runtime libraries
+        run: |
+          ROOTFS=/tmp/ubuntu-armhf
+          sudo mkdir -p "$ROOTFS"
+          sudo debootstrap --arch=armhf --variant=minbase noble "$ROOTFS" http://ports.ubuntu.com/ubuntu-ports/
+          sudo chroot "$ROOTFS" /bin/bash -e -c '
+            cat > /etc/apt/sources.list <<EOF
+          deb http://ports.ubuntu.com/ubuntu-ports/ noble main universe
+          deb http://ports.ubuntu.com/ubuntu-ports/ noble-updates main universe
+          EOF
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y --no-install-recommends \
+              libegl1 libgles2 libgl1 libglvnd0 libsdl2-2.0-0 \
+              libasound2t64 libstdc++6 libdrm2 libgl1-mesa-dri
+          '
+          ls -lh "$ROOTFS/usr/lib/arm-linux-gnueabihf/dri/panfrost_dri.so" \
+                 "$ROOTFS/usr/lib/arm-linux-gnueabihf/libEGL_mesa.so.0" \
+                 "$ROOTFS/lib/ld-linux-armhf.so.3"
+
+      - name: Package extras archives
+        run: |
+          mkdir -p out
+          # 1. portmaster-optimize.zip
+          (cd extras && zip -r ../out/portmaster-optimize.zip portmaster-optimize/)
+
+          # 2. armhf-compat-full.tar.gz (scripts + 32-bit runtime libs)
+          STAGE=/tmp/armhf-stage/a32
+          sudo mkdir -p "$STAGE/lib" "$STAGE/glvnd" "$STAGE/src" "$STAGE/tools"
+          sudo cp -a extras/armhf-compat/scripts/mkroot.sh \
+                     extras/armhf-compat/scripts/bindusr.sh \
+                     extras/armhf-compat/scripts/launch.sh \
+                     extras/armhf-compat/scripts/asound.conf "$STAGE/"
+          sudo cp -a extras/armhf-compat/scripts/50_mesa.json "$STAGE/glvnd/"
+          sudo cp -a extras/armhf-compat/src/a32kms.c "$STAGE/src/"
+          sudo cp -a extras/armhf-compat/tools/eglinfo "$STAGE/tools/"
+          sudo cp -a extras/armhf-compat/lib/* "$STAGE/lib/"
+          sudo cp -a extras/armhf-compat/README.md "$STAGE/"
+          sudo cp -aL /tmp/ubuntu-armhf/usr/lib/arm-linux-gnueabihf "$STAGE/lib/"
+          sudo cp -aL /tmp/ubuntu-armhf/lib/ld-linux-armhf.so.3 "$STAGE/lib/"
+          sudo tar -czf out/armhf-compat-full.tar.gz -C /tmp/armhf-stage a32
+          sudo chown -R "$USER:$USER" out
+          (cd out && sha256sum portmaster-optimize.zip armhf-compat-full.tar.gz > SHA256SUMS-extras.txt)
+          ls -lh out/
+
+      - name: Publish Extras Release (non-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.tag || 'extras-v1' }}"
+          cat <<'EOF' > notes.md
+          ## BananaOS 中文社区可选增强外挂包（Extras）
+
+          本 Release 提供开箱即用的 `/data` 外挂压缩包（**零内核、零系统分区改动**），外挂原作者：**LQ**。
+
+          ### 文件说明
+          - **`portmaster-optimize.zip`**（推荐所有国内玩家）：PortMaster 国内网络防闪退与 GitHub 镜像加速，解压后按包内 `README.md` 拷贝到 TF 卡即可。
+          - **`armhf-compat-full.tar.gz`**（进阶折腾向）：完整 32 位 ARM 兼容环境（已内置 Ubuntu 24.04 armhf + Mesa Panfrost + SDL2 + ALSA 32 位运行库与全部脚本），解压到 TF 卡 `/data/` 后按 `a32/README.md` 执行 `sh /data/a32/mkroot.sh` 即可。
+
+          > 注：本页为可选外挂扩展包，**不含系统固件**；系统固件请前往主 Release 页面下载。
+          EOF
+          if gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber -R "${{ github.repository }}"
+            gh release edit "$TAG" --notes-file notes.md --latest=false -R "${{ github.repository }}"
+          else
+            gh release create "$TAG" out/* \
+              -R "${{ github.repository }}" \
+              --title "BananaOS 中文社区可选外挂包 ($TAG)" \
+              --notes-file notes.md \
+              --latest=false
+          fi
