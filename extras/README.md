@@ -1,7 +1,7 @@
 # BananaOS 中文社区可选增强外挂（Extras）
 
 本目录收录面向国内玩家的可选 `/data` 外挂（**不改内核、不改系统分区**，刷机升级后依然有效）。
-- **外挂原作者**：**LQ**
+- **外挂作者**：`portmaster-optimize` & `armhf-compat`（**LQ**）、`syncthing` 外挂版（**Zhimiao**）
 - **打包下载页**：[Releases — extras-v1](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1)
 
 ---
