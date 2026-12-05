@@ -23,3 +23,13 @@
   2. 电脑 SSH 连上掌机执行一次 `sh /data/a32/mkroot.sh` 初始化，之后通过 `sh /data/a32/launch.sh` 启动 32 位移植游戏。
 
 > 详细技术文档见 [armhf-compat/README.md](armhf-compat/README.md)。
+
+---
+
+## 3. Syncthing 跨设备同步存档（纯 `/data` 外挂版）
+- **下载**：[syncthing-addon.zip](https://github.com/zjz1012/BananaLinux/releases/download/extras-v1/syncthing-addon.zip)（已内置官方 ARM64 版 Syncthing）
+- **怎么用**：
+  1. 解压得到 `syncthing` 文件夹，整个复制到 TF 卡数据分区根目录（即掌机内的 **`/data/syncthing/`**）；
+  2. SSH 连掌机执行 `sh /data/syncthing/start.sh`，再用手机/电脑浏览器打开 **`http://掌机IP:8384`** 即可配对同步 `/data/saves`。
+
+> 详细命令见 [syncthing/README.md](syncthing/README.md)。

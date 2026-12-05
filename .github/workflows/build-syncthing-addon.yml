@@ -1,0 +1,43 @@
+name: Build & Publish Syncthing Add-on
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Target extras release tag (default: extras-v1)"
+        required: false
+        default: "extras-v1"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-syncthing:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download official Syncthing linux-arm64 and package
+        run: |
+          sudo apt-get update && sudo apt-get install -y jq zip curl
+          URL=$(curl -fsSL https://api.github.com/repos/syncthing/syncthing/releases/latest \
+            | jq -r '.assets[] | select(.name | test("syncthing-linux-arm64-.*\\.tar\\.gz$")) | .browser_download_url' | head -n1)
+          echo "Downloading: $URL"
+          curl -fL "$URL" -o /tmp/syncthing.tar.gz
+          mkdir -p /tmp/st-extract /tmp/st-stage/syncthing out
+          tar -xzf /tmp/syncthing.tar.gz -C /tmp/st-extract
+          cp /tmp/st-extract/syncthing-linux-arm64-*/syncthing /tmp/st-stage/syncthing/
+          cp /tmp/st-extract/syncthing-linux-arm64-*/LICENSE.txt /tmp/st-stage/syncthing/ 2>/dev/null || true
+          cp extras/syncthing/* /tmp/st-stage/syncthing/
+          chmod +x /tmp/st-stage/syncthing/syncthing /tmp/st-stage/syncthing/*.sh
+          (cd /tmp/st-stage && zip -r "$GITHUB_WORKSPACE/out/syncthing-addon.zip" syncthing/)
+          ls -lh out/
+
+      - name: Upload syncthing-addon.zip to extras Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.tag || 'extras-v1' }}"
+          gh release upload "$TAG" out/syncthing-addon.zip --clobber -R "${{ github.repository }}"
