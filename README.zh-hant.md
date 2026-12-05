@@ -22,13 +22,16 @@
 - **語言檔案位置**：
   - 繁體中文：[`ui/assets/lang/zh-hant.tsv`](ui/assets/lang/zh-hant.tsv)
   - 簡體中文：[`ui/assets/lang/zh-cn.tsv`](ui/assets/lang/zh-cn.tsv)
-- **最新版本下載**：[Releases（v0.6.0-zh.2）](https://github.com/zjz1012/BananaLinux/releases/latest)
+- **最新版本下載**：
+  - 增量升級包（按需更新）：[v0.6.0.1-zh.1（適配上游遷移 HTTP 301）](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0.1-zh.1)
+  - 完整刷機映像檔：[v0.6.0-zh.2（含簡／繁雙中文）](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0-zh.2)
+  - 可選增強外掛包：[extras-v1（PortMaster 加速 / 32 位元相容 / Syncthing）](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1)
 
-## 目前更新內容（v0.6.0-zh.2）
+## 目前更新內容（v0.6.0.1-zh.1）
 
-- **新增完整繁體中文（`zh-hant`，共 2,844 條）**：涵蓋 BananaOS 0.6.0 全部介面模組，並逐字比對內建像素字體完成零缺字校驗；
-- **升級至官方 v0.6.0 基底**：同步上游最新特性與修復（包含中文垂直基線對齊修復、拼音首字母搜尋等），保持零原始碼改動；
-- **全模組漢化補齊（2,844 條）**：完整覆蓋 `0.6.0` 新增的喇叭等化器（Speaker EQ）、DS CPU 速度、整數縮放、Game Boy 配色、GBC 色彩校正、遊戲面板主題、RetroAchievements / IGDB、版面主題、檔案管理、Bshare、寶可夢伴侶與成就清單等全部介面詞條。
+- **同步上游 v0.6.0.1（僅提供 `.update.tar` 升級包，按需更新）**：修復線上更新器跟隨上游倉庫遷往 `Bananalinux` 組織時的 `HTTP 301` 重新導向問題，其餘功能與漢化與 `v0.6.0-zh.2` 一致；
+- **完整簡／繁雙中文（各 2,844 條）**：涵蓋 BananaOS 0.6.0 全部介面模組，逐字比對內建像素字體完成零缺字校驗，單系統同時內建簡／繁雙中文可自由切換；
+- **新增 3 項可選 `/data` 增強外掛**：零核心／系統分區改動，詳見下方「可選增強外掛」。
 
 ## 官方 v0.6.0 主要功能更新
 
@@ -41,10 +44,11 @@
 
 ## 可選增強外掛（社群適配）
 
-本倉庫 [`extras/`](extras/README.md) 目錄額外收錄了由 **LQ** 製作的兩項可選 `/data` 外掛（**零核心／系統分區改動，按需複製至記憶卡即可使用**）：
+本倉庫 [`extras/`](extras/README.md) 目錄與 [extras-v1 發佈頁](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1) 收錄了三項可選 `/data` 外掛（**零核心／系統分區改動，解壓複製至記憶卡即可使用**）：
 
-- **PortMaster 防閃退與鏡像加速**：[`extras/portmaster-optimize/`](extras/portmaster-optimize/README.md)（解決 GitHub 連線逾時導致 PortMaster 閃退與下載緩慢問題）；
-- **armhf（32 位元）遊戲相容環境**：[`extras/armhf-compat/`](extras/armhf-compat/README.md)（支援運行 32 位元 ARM PortMaster 移植遊戲）。
+- **PortMaster 防閃退與鏡像加速**（作者：**LQ**，推薦所有玩家）：[`extras/portmaster-optimize/`](extras/portmaster-optimize/README.md)（解決 GitHub 連線逾時導致 PortMaster 閃退與下載緩慢問題）；
+- **armhf（32 位元）遊戲相容環境**（作者：**LQ**，進階折騰向）：[`extras/armhf-compat/`](extras/armhf-compat/README.md)（已打包完整 Ubuntu 24.04 armhf 32 位元執行庫，支援運行 32 位元 ARM 移植遊戲）；
+- **Syncthing 跨裝置同步存檔**（製作人：**Zhimiao**，純 `/data` 外掛版）：[`extras/syncthing/`](extras/syncthing/README.md)（內建官方 ARM64 版 Syncthing，瀏覽器開啟 `掌機IP:8384` 即可多裝置同步遊戲存檔）。
 
 ## 問題回報與協作
 
