@@ -7,13 +7,18 @@ on:
         required: true
         type: string
       tag:
-        description: "Release tag (e.g. v0.5.3.6-zh-cn.1)"
+        description: "Release tag (e.g. v0.6.0.1-zh.1)"
         required: true
         type: string
       title:
         description: "Release title"
         required: true
         type: string
+      update_only:
+        description: "Publish only .update.tar packages (no .img.gz full images)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -34,24 +39,51 @@ jobs:
       - name: Prepare assets and SHA256SUMS
         run: |
           mkdir -p out
-          cp release-files/banana-rgds/* out/
-          cp release-files/banana-rgds-plus/* out/
-          cd out
-          sha256sum banana-rgds-*.update.tar banana-rgds.img.gz > SHA256SUMS-rgds.txt
-          sha256sum banana-rgds-plus-*.update.tar banana-rgds-plus.img.gz > SHA256SUMS-rgds-plus.txt
+          if [ "${{ inputs.update_only }}" = "true" ]; then
+            cp release-files/banana-rgds/*.update.tar out/
+            cp release-files/banana-rgds-plus/*.update.tar out/
+            cd out
+            sha256sum banana-rgds-*.update.tar > SHA256SUMS-rgds.txt
+            sha256sum banana-rgds-plus-*.update.tar > SHA256SUMS-rgds-plus.txt
+          else
+            cp release-files/banana-rgds/* out/
+            cp release-files/banana-rgds-plus/* out/
+            cd out
+            sha256sum banana-rgds-*.update.tar banana-rgds.img.gz > SHA256SUMS-rgds.txt
+            sha256sum banana-rgds-plus-*.update.tar banana-rgds-plus.img.gz > SHA256SUMS-rgds-plus.txt
+          fi
           ls -lh
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cat <<'EOF' > notes.md
-          ## BananaOS 简体 / 繁體中文维护版（v0.6.0）
+          if [ "${{ inputs.update_only }}" = "true" ]; then
+            cat <<'EOF' > notes.md
+          ## BananaOS v0.6.0.1 简体 / 繁體中文增量升级包（按需更新）
 
-          本版本基于 [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux) 官方 **v0.6.0** 构建（零源码改动），单镜像同时内置完整 **简体中文（`zh-cn`）** 与 **繁體中文（`zh-hant`）**：
+          本版本基于上游官方 **v0.6.0.1** 构建（零源码改动），内置完整 **简体中文（`zh-cn`）** 与 **繁體中文（`zh-hant`）**（各 2,844 条）。
 
-          - **全模块汉化补全（各 2,844 条）**：完整覆盖 `0.6.0` 新增的扬声器均衡器（Speaker EQ）、DS CPU 速度、整数缩放、Game Boy 配色、GBC 色彩校正、游戏面板主题、RetroAchievements / IGDB、布局主题、文件管理、Bshare、宝可梦伴侣与成就列表等全部界面词条；
-          - **新增标准繁體中文（`zh-hant`）**：逐字比对内置像素字体完成零缺字校验，进入系统后可在设置中自由切换简/繁中文；
+          ### 本轮更新原因（用户可按需更新）
+          - **适配上游组织迁移（HTTP 301 重定向）**：官方仓库即将从 `JorreFog/BananaLinux` 迁移至 **`Bananalinux`** 组织。`0.6.0` 及更早版本的在线更新器无法跟随迁移后的 `HTTP 301` 重定向；`0.6.0.1` 仅修复了此问题，使系统在线检查更新在迁移后仍能正常工作。
+          - **其他功能与汉化内容与 `v0.6.0-zh.2` 完全一致**，无需重复全量刷机，按需升级即可。
+
+          ### 更新方法（本页仅提供 `.update.tar` 升级包）
+          - **已有 BananaOS 系统**：下载对应机型的 `.update.tar` 文件，复制到存储卡的 **`banana/updates/`** 目录，在掌机中进入 **设置 → 系统 → 更新** 即可无损升级（游戏、存档与设置全部保留）；
+          - **全新刷机**：请先前往 [v0.6.0-zh.2](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0-zh.2) 下载对应机型的 `.img.gz` 完整镜像写入 TF 卡，再按需刷入本页升级包。
+
+          ### 机型说明
+          - `banana-rgds-*`：适用于 **Anbernic RG DS**
+          - `banana-rgds-plus-*`：适用于 **Anbernic RG DS Plus**
+
+          - **汉化、补充与维护**：Majirefy、Zhimiao。
+          EOF
+          else
+            cat <<'EOF' > notes.md
+          ## BananaOS 简体 / 繁體中文维护版
+
+          本版本基于 [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux) 官方主分支构建（零源码改动），单镜像同时内置完整 **简体中文（`zh-cn`）** 与 **繁體中文（`zh-hant`）**（各 2,844 条）。
+
           - **汉化、补充与维护**：Majirefy、Zhimiao。
 
           ### 更新方法
@@ -62,4 +94,8 @@ jobs:
           - `banana-rgds-*`：适用于 **Anbernic RG DS**
           - `banana-rgds-plus-*`：适用于 **Anbernic RG DS Plus**
           EOF
-          gh release create "${{ inputs.tag }}" out/*             -R "${{ github.repository }}"             --title "${{ inputs.title }}"             --notes-file notes.md
+          fi
+          gh release create "${{ inputs.tag }}" out/* \
+            -R "${{ github.repository }}" \
+            --title "${{ inputs.title }}" \
+            --notes-file notes.md
