@@ -59,8 +59,10 @@ jobs:
           file /tmp/syncthing-ui
 
       - name: Download official Syncthing linux-arm64 and package
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          URL=$(curl -fsSL https://api.github.com/repos/syncthing/syncthing/releases/latest \
+          URL=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/syncthing/syncthing/releases/latest \
             | jq -r '.assets[] | select(.name | test("syncthing-linux-arm64-.*\\.tar\\.gz$")) | .browser_download_url' | head -n1)
           echo "Downloading: $URL"
           curl -fL "$URL" -o /tmp/syncthing.tar.gz
