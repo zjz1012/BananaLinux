@@ -28,8 +28,8 @@
 
 ## 3. Syncthing 跨设备同步存档（纯 `/data` 外挂版）
 - **下载**：[syncthing-addon.zip](https://github.com/zjz1012/BananaLinux/releases/download/extras-v1/syncthing-addon.zip)（已内置官方 ARM64 版 Syncthing）
-- **怎么用**：
-  1. 解压得到 `syncthing` 文件夹，整个复制到 TF 卡数据分区根目录（即掌机内的 **`/data/syncthing/`**）；
-  2. SSH 连掌机执行 `sh /data/syncthing/start.sh`，再用手机/电脑浏览器打开 **`http://掌机IP:8384`** 即可配对同步 `/data/saves`。
+- **怎么用（免 SSH）**：
+  1. 解压得到 `syncthing` 文件夹复制到 TF 卡数据分区根目录（`/data/syncthing/`），并把其中的 `Syncthing.sh` 复制到 `roms/ports/`；
+  2. 在掌机 **Ports** 列表点一下 `Syncthing` 开启（再点一下关闭），手机/电脑浏览器打开 **`http://掌机IP:8384`** 即可配对同步 `/data/saves`。
 
 > 详细命令见 [syncthing/README.md](syncthing/README.md)。
