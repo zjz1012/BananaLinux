@@ -174,7 +174,7 @@ static void renderUI(Canvas &cv, Font &font, const State &st) {
     if (!st.compatible) {
         cv.fillRoundRect(68, 150, 196, 36, 18, 0x4C1D24);
         cv.strokeRoundRect(68, 150, 196, 36, 18, 2, 0xF7768E);
-        font.draw(cv, "⚠ 版本不兼容", 166, 157, 18, 0xF7768E, true);
+        font.draw(cv, "! 版本不兼容", 166, 157, 18, 0xF7768E, true);
     } else if (st.enabled) {
         cv.fillRoundRect(68, 150, 196, 36, 18, 0x1F4D3A);
         cv.strokeRoundRect(68, 150, 196, 36, 18, 2, 0x4FD6BE);
@@ -186,7 +186,7 @@ static void renderUI(Canvas &cv, Font &font, const State &st) {
     }
 
     // Version badge
-    std::string verText = "当前系统: " + st.version + (st.compatible ? "  (✓ 支持)" : "  (仅支持 0.6.0 / 0.6.0.1)");
+    std::string verText = "当前系统: " + st.version + (st.compatible ? "  (支持)" : "  (仅支持 0.6.0 / 0.6.0.1)");
     font.draw(cv, verText, 282, 159, 15, st.compatible ? 0x9ECE6A : 0xF7768E);
 
     // Info box
