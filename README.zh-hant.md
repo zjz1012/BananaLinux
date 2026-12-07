@@ -44,11 +44,12 @@
 
 ## 可選增強外掛（社群適配）
 
-本倉庫 [`extras/`](extras/README.md) 目錄與 [extras-v1 發佈頁](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1) 收錄了三項可選 `/data` 外掛（**零核心／系統分區改動，解壓複製至記憶卡即可使用**）：
+本倉庫 [`extras/`](extras/README.md) 目錄與 [extras-v1 發佈頁](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1) 收錄了四項可選 `/data` 外掛（**零核心／系統分區改動，解壓複製至記憶卡即可使用**）：
 
 - **PortMaster 防閃退與鏡像加速**（作者：**LQ**，推薦所有玩家）：[`extras/portmaster-optimize/`](extras/portmaster-optimize/README.md)（解決 GitHub 連線逾時導致 PortMaster 閃退與下載緩慢問題）；
 - **armhf（32 位元）遊戲相容環境**（作者：**LQ**，進階折騰向）：[`extras/armhf-compat/`](extras/armhf-compat/README.md)（已打包完整 Ubuntu 24.04 armhf 32 位元執行庫，支援運行 32 位元 ARM 移植遊戲）；
-- **Syncthing 跨裝置同步存檔**（製作人：**Zhimiao**，純 `/data` 外掛版）：[`extras/syncthing/`](extras/syncthing/README.md)（內建官方 ARM64 版 Syncthing，瀏覽器開啟 `掌機IP:8384` 即可多裝置同步遊戲存檔）。
+- **Syncthing 跨裝置同步存檔**（製作人：**Zhimiao**，純 `/data` 外掛版，附像素風圖形開關）：[`extras/syncthing/`](extras/syncthing/README.md)（內建官方 ARM64 版 Syncthing，瀏覽器開啟 `掌機IP:8384` 即可多裝置同步遊戲存檔）；
+- **完整拼音輸入法熱載入外掛**（核心作者：**LQ**，圖形開關與版本安全鎖：**Zhimiao**，適用 0.6.0 / 0.6.0.1）：[`extras/pinyin-loader/`](extras/pinyin-loader/README.md)（免刷機、免 SSH，於 Ports 開啟像素風開關一鍵啟用／還原原版，內建版本校驗防升級黑屏）。
 
 ## 問題回報與協作
 
