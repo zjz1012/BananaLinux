@@ -1,0 +1,8 @@
+#!/bin/sh
+# Syncthing save sync toggle UI (built-in app entry)
+mkdir -p /data/syncthing
+for f in start.sh stop.sh status.sh; do
+    [ -f "/data/syncthing/$f" ] || cp "/usr/share/banana/syncthing/$f" "/data/syncthing/$f"
+done
+chmod +x /data/syncthing/start.sh /data/syncthing/stop.sh /data/syncthing/status.sh 2>/dev/null || true
+exec /usr/bin/syncthing-ui

@@ -44,6 +44,9 @@ banana-ui: $(SRC) $(wildcard src/*.h src/fetch/*.h rnds/*.h) $(RC_OBJ)
 
 # box art, title screens, genres and years from libretro's free collections, TwilightBoxart and IGDB (Settings and the
 # first-time setup)
+syncthing-ui: ../extras/syncthing/syncthing-ui.cpp
+	$(CXX) -O2 -std=c++17 $< $(shell $(PKG_CONFIG) --cflags --libs libdrm freetype2) -o $@
+
 banana-scrape: src/scrape.cpp src/boxart_pick.h src/boxart_zh.h src/json.cpp src/json.h
 	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ src/scrape.cpp src/json.cpp -lpthread -ldl
 
@@ -152,6 +155,9 @@ install:
 	mkdir -p $(DESTDIR)/usr/share/banana/speaker-eq
 	cp -r assets/speaker-eq/. $(DESTDIR)/usr/share/banana/speaker-eq/
 	install -D -m 755 banana-scrape $(DESTDIR)/usr/bin/banana-scrape
+	install -D -m 755 syncthing-ui $(DESTDIR)/usr/bin/syncthing-ui
+	mkdir -p $(DESTDIR)/usr/share/banana/apps/syncthing
+	touch $(DESTDIR)/usr/share/banana/apps/syncthing/Syncthing.app
 	install -D -m 644 assets/boxart-zh.tsv $(DESTDIR)/usr/share/banana/boxart-zh.tsv
 	install -D -m 644 assets/ime.dict $(DESTDIR)/usr/share/banana/ime.dict
 	install -D -m 755 banana-sync $(DESTDIR)/usr/bin/banana-sync
@@ -175,7 +181,7 @@ install:
 
 clean:
 	rm -rf rc-obj
-	rm -f banana-ui banana-leaseshim.so libasound_module_pcm_banana_eq.so banana-scrape banana-sync banana-bshare banana-fetch tests/pokemon-test tests/gamecomp-test tests/input-test tests/wav-test tests/eq-test tests/lang-raw-test tests/lang-test tests/complink-test tests/nds-pages-test tests/nds-rom-test tests/nds-rom-dump tests/nds-ram-test tests/nds-logic-test tests/nds-romfile-test tests/nds-townmap-test tests/gba-live-test tests/gba-pages-test tests/gba-rom-test tests/gba-items-gen tests/soft-base-test tests/gba-exp-test tests/gba-expitems-gen tests/gba-hidden-items tests/ach-test tests/boxart-pick-test tests/gbarun-test tests/settings-test tests/playtime-test tests/away-test
+	rm -f banana-ui banana-leaseshim.so libasound_module_pcm_banana_eq.so banana-scrape syncthing-ui banana-sync banana-bshare banana-fetch tests/pokemon-test tests/gamecomp-test tests/input-test tests/wav-test tests/eq-test tests/lang-raw-test tests/lang-test tests/complink-test tests/nds-pages-test tests/nds-rom-test tests/nds-rom-dump tests/nds-ram-test tests/nds-logic-test tests/nds-romfile-test tests/nds-townmap-test tests/gba-live-test tests/gba-pages-test tests/gba-rom-test tests/gba-items-gen tests/soft-base-test tests/gba-exp-test tests/gba-expitems-gen tests/gba-hidden-items tests/ach-test tests/boxart-pick-test tests/gbarun-test tests/settings-test tests/playtime-test tests/away-test
 
 .PHONY: host install clean
 
