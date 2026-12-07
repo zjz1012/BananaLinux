@@ -39,13 +39,13 @@ def entries():
             m = re.search(r'"name"\s*:\s*"([^"]*)"', text)
             if f.name == "descriptions.json":
                 continue
-            e = {"name": m.group(1) if m else f.stem, "file": str(f.relative_to(ROOT)), "json": text,
+            e = {"name": m.group(1) if m else f.stem, "file": f.relative_to(ROOT).as_posix(), "json": text,
                  "group": "premade" if d == PREMADE else "example"}
             if f.stem in desc:
                 e["description"] = desc[f.stem]
             thumb = PREMADE / "thumbs" / (f.stem + ".jpg")
             if thumb.exists():
-                e["thumb"] = str(thumb.relative_to(HERE))
+                e["thumb"] = thumb.relative_to(HERE).as_posix()
             out.append(e)
     return out
 
@@ -60,10 +60,16 @@ def main():
         "  if (typeof module !== \"undefined\" && module.exports) module.exports = TEMPLATES;\n"
         "  global.BananaTemplates = TEMPLATES;\n"
         "})(typeof globalThis !== \"undefined\" ? globalThis : this);\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
     print("wrote %s (%d templates)" % (OUT.relative_to(ROOT), len(entries())))
-    docs = [{"id": i, "title": t, "file": str(f.relative_to(ROOT)), "text": f.read_text(encoding="utf-8")}
+    docs = [{"id": i, "title": t, "file": f.relative_to(ROOT).as_posix(), "text": f.read_text(encoding="utf-8")}
             for i, t, f in GUIDES if f.exists()]
+    for doc in docs:
+        doc["translations"] = {}
+        for locale in ("zh-Hans", "zh-Hant"):
+            source = HERE / "locales" / locale / (doc["id"] + ".md")
+            if source.exists():
+                doc["translations"][locale] = source.read_text(encoding="utf-8")
     body = ",\n".join("  " + json.dumps(d, ensure_ascii=False) for d in docs)
     GUIDE.write_text(
         "// Banana Theme Studio: the theme guides, inlined so Guide works with no server and from file://. Generated\n"
@@ -72,7 +78,7 @@ def main():
         "  if (typeof module !== \"undefined\" && module.exports) module.exports = GUIDES;\n"
         "  global.BananaGuides = GUIDES;\n"
         "})(typeof globalThis !== \"undefined\" ? globalThis : this);\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
     print("wrote %s (%d guides)" % (GUIDE.relative_to(ROOT), len(docs)))
     return 0
 
