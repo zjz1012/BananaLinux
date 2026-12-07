@@ -42,7 +42,7 @@ BOARD=${BANANA_BOARD:-$(cat /etc/banana/board 2>/dev/null)}
 VERSION=${BANANA_VERSION:-$(cat /etc/banana/version 2>/dev/null)}
 STATUS=$RUN/update-status
 UPDATES=$DATA/updates
-FEED=${BANANA_UPDATE_FEED:-https://api.github.com/repos/JorreFog/BananaLinux/releases?per_page=10}
+FEED=${BANANA_UPDATE_FEED:-https://api.github.com/repos/zjz1012/BananaLinux/releases?per_page=10}
 CHECK=$UPDATES/.check
 BETA_FEED=${BANANA_UPDATE_BETA_FEED:-https://bananaos-cfw.dev/beta/releases.json}
 BETA_USER=beta
@@ -439,6 +439,20 @@ download)
     [ -n "$free" ] && [ "$free" -lt "$need" ] &&
         dfail "not enough space on the card: the update needs $(( need / 1024 )) MB free (the download, and its unpacked copy while it installs); there are $(( free / 1024 )) MB"
     dl "downloading $have $TOTAL"
+    # CN mirror acceleration for GitHub release assets (falls back to direct GitHub if all mirrors fail)
+    if [ "$CHANNEL" = github ]; then
+        case $SUMS in
+        https://github.com/*)
+            for _m in https://ghfast.top https://gh-proxy.com https://ghproxy.net https://mirror.ghproxy.com; do
+                if curl -fsI --connect-timeout 2 --max-time 3 "${_m}/${SUMS}" >/dev/null 2>&1; then
+                    SUMS="${_m}/${SUMS}"
+                    case $URL in https://github.com/*) URL="${_m}/${URL}" ;; esac
+                    break
+                fi
+            done
+            ;;
+        esac
+    fi
     # the release's checksum first (small): the package isn't fetched if it can't be checked
     [ "$(lastchan)" = $CHANNEL ] || dfail "the update channel changed since the check: Check for updates again"
     sum=$(net $CURL -fL $AUTH $BANANA_UPDATE_CURL "$SUMS") || dfail "$(net_error $? "$SRC") (fetching SHA256SUMS-$BOARD.txt)"

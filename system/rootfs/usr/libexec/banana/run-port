@@ -6,6 +6,7 @@
 # /data/home, not the read-only root.
 #   run-port <script>
 P=/data/roms/ports
+export PYTHONPATH="/data/portmaster-fix:/usr/share/banana/portmaster-fix${PYTHONPATH:+:$PYTHONPATH}"
 # A port on the second SD card (its roms/ports is on the Ports shelf too, as every system's folder there). A port's
 # script names its files by /roms/ports, which is this card's: the port's own folder wasn't there, and it quit at once
 # (#235). So such a port runs with mounts of its own (unshare -m; nothing changes for the menu or file sharing), where

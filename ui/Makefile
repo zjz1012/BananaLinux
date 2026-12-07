@@ -153,6 +153,7 @@ install:
 	cp -r assets/speaker-eq/. $(DESTDIR)/usr/share/banana/speaker-eq/
 	install -D -m 755 banana-scrape $(DESTDIR)/usr/bin/banana-scrape
 	install -D -m 644 assets/boxart-zh.tsv $(DESTDIR)/usr/share/banana/boxart-zh.tsv
+	install -D -m 644 assets/ime.dict $(DESTDIR)/usr/share/banana/ime.dict
 	install -D -m 755 banana-sync $(DESTDIR)/usr/bin/banana-sync
 	install -D -m 755 banana-bshare $(DESTDIR)/usr/bin/banana-bshare
 	install -D -m 755 banana-fetch $(DESTDIR)/usr/bin/banana-fetch

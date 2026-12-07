@@ -23,6 +23,7 @@
 #include "gba/panel.h"
 #include "achievements.h"
 #include "lang.h"
+#include "pinyin_ime.h"
 #include <map>
 #include <memory>
 #include <mutex>
@@ -459,6 +460,7 @@ namespace banana
 		double joinStart = 0, nextStatus = 0, nextScan = 0, now = 0;
 		wifi::Network target;			// the network the keyboard is for
 		std::string pw;
+		PinyinIme ime;    // (pinyin_ime.h: the search box's pinyin, its candidates over the chips)
 		int kcol = 0, krow = 1, layer = 0;	// the keyboard's selection (column 0..9, row 0..4), lower / upper / symbols
 
 		// the updates page: the packages in banana/updates on the card, one being applied (settings-update)
@@ -558,6 +560,12 @@ namespace banana
 		Result touchNetworks(float cx, float cy);
 		Result touchKeyboard(float cx, float cy);
 		Result keyboardKey(int row, int col);
+		// the search box's pinyin (pinyin_ime.h): a candidate picked, and the row of them where the chips sit
+		Result imePick(int index);
+		void renderImeCandidates();
+		struct ImeSlot { float x, w; };    // (a candidate's place in the row: as wide as its word needs)
+		std::vector<ImeSlot> imeSlots();   // (the row, measured: the same numbers the taps go through)
+		int imeSlotAt(float x);
 		void renderNetworks();
 		void renderKeyboard();
 		void bars(int n, float x, float y, const rnds::Color& on, const rnds::Color& off);
