@@ -488,6 +488,26 @@ c64_resid_fast "$O" "$M"
 check "$(tr '\n' '|' < "$O")" 'vice_drive_true_emulation = "enabled"|vice_resid_sampling = "fast"|' "RetroArch's full .opt with the old default: replaced, the rest kept"
 sed -i 's/"fast"/"interpolation"/' "$O"; c64_resid_fast "$O" "$M"
 check "$(grep resid "$O")" 'vice_resid_sampling = "interpolation"' "the user's choice afterwards kept (the marker there)"
+echo "run-ps1: three swapchain images for PCSX-ReARMed (R111); the two the other systems get stay"
+# run-ps1 with its paths in a made-up root; run-retroarch is a stand-in that says it was handed over to
+P1="$T/ps1"; mkdir -p "$P1/lib" "$P1/bin" "$P1/root/config/PCSX-ReARMed" "$P1/root/config/Snes9x"
+: > "$P1/lib/pcsx_rearmed_libretro.so"
+printf '#!/bin/sh\necho "run-retroarch $*"\n' > "$P1/bin/run-retroarch"; chmod +x "$P1/bin/run-retroarch"
+printf 'video_max_swapchain_images = "2"\n' > "$P1/root/config/Snes9x/Snes9x.cfg"
+sed -e "s|/usr/lib/libretro/|$P1/lib/|g" -e "s|/data/retroarch|$P1/root|g" -e "s|/usr/libexec/banana/|$P1/bin/|g" "$L/run-ps1" > "$P1/run-ps1"
+PCfg="$P1/root/config/PCSX-ReARMed/PCSX-ReARMed.cfg"
+psxrun() { sh "$P1/run-ps1" "$P1/game.chd" 2>/dev/null; }
+check "$(psxrun)" "run-retroarch pcsx_rearmed $P1/game.chd" "run-ps1 still hands the game to run-retroarch"
+check "$(sed -n 's/^video_max_swapchain_images = //p' "$PCfg")" '"3"' "the PS1 core's override: three images"
+check "$(grep -c '^video_max_swapchain_images = ' "$PCfg")" "1" "...once, not again at a second start"
+rm -f "$P1/root/.banana-psx-swapchain-1"; sed -i '/^ *video_max_swapchain_images *=/d' "$PCfg"
+psxrun >/dev/null
+check "$(sed -n 's/^video_max_swapchain_images = //p' "$PCfg")" '"3"' "a card from before this: three, its PS1 defaults already written"
+check "$(sed -n 's/^video_max_swapchain_images = //p' "$P1/root/config/Snes9x/Snes9x.cfg")" '"2"' "a non-PS1 core's override: still two"
+check "$(sed -n 's/^video_max_swapchain_images = //p' "$R/system/rootfs/etc/banana/retroarch.cfg")" '"2"' "retroarch.cfg, every other system's: still two"
+sed -i 's/^video_max_swapchain_images = "3"/video_max_swapchain_images = "2"/' "$PCfg"
+psxrun >/dev/null
+check "$(sed -n 's/^video_max_swapchain_images = //p' "$PCfg")" '"2"' "a value saved from RetroArch's menu afterwards is kept"
 echo "run-bananafront: the panel at the game's rate for the C64 on the RG DS Plus only"
 fn "$L/run-bananafront" match_rate
 printf 'Anbernic RG DS Plus\0' > "$T/model-plus"; printf 'Anbernic RG DS\0' > "$T/model-rgds"
@@ -530,12 +550,19 @@ mkdir -p "$P3/builtin" "$K3/pocket-native/games/$ID3" "$P3/data/cache"
 printf '#!/bin/sh\necho builtin >> "%s/ran"; exit ${BUILTIN_EXIT:-0}\n' "$P3" > "$P3/builtin/pocket-native"
 printf '#!/bin/sh\necho kit >> "%s/ran"; exit 0\n' "$P3" > "$K3/pocket-native/pocket-native"
 chmod +x "$P3/builtin/pocket-native" "$K3/pocket-native/pocket-native"
-sed -e "s|/data/store/apps/pocketnative|$P3/store|" -e "s|/usr/share/pocket-native|$P3/builtin|" -e "s|/data/cache/|$P3/data/cache/|g" \
-    -e "s|/data/home|$P3|" "$L/run-3ds" > "$P3/run-3ds"
-check "$(grep -c "$P3" "$P3/run-3ds")" "6" "(the test's copy of run-3ds has the made-up card's paths)"
+sed -e "s|/data/store/apps/pocketnative|$P3/store|g" -e "s|/usr/share/pocket-native|$P3/builtin|g" -e "s|/data/cache/|$P3/data/cache/|g" \
+    -e "s|/data/home|$P3|g" "$L/run-3ds" > "$P3/run-3ds"
+check "$(grep -c "$P3" "$P3/run-3ds")" "9" "(the test's copy of run-3ds has the made-up card's paths)"
 r3() { rm -f "$P3/ran"; sh "$P3/run-3ds" "$1" >/dev/null 2>&1; echo "$?:$(tr '\n' ' ' < "$P3/ran" 2>/dev/null)"; }
 printf '#!/bin/sh\nexec "$(dirname "$0")/pocket-native/run.sh" %s\n' "$ID3" > "$K3/Game.sh"
 check "$(r3 "$K3/Game.sh")" "0:builtin " "the kit's launcher: BananaOS's program, as before"
+# upstream Store binary (no titles/ or power.sh in store dir): falls back to kit's titles/ and built-in power.sh
+mkdir -p "$P3/store" "$K3/pocket-native/titles"
+printf '#!/bin/sh\necho "store|$POCKET_NATIVE_TITLES|$POCKET_NATIVE_POWER" >> "%s/ran"; exit 0\n' "$P3" > "$P3/store/pocket-native"
+printf '#!/bin/sh\necho "power:$1" >> "%s/ran"\n' "$P3" > "$P3/builtin/power.sh"
+chmod +x "$P3/store/pocket-native" "$P3/builtin/power.sh"
+check "$(r3 "$K3/Game.sh")" "0:store|$K3/pocket-native/titles|$P3/builtin/power.sh power:normal " "upstream Store binary falls back to kit titles/ and built-in power.sh"
+rm -rf "$P3/store" "$P3/builtin/power.sh" "$K3/pocket-native/titles"
 mv "$P3/builtin" "$P3/builtin.away"
 check "$(r3 "$K3/Game.sh")" "0:kit " "no program in BananaOS (the RG DS before 0.6.0): the kit's own, from a folder with a space in its name"
 mv "$P3/builtin.away" "$P3/builtin"
@@ -557,6 +584,24 @@ mkdir -p "$SA/mod/panfrost"
 check "$(sa 'exit 0')" "|panfrost " "an app that leaves Panfrost alone: nothing done"
 check "$(sa "rmdir '$SA/mod/panfrost'; mkdir '$SA/mod/mali_kbase'")" "rmmod mali_kbase modprobe panfrost |panfrost " "an app gone with Mali's driver loaded: Panfrost back"
 check "$(sa "rmdir '$SA/mod/panfrost'; mkdir '$SA/mod/mali_kbase'; rmdir '$SA/mod/mali_kbase'; mkdir '$SA/mod/panfrost'")" "|panfrost " "an app that swapped back itself: nothing done"
+
+echo "shader-look: Shader's look per system, Display appropriate by the system's display in systems.conf (#273)"
+SL=$T/sl; mkdir -p "$SL/data/banana" "$SL/run"
+# look <ra_shader> <system> [merged list]: the look shader-look gives, against the image's own systems.conf and
+# settings.conf (BANANA_ETC) and a made-up card
+look() { printf 'ra_shader = %s\n' "$1" > "$SL/data/banana/settings.conf"
+    BANANA_ROOT=$SL/data BANANA_ETC=$R/system/rootfs/etc/banana BANANA_SYSTEMS=${3:-$SL/run/none} sh "$L/shader-look" "$2"; }
+check "$(look lcd snes) $(look crt gba) $(look sharp nes) $(look off gb)" "lcd crt sharp off" "one look for every system, as before"
+check "$(look auto gba) $(look auto gbc) $(look auto gb)" "lcd lcd lcd" "Display appropriate: the Game Boys get the LCD"
+check "$(look auto nes) $(look auto snes) $(look auto megadrive) $(look auto psx) $(look auto n64)" "crt crt crt crt crt" "... the consoles the CRT"
+check "$(look auto pico-8) $(look auto nosuch) $(look auto '')" "off off off" "... a system with no display (or none) nothing"
+check "$(look bogus snes)" "off" "a value Settings doesn't have: off"
+: > "$SL/data/banana/settings.conf"
+check "$(BANANA_ROOT=$SL/data BANANA_ETC=$R/system/rootfs/etc/banana BANANA_SYSTEMS=$SL/run/none sh "$L/shader-look" gba)" "off" "no line on the card: the template's off"
+# the merged list the menu writes, with a card's [system] changes: its display wins, read as banana-ui reads it
+printf '[gba]\ndisplay = handheld\n\n[ PCEngine ]\n  DISPLAY =  Console \n\n[snes]\ndisplay = console\ndisplay = handheld\n' > "$SL/run/systems.conf"
+check "$(look auto pcengine "$SL/run/systems.conf") $(look auto snes "$SL/run/systems.conf")" "crt lcd" "a card's own system and display (any case, spaces, the later line)"
+check "$(look auto megadrive "$SL/run/systems.conf")" "off" "the merged list is the one read: a system it leaves without display gets none"
 
 echo "launchers-test: $passed passed, $failed failed"
 [ $failed = 0 ]

@@ -47,7 +47,7 @@ banana-ui: $(SRC) $(wildcard src/*.h src/fetch/*.h rnds/*.h) $(RC_OBJ)
 syncthing-ui: src/syncthing_ui.cpp
 	$(CXX) -O2 -std=c++17 $< $(shell $(PKG_CONFIG) --cflags --libs libdrm freetype2) -o $@
 
-banana-scrape: src/scrape.cpp src/boxart_pick.h src/boxart_zh.h src/json.cpp src/json.h
+banana-scrape: src/scrape.cpp src/boxart_pick.h src/boxart_zh.h src/pbp.h src/json.cpp src/json.h
 	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ src/scrape.cpp src/json.cpp -lpthread -ldl
 
 # home server sync (Settings > Network > Home server): Romhost and RomM, games, box art and saves
@@ -94,8 +94,8 @@ tests/pokemon-test: tests/pokemon-test.cpp src/pokemon.cpp src/pokemap.cpp src/p
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/pokemon-test.cpp src/pokemon.cpp src/pokemap.cpp src/zip.cpp src/zipdir.cpp -lz -lpthread
 
 # the game companion's engine (tests/run.sh runs it)
-tests/gamecomp-test: tests/gamecomp-test.cpp src/gamecomp.cpp src/gamecomp.h src/json.cpp src/expr.cpp src/zip.cpp src/zipdir.cpp
-	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/gamecomp-test.cpp src/gamecomp.cpp src/json.cpp src/expr.cpp src/zip.cpp src/zipdir.cpp -lz -lpthread
+tests/gamecomp-test: tests/gamecomp-test.cpp src/gamecomp.cpp src/gamecomp.h src/json.cpp src/expr.cpp src/zip.cpp src/zipdir.cpp src/lang.cpp src/lang.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/gamecomp-test.cpp src/gamecomp.cpp src/json.cpp src/expr.cpp src/zip.cpp src/zipdir.cpp src/lang.cpp -lz -lpthread
 
 # the translations' number placeholders (tests/run.sh runs it)
 tests/lang-raw-test: tests/lang-raw-test.cpp src/lang.cpp src/lang.h
@@ -110,6 +110,10 @@ tests/ach-test: $(ACH_SRC) src/achievements.h src/settings_curl.h $(RC_OBJ)
 # which box art each screen shows: a game's, a system's or all games' choice (tests/run.sh runs it)
 tests/boxart-pick-test: tests/boxart-pick-test.cpp src/boxart_pick.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/boxart-pick-test.cpp
+
+# a PBP's own name from its PARAM.SFO, as the scrape matches it (tests/run.sh runs it)
+tests/pbp-test: tests/pbp-test.cpp src/pbp.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/pbp-test.cpp
 
 # the left stick's deadzone and hysteresis (tests/run.sh runs it)
 tests/input-test: tests/input-test.cpp src/input.cpp src/input.h
@@ -131,6 +135,10 @@ tests/textfile-test: tests/textfile-test.cpp src/textfile.cpp src/textfile.h
 tests/wav-test: tests/wav-test.cpp src/sound.cpp src/sound.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/wav-test.cpp -lpthread
 
+# theme sound reload through ALSA's file/null plugins (requires ALSA development files)
+tests/sound-reload-test: tests/sound-reload-test.cpp src/sound.cpp src/sound.h
+	$(CXX) $(CXXFLAGS) -DBANANA_ALSA -Isrc -o $@ tests/sound-reload-test.cpp src/sound.cpp $(shell $(PKG_CONFIG) --cflags --libs alsa) -lpthread
+
 # the menu's language lookup on the shipped translations (tests/run.sh runs it)
 tests/lang-test: tests/lang-test.cpp src/lang.cpp src/lang.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/lang-test.cpp src/lang.cpp -lpthread
@@ -146,6 +154,22 @@ tests/playtime-test: tests/playtime-test.cpp src/playtime.h
 # a game's play time without the time away: the lid shut, asleep, dark on the charger (tests/run.sh runs it)
 tests/away-test: tests/away-test.cpp src/away.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/away-test.cpp
+
+# a failed atomic commit's one retry (blocking, after a delay, with ALLOW_MODESET), its flags and its log lines
+# (tests/run.sh runs it)
+tests/kms-retry-test: tests/kms-retry-test.cpp src/kms_retry.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/kms-retry-test.cpp
+
+# second SD card racing the first library scan (tests/run.sh runs it)
+tests/sd2-race-test: tests/sd2-race-test.cpp src/library.cpp src/library.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/sd2-race-test.cpp src/library.cpp -lpthread
+
+# PICO-8 cart artwork and cover precedence
+tests/pico8-art-test: tests/pico8-art-test.cpp src/library.cpp src/library.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/pico8-art-test.cpp src/library.cpp -lpthread
+# PortMaster's installed gameinfo artwork and its precedence against gamelist.xml
+tests/portmaster-art-test: tests/portmaster-art-test.cpp src/library.cpp src/library.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/portmaster-art-test.cpp src/library.cpp -lpthread
 
 install:
 	install -D -m 755 banana-ui $(DESTDIR)/usr/bin/banana-ui
@@ -181,6 +205,7 @@ install:
 
 clean:
 	rm -rf rc-obj
+	rm -f tests/kms-retry-test tests/sd2-race-test tests/pbp-test
 	rm -f banana-ui banana-leaseshim.so libasound_module_pcm_banana_eq.so banana-scrape syncthing-ui banana-sync banana-bshare banana-fetch tests/pokemon-test tests/gamecomp-test tests/input-test tests/wav-test tests/eq-test tests/lang-raw-test tests/lang-test tests/complink-test tests/nds-pages-test tests/nds-rom-test tests/nds-rom-dump tests/nds-ram-test tests/nds-logic-test tests/nds-romfile-test tests/nds-townmap-test tests/gba-live-test tests/gba-pages-test tests/gba-rom-test tests/gba-items-gen tests/soft-base-test tests/gba-exp-test tests/gba-expitems-gen tests/gba-hidden-items tests/ach-test tests/boxart-pick-test tests/gbarun-test tests/settings-test tests/playtime-test tests/away-test
 
 .PHONY: host install clean

@@ -37,7 +37,7 @@ A pixel-art menu, two DS emulators and a system built around your handheld's two
 
 BananaOS is a complete Linux system built specifically for the RG DS and RG DS Plus. It uses Buildroot, a Linux kernel with [ROCKNIX](https://rocknix.org) hardware support, BusyBox init and a dedicated interface for both screens. The system image is read-only; games, saves and settings live on a separate exFAT partition.
 
-It starts directly in the menu, releases display, input and audio resources when launching a game, and pauses play when you close the lid. Updates come over Wi-Fi and install to a second system slot, so the previous version remains one restart away. The menu speaks English, Simplified Chinese (简体中文, translated by Majirefy), Russian (Русский, translated by Vladislav (LVD) and Ruslan (Nestrahoff)), Italian (Italiano, translated by Olympicus), Finnish (Suomi, translated by HANHITSI) and Spanish (Español, translated by Pixelado Dev).
+It starts directly in the menu, releases display, input and audio resources when launching a game, and pauses play when you close the lid. Updates come over Wi-Fi and install to a second system slot, so the previous version remains one restart away. The menu speaks English, Simplified Chinese (简体中文, translated by Majirefy), Russian (Русский, translated by Vladislav (LVD) and Ruslan (Nestrahoff)), Italian (Italiano, translated by Olympicus), Finnish (Suomi, translated by HANHITSI), Spanish (Español, translated by Pixelado Dev), Brazilian Portuguese (Português (Brasil), translated by marlupatrocinio) and Traditional Chinese (繁體中文, translated by Majirefy and Zhimiao).
 
 <p align="center">
   <img src="docs/img/readme/stats.png" width="100%" alt="9.8 s from the power button to the menu, BananaDS 12.6% faster, 10 built-in layout themes, 2 DS emulators">
@@ -73,6 +73,8 @@ It starts directly in the menu, releases display, input and audio resources when
 ## New in 0.6.0
 
 The full list: the [0.6.0 release notes](https://github.com/JorreFog/BananaLinux/releases/tag/v0.6.0). Over Wi-Fi only: there is no new card image.
+
+**0.6.0.1** (over Wi-Fi): Update keeps finding new versions when BananaOS's GitHub home moves to the Bananalinux organization. Install it before the move; 0.6.0 and older stop finding updates there.
 
 - **No more silent speakers on the RG DS Plus:** the amplifiers start when the sound does, so a game started after the menu sat idle has sound on both speakers (#272 by VektorKnight).
 - **Nintendo 3DS:** a shelf for games rebuilt with [Pocket Native](https://github.com/whovian64/pocket-native)'s PC kit from your own dumps (copy the kit's "Pocket Native" folder into `roms/3ds`), on both handhelds.
@@ -438,7 +440,7 @@ make test          # renders the menu from a test library into ui/tests/out
 The people who make BananaOS (also in Settings › System › Credits):
 
 - **Development:** JorreFog (maintainer) · jesussaves-ai · marlupatrocinio
-- **Translation:** Majirefy (简体中文, Simplified Chinese) · Vladislav (LVD) and Ruslan (Nestrahoff) (Русский, Russian) · Olympicus (Italiano, Italian) · HANHITSI (Suomi, Finnish) · Pixelado Dev (Español, Spanish)
+- **Translation:** Majirefy (简体中文, Simplified Chinese) · Vladislav (LVD) and Ruslan (Nestrahoff) (Русский, Russian) · Olympicus (Italiano, Italian) · HANHITSI (Suomi, Finnish) · Pixelado Dev (Español, Spanish) · marlupatrocinio (Português (Brasil), Brazilian Portuguese) · Majirefy and Zhimiao (繁體中文, Traditional Chinese)
 - **QA:** Duncan · Majirefy · Smizzle · nigel777 · v (QA and mod)
 - **UI/UX:** Numberjerry
 
@@ -448,6 +450,8 @@ Thanks to:
 - Olympicus for the Italian (Italiano) translation.
 - HANHITSI for the Finnish (Suomi) translation.
 - Pixelado Dev for the Spanish (Español) translation.
+- marlupatrocinio for the Brazilian Portuguese (Português (Brasil)) translation.
+- Majirefy and Zhimiao for the Traditional Chinese (繁體中文) translation.
 - Majirefy for the Simplified Chinese (简体中文) translation. The characters are drawn with [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) (缝合像素字体) by TakWolf. To translate BananaOS into your language, ask for the translation document; `tools/lang-from-docx.py` turns a filled-in one into `ui/assets/lang/<language>.tsv`.
 - jesussaves-ai: the [BananaLinux Flasher](https://github.com/jesussaves-ai/banana-linux-flasher), the card writer for Windows, Linux and macOS, and in BananaOS the PS1 game panel, the game panel's idle dimming, the microphone routing and the Reset rows.
 - casualducko: the zero-copy panel patch for LÖVE apps on both panels (eReaderDS).

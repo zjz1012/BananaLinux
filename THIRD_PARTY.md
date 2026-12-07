@@ -12,8 +12,11 @@ Banana's own code (ui/src, system/, buildroot/package, tools/) is under the MIT 
 | The Italian translation | ui/assets/lang/it.tsv | by Olympicus | given to BananaOS by its translator |
 | The Finnish translation | ui/assets/lang/fi.tsv | by HANHITSI | given to BananaOS by its translator |
 | The Spanish translation | ui/assets/lang/es.tsv | by Pixelado Dev | given to BananaOS by its translator |
+| The Brazilian Portuguese translation | ui/assets/lang/pt-br.tsv | by marlupatrocinio | given to BananaOS by its translator |
+| The Traditional Chinese translation | ui/assets/lang/zh-hant.tsv | by Majirefy and Zhimiao | given to BananaOS by its translators |
 | The BananaUI banana mark (redrawn as pixel art by tools/make-pixel-banana.py) | ui/assets/banana, the logo and boot animation | [JorreFog/helios](https://github.com/JorreFog/helios) app/src/main/res/drawable-nodpi/banana_mark.png | the same author's |
 | DraStic settings and button map for the RG DS | buildroot/board/rgds/drastic.cfg | ROCKNIX drastic-sa (config/RK3566/drastic.cfg.rgds) | GPL-2.0 (ROCKNIX) |
+| stb_truetype (v1.28; Activity's CJK fallback, #405) | store/apps/activity | [nothings/stb](https://github.com/nothings/stb) | public domain / MIT |
 | stb_image, stb_image_write | ui/third_party | [nothings/stb](https://github.com/nothings/stb) | public domain / MIT |
 | rcheevos' rhash (identifies a game's file for the Achievements page), unmodified, only the hashing parts | ui/third_party/rcheevos | [RetroAchievements/rcheevos](https://github.com/RetroAchievements/rcheevos) v12.5.0 | MIT (rcheevos/LICENSE); its md5.c: zlib-style licence (L. Peter Deutsch, Aladdin Enterprises, in the file); its aes.c: tiny-AES-c, the Unlicense |
 | Kernel patches, RG DS and RG DS Plus device trees, kernel config, U-Boot patches | buildroot/board/rgds | [ROCKNIX](https://github.com/ROCKNIX/distribution), pinned in board/rgds/ROCKNIX | GPL-2.0 |
