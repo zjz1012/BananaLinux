@@ -1,61 +1,61 @@
-<p align="center">
-  <img src="docs/img/readme/banner.png" width="100%" alt="BananaOS on an RG DS Plus, showing play statistics above the system library">
-</p>
+# BananaOS 国内中文维护分支
 
-# BananaOS（国内中文维护分支）
+面向中文玩家的 BananaOS 体验分支，适用于 Anbernic RG DS 与 RG DS Plus。上游项目是 [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux)。本页只说明这个体验分支，不代表上游正式版。
 
-> **语言切换**：**简体中文** | [繁體中文](README.zh-hant.md) | [English](README.en.md)
-
-本仓库 Fork 自 [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux)，面向中文玩家持续维护与补充 **BananaOS**（适用于 Anbernic RG DS / RG DS Plus 的轻量级双屏 Linux 系统）的 **简体中文（`zh-cn`）** 与 **繁體中文（`zh-hant`）** 界面翻译。
+简体中文与繁體中文可以在系统里切换。繁体说明见 [README.zh-hant.md](README.zh-hant.md)。
 
 > [!WARNING]
-> **Beta 0.6.0 注意事项**：当前版本基于官方 **Beta 0.6.0** 构建，仍处于 Beta 测试阶段。
-> - 本仓库的 [Releases 页面](https://github.com/zjz1012/BananaLinux/releases/latest) 直接提供了完整全量刷机镜像（`.img.gz`）和离线增量升级包（`.update.tar`），新刷机直接烧录对应机型的 `.img.gz`，已有旧版可直接用 `.update.tar` 升级；
-> - 如遇到开机或系统级异常，请参考 [docs/FIRST-BOOT.md](docs/FIRST-BOOT.md) 收集日志以便排查。
+> 这是体验版，基于上游 Beta 0.6.0，并加了国内区改动。编译测试通过后，安装包会发在**本分支自己的 Releases**，不会发到 `main`。已有系统请用对应机型的 `.update.tar` 升级，游戏、存档和设置留在数据分区。
 
-> 原版英文说明请查看 [README.en.md](README.en.md)。
+## 这版新增
 
----
+国内区直接做进系统的：
 
-## 汉化维护信息
+- **中文游戏名封面**：中文文件名会先对上英文原名，再去刮封面。覆盖 NDS、GBA、GBC、GB、NES、SNES、Mega Drive、PlayStation 和 N64。
+- **拼音输入法**：搜索时可以直接打拼音选词，词库已放进系统。
+- **商店国内加速**：打开原来的商店即可，自动尝试国内镜像，失败则回到官方直连。商店列表仍是上游的，应用由玩家自行下载。
+- **国内更新源**：在线更新只看本仓库的 Releases，下载同样先走国内镜像。
+- **PortMaster 国内加速**：减轻国内网络下打开闪退、列表下载超时的情况。
+- **Syncthing 存档同步**：放在「应用」里，打开后可开关同步。配对仍用浏览器访问掌机的 `8384` 端口。
 
-- **汉化、补充与维护**：Majirefy、Zhimiao
-- **语言文件位置**：
-  - 简体中文：[`ui/assets/lang/zh-cn.tsv`](ui/assets/lang/zh-cn.tsv)
-  - 繁體中文：[`ui/assets/lang/zh-hant.tsv`](ui/assets/lang/zh-hant.tsv)
-- **最新版本下载**：
-  - 增量升级包（按需更新）：[v0.6.0.1-zh.1（适配上游迁移 HTTP 301）](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0.1-zh.1)
-  - 完整刷机镜像：[v0.6.0-zh.2（含简/繁双中文）](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0-zh.2)
-  - 可选增强外挂包：[extras-v1（PortMaster 加速 / 32 位兼容 / Syncthing）](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1)
+一并带上的上游修正：
 
-## 当前更新内容（v0.6.0.1-zh.1）
+- Activity 能显示中文游戏名，界面文字走翻译。
+- 文件管理器的按钮和说明走翻译。
+- 首次设置里的时区名称走翻译。
+- 游戏时长、文件和服务器页面的小时、分钟、秒走翻译。
+- 封面站点列表不可用时，改从合集的 GitHub 获取。
+- 开机时已插入的第二张 TF 卡会读进游戏库。
+- 简体、繁体翻译与上游已合并的版本一致。
 
-- **同步上游 v0.6.0.1（仅提供 `.update.tar` 升级包，按需更新）**：修复在线更新器跟随上游仓库迁往 `Bananalinux` 组织时的 `HTTP 301` 重定向问题，其余功能与汉化与 `v0.6.0-zh.2` 一致；
-- **完整简/繁双中文（各 2,844 条）**：覆盖 BananaOS 0.6.0 全部界面模块，逐字比对内置像素字体完成零缺字校验，单系统同时内置简/繁双中文可自由切换；
-- **新增 3 项可选 `/data` 增强外挂**：零内核/系统分区改动，详见下方「可选增强外挂」。
+## 安装
 
-## 官方 v0.6.0 主要功能更新
+体验包发布后，从本仓库 Releases 下载：
 
-- **修复 RG DS Plus 扬声器静音问题**：功放随音频播放同步启动，菜单待机后再进游戏两侧扬声器都能正常发声（#272 by VektorKnight）；
-- **新增 Nintendo 3DS 专区**：双机型均支持通过 Pocket Native PC 工具套件从自有备份重建的游戏（将套件中的 `Pocket Native` 文件夹复制到 `roms/3ds`）；
-- **Commodore 64 全速运行**：RG DS Plus 上可全速运行 C64，BananaFront 支持 C64 的 50 Hz 刷新率，并支持通过屏幕键盘在 C64 和 ZX Spectrum 游戏中输入；
-- **双屏独立封面设置**：可为全部游戏、单个系统或单个游戏分别指定上屏与下屏的封面来源（libretro、TwilightBoxart 或 IGDB）；
-- **应用商店上新**：新增 Pixelado Party（Pixelado Dev）、Banana Kana（Parzival3971）、EasyCast 与 EasyPSP（artmanul7）、PokeDaisy 及 Pocket Native；
-- **社区反馈修复**：修复暂停菜单中的中日韩（CJK）游戏名显示、RG DS Plus 上 PortMaster 摇杆漂移、拆分互换 A/B 与互换 X/Y、游玩时长排除合盖时间并支持可选排除应用、SuperDrastic 换屏后触控、部分 PortMaster 移植无法启动，以及 `.7z` 格式 DS/N64 游戏支持。
+- 新刷机：对应机型的 `.img.gz`
+- 已有 BananaOS：对应机型的 `.update.tar`，放到升级位置后在系统里安装
 
-## 可选增强外挂（中国区社区适配）
+当前仍可使用的正式包：
 
-本仓库 [`extras/`](extras/README.md) 目录及 [extras-v1 发布页](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1) 收录了四项可选 `/data` 外挂（**零内核/系统分区改动，解压复制到 TF 卡即可使用**）：
+- 升级包：[v0.6.0.1-zh.1](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0.1-zh.1)
+- 完整镜像：[v0.6.0-zh.2](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0-zh.2)
 
-- **PortMaster 国内防闪退与加速**（作者：**LQ**，推荐所有玩家）：[`extras/portmaster-optimize/`](extras/portmaster-optimize/README.md)（解决国内网络打开 PortMaster 闪退及下载超时）；
-- **armhf（32 位）游戏兼容环境**（作者：**LQ**，进阶折腾向）：[`extras/armhf-compat/`](extras/armhf-compat/README.md)（已打包完整 Ubuntu 24.04 armhf 32 位运行库，支持运行 32 位 ARM 移植游戏）；
-- **Syncthing 跨设备同步存档**（制作人：**Zhimiao**，纯 `/data` 外挂版，带像素风图形开关）：[`extras/syncthing/`](extras/syncthing/README.md)（内置官方 ARM64 版 Syncthing，浏览器打开 `掌机IP:8384` 即可多设备同步游戏存档）；
-- **完整拼音输入法热加载外挂**（核心作者：**LQ**，图形开关与版本安全锁：**Zhimiao**，适用 0.6.0 / 0.6.0.1）：[`extras/pinyin-loader/`](extras/pinyin-loader/README.md)（免刷机、免 SSH，Ports 内打开像素风开关一键启用/恢复原版，内置版本校验防升级黑屏）。
+开机异常时，按 [docs/FIRST-BOOT.md](docs/FIRST-BOOT.md) 收集日志。
 
-## 问题反馈与协作
+## 仍可作为外挂使用
 
-如果你在使用过程中发现**漏翻、误译、排版过长或术语不统一**，欢迎直接在 [Issues](https://github.com/zjz1012/BananaLinux/issues) 中提交反馈（附带截图或英文原文更佳），也可以直接发起 Pull Request 共同完善。
+这些不进系统分区，解压后放到 TF 卡数据分区即可。说明在 [`extras/`](extras/README.md)，发布页是 [extras-v1](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1)。
 
-## 致谢
+- **32 位 ARM 游戏环境**（LQ）：体积大，继续放在数据分区，不进这次的系统包。
+- 拼音输入法、PortMaster 加速、Syncthing 这三项已经做进本分支系统；外挂包仍留给还没刷这版的机器。
 
-感谢 [JorreFog](https://github.com/JorreFog) 及所有 BananaLinux 贡献者打造了优秀的双屏掌机系统，感谢 **Majirefy** 与 **Zhimiao** 共同合作完成简体中文汉化与持续维护。本仓库遵循原项目的开源协议。
+## 反馈
+
+漏翻、误译或这版体验里的问题，请发到 [Issues](https://github.com/zjz1012/BananaLinux/issues)，最好附上截图。
+
+界面翻译文件：
+
+- 简体：[`ui/assets/lang/zh-cn.tsv`](ui/assets/lang/zh-cn.tsv)
+- 繁体：[`ui/assets/lang/zh-hant.tsv`](ui/assets/lang/zh-hant.tsv)
+
+感谢 [JorreFog](https://github.com/JorreFog) 和 BananaLinux 的贡献者。简体与繁体翻译由 Majirefy、Zhimiao 维护。本仓库沿用原项目的开源协议。
