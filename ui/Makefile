@@ -44,7 +44,7 @@ banana-ui: $(SRC) $(wildcard src/*.h src/fetch/*.h rnds/*.h) $(RC_OBJ)
 
 # box art, title screens, genres and years from libretro's free collections, TwilightBoxart and IGDB (Settings and the
 # first-time setup)
-syncthing-ui: ../extras/syncthing/syncthing-ui.cpp
+syncthing-ui: src/syncthing_ui.cpp
 	$(CXX) -O2 -std=c++17 $< $(shell $(PKG_CONFIG) --cflags --libs libdrm freetype2) -o $@
 
 banana-scrape: src/scrape.cpp src/boxart_pick.h src/boxart_zh.h src/json.cpp src/json.h
