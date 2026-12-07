@@ -48,6 +48,7 @@
 #include <vector>
 #include <ctime>
 #include "boxart_pick.h"
+#include "boxart_zh.h"
 #include "json.h"
 
 namespace
@@ -561,6 +562,8 @@ int main(int argc, char** argv)
 	std::string conf = getenv("BANANA_SYSTEMS") ? getenv("BANANA_SYSTEMS") :
 		access((RUN + "/systems.conf").c_str(), R_OK) == 0 ? RUN + "/systems.conf" : "/etc/banana/systems.conf";
 	const std::string MATCHES = DATA + "/boxart-match.tsv";
+	banana::boxart_zh::Table zhNames;
+	zhNames.load({ envOr("BANANA_BOXART_ZH", "/usr/share/banana/boxart-zh.tsv"), DATA + "/boxart-zh.tsv" });
 	if (argc >= 4 && (!strcmp(argv[1], "--search") || !strcmp(argv[1], "--match")))
 	{
 		bool match = !strcmp(argv[1], "--match");
@@ -582,8 +585,10 @@ int main(int argc, char** argv)
 			// the words typed, each found in a name (as a whole word: a point, as the start of one: half), the names
 			// with the most first, then as the scrape prefers them (the USA's, the world's, Europe's; demos and betas
 			// last), then the shortest (fewer words besides)
+			std::string qraw = zhNames.resolve(argv[2], argv[3]);
+			if (qraw.empty()) qraw = argv[3];
 			std::vector<std::string> want;
-			{ std::istringstream in(words(argv[3])); std::string w; while (in >> w) want.push_back(w); }
+			{ std::istringstream in(words(qraw)); std::string w; while (in >> w) want.push_back(w); }
 			std::vector<std::pair<int, std::string>> hits;
 			for (auto& n : indexNames(idx))
 			{
@@ -597,10 +602,10 @@ int main(int argc, char** argv)
 					pts += best;
 				}
 				// the letters typed, in a row, inside the name's ("fire red" in "FireRed Version"): as if every word fit
-				std::string q = norm(argv[3]);
+				std::string q = norm(qraw);
 				if (q.size() >= 3 && norm(n).find(q) != std::string::npos) pts = std::max(pts, (int)want.size() * 2 + 1);
 				if (pts == 0) continue;
-				hits.push_back({ pts * 100000 + score(n, argv[3]) * 100 - (int)have.size(), n });
+				hits.push_back({ pts * 100000 + score(n, qraw) * 100 - (int)have.size(), n });
 			}
 			std::stable_sort(hits.begin(), hits.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
 			for (size_t i = 0; i < hits.size() && i < 40; i++) printf("NAME\t%s\n", hits[i].second.c_str());
@@ -669,7 +674,7 @@ int main(int argc, char** argv)
 	}
 
 	// want: the sources a screen names for the game (media/box-<source>); ig: IGDB's answer, once asked
-	struct Job { System sys; std::string dir, rel, stem, box, title; std::set<std::string> want; bool igAsked = false; IgdbGame ig; };
+	struct Job { System sys; std::string dir, rel, stem, matchName, box, title; std::set<std::string> want; bool igAsked = false; IgdbGame ig; };
 	std::vector<Job> jobs;
 	std::map<std::string, std::map<std::string, std::string>> genres, years;	// per system: norm name -> value
 	int total = 0;
@@ -727,6 +732,8 @@ int main(int argc, char** argv)
 			j.sys = sys; j.dir = dir; j.rel = rel;
 			std::string fname = rel.substr(rel.rfind('/') == std::string::npos ? 0 : rel.rfind('/') + 1);
 			j.stem = fname.substr(0, fname.rfind('.'));
+			j.matchName = zhNames.resolve(sys.id, j.stem);
+			if (j.matchName.empty()) j.matchName = j.stem;
 			// (the menu's key for it: "<system>/<rel>", "@sd2/" before a second card's)
 			for (bool bottom : { false, true })
 			{
@@ -741,7 +748,7 @@ int main(int argc, char** argv)
 				jobs.push_back(j);
 				continue;
 			}
-			std::string k = norm(j.stem), kw = words(j.stem);
+			std::string k = norm(j.matchName), kw = words(j.matchName);
 			// the same name; the same words in another order; then, as a last try, one name the start of the other
 			// ("Aero the Acro-Bat" and "Aero the Acro-Bat - Rascal Rival Revenge", "Rayman 3 - Hoodlum Havoc" and
 			// "Rayman 3"), at least 8 letters, the closest in length
@@ -764,8 +771,8 @@ int main(int argc, char** argv)
 				}
 				return bestV;
 			};
-			if (auto v = find(byBox, byBoxW)) j.box = base + "Named_Boxarts/" + esc(best(*v, j.stem)) + ".png";
-			if (auto v = find(byTitle, byTitleW)) j.title = base + "Named_Titles/" + esc(best(*v, j.stem)) + ".png";
+			if (auto v = find(byBox, byBoxW)) j.box = base + "Named_Boxarts/" + esc(best(*v, j.matchName)) + ".png";
+			if (auto v = find(byTitle, byTitleW)) j.title = base + "Named_Titles/" + esc(best(*v, j.matchName)) + ".png";
 			jobs.push_back(j);
 		}
 		total += count;
@@ -800,7 +807,7 @@ int main(int argc, char** argv)
 				{
 					j.igAsked = true;
 					{ std::lock_guard<std::mutex> l(missMu); if (igdbMisses.count(missKey)) return ""; }
-					j.ig = igdbGame(igdb, j.sys.id, j.stem);
+					j.ig = igdbGame(igdb, j.sys.id, j.matchName);
 					if (j.ig.asked && j.ig.cover.empty()) { std::lock_guard<std::mutex> l(missMu); igdbMisses.insert(missKey); }
 				}
 				return j.ig.cover.empty() ? "" : get(j.ig.cover);
@@ -866,7 +873,7 @@ int main(int argc, char** argv)
 		for (const Job* j : kv.second)
 		{
 			if (x.find("<path>./" + xmlEsc(j->rel) + "</path>") != std::string::npos || x.find("<path>" + xmlEsc(j->rel) + "</path>") != std::string::npos) continue;
-			std::string k = norm(j->stem), kw = words(j->stem), g, y;
+			std::string k = norm(j->matchName), kw = words(j->matchName), g, y;
 			auto& G = genres[j->sys.id];
 			auto& Y = years[j->sys.id];
 			auto gi = G.find(k); if (gi == G.end()) gi = G.find(kw); if (gi != G.end()) g = gi->second;

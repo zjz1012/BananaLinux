@@ -44,7 +44,7 @@ banana-ui: $(SRC) $(wildcard src/*.h src/fetch/*.h rnds/*.h) $(RC_OBJ)
 
 # box art, title screens, genres and years from libretro's free collections, TwilightBoxart and IGDB (Settings and the
 # first-time setup)
-banana-scrape: src/scrape.cpp src/boxart_pick.h src/json.cpp src/json.h
+banana-scrape: src/scrape.cpp src/boxart_pick.h src/boxart_zh.h src/json.cpp src/json.h
 	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ src/scrape.cpp src/json.cpp -lpthread -ldl
 
 # home server sync (Settings > Network > Home server): Romhost and RomM, games, box art and saves
@@ -152,6 +152,7 @@ install:
 	mkdir -p $(DESTDIR)/usr/share/banana/speaker-eq
 	cp -r assets/speaker-eq/. $(DESTDIR)/usr/share/banana/speaker-eq/
 	install -D -m 755 banana-scrape $(DESTDIR)/usr/bin/banana-scrape
+	install -D -m 644 assets/boxart-zh.tsv $(DESTDIR)/usr/share/banana/boxart-zh.tsv
 	install -D -m 755 banana-sync $(DESTDIR)/usr/bin/banana-sync
 	install -D -m 755 banana-bshare $(DESTDIR)/usr/bin/banana-bshare
 	install -D -m 755 banana-fetch $(DESTDIR)/usr/bin/banana-fetch
