@@ -1,0 +1,94 @@
+name: Build & Publish Pinyin Loader Add-on
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Target extras release tag (default: extras-v1)"
+        required: false
+        default: "extras-v1"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-pinyin:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install cross-compile toolchain and arm64 libs
+        run: |
+          sudo dpkg --add-architecture arm64
+          cat <<'EOF' | sudo tee /etc/apt/sources.list.d/arm64.list
+          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports/ noble main universe
+          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports/ noble-updates main universe
+          EOF
+          sudo sed -i 's/^Types: deb$/Types: deb\nArchitectures: amd64/' /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update
+          sudo apt-get install -y zip g++ g++-aarch64-linux-gnu pkg-config python3-pil \
+            libfreetype-dev libdrm-dev \
+            libfreetype-dev:arm64 libdrm-dev:arm64 libasound2-dev:arm64 \
+            zlib1g-dev:arm64 libcurl4-openssl-dev:arm64 libssh2-1-dev:arm64 libssl-dev:arm64
+
+      - name: Render pinyin-ui preview screenshots
+        run: |
+          mkdir -p previews
+          g++ -O2 -std=c++17 -DPREVIEW_ONLY extras/pinyin-loader/pinyin-ui.cpp \
+            -I/usr/include/freetype2 -lfreetype -o /tmp/pinyin-ui-preview
+          /tmp/pinyin-ui-preview --preview /tmp/enabled.ppm enabled
+          /tmp/pinyin-ui-preview --preview /tmp/disabled.ppm disabled
+          /tmp/pinyin-ui-preview --preview /tmp/mismatch.ppm mismatch
+          python3 -c '
+          from PIL import Image
+          for m in ("enabled", "disabled", "mismatch"):
+              Image.open(f"/tmp/{m}.ppm").save(f"previews/pinyin-ui-{m}.png")
+          '
+          ls -lh previews/
+
+      - name: Upload preview screenshots artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pinyin-ui-previews
+          path: previews/*.png
+
+      - name: Cross-compile pinyin-ui for aarch64
+        run: |
+          aarch64-linux-gnu-g++ -O2 -std=c++17 extras/pinyin-loader/pinyin-ui.cpp \
+            -I/usr/include/libdrm -I/usr/include/freetype2 \
+            -ldrm -lfreetype -o /tmp/pinyin-ui
+          file /tmp/pinyin-ui
+
+      - name: Apply Pinyin IME patch and cross-compile banana-ui-pinyin
+        run: |
+          python3 extras/pinyin-loader/patch/apply-ime-patch.py .
+          PKG_CONFIG_LIBDIR=/usr/lib/aarch64-linux-gnu/pkgconfig:/usr/share/pkgconfig \
+            make -C ui -j"$(nproc)" \
+            CXX=aarch64-linux-gnu-g++ CC=aarch64-linux-gnu-gcc \
+            banana-ui
+          cp ui/banana-ui /tmp/banana-ui-pinyin
+          file /tmp/banana-ui-pinyin
+
+      - name: Package pinyin-loader-full.zip
+        run: |
+          mkdir -p /tmp/py-stage/pinyin-loader out
+          cp /tmp/banana-ui-pinyin /tmp/pinyin-ui /tmp/py-stage/pinyin-loader/
+          cp extras/pinyin-loader/ime.dict \
+             extras/pinyin-loader/toggle.sh \
+             extras/pinyin-loader/拼音输入法.sh \
+             extras/pinyin-loader/README.md \
+             /tmp/py-stage/pinyin-loader/
+          chmod +x /tmp/py-stage/pinyin-loader/banana-ui-pinyin \
+                   /tmp/py-stage/pinyin-loader/pinyin-ui \
+                   /tmp/py-stage/pinyin-loader/*.sh
+          (cd /tmp/py-stage && zip -r "$GITHUB_WORKSPACE/out/pinyin-loader-full.zip" pinyin-loader/)
+          ls -lh out/
+
+      - name: Upload pinyin-loader-full.zip to extras Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.tag || 'extras-v1' }}"
+          gh release upload "$TAG" out/pinyin-loader-full.zip --clobber -R "${{ github.repository }}"

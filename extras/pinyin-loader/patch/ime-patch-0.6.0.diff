@@ -1,0 +1,243 @@
+--- a/ui/src/settings.h
++++ b/ui/src/settings.h
+@@ -23,6 +23,7 @@
+ #include "gba/panel.h"
+ #include "achievements.h"
+ #include "lang.h"
++#include "pinyin_ime.h"
+ #include <map>
+ #include <memory>
+ #include <mutex>
+@@ -459,6 +460,7 @@
+ 		double joinStart = 0, nextStatus = 0, nextScan = 0, now = 0;
+ 		wifi::Network target;			// the network the keyboard is for
+ 		std::string pw;
++		PinyinIme ime;    // (pinyin_ime.h: the search box's pinyin, its candidates over the chips)
+ 		int kcol = 0, krow = 1, layer = 0;	// the keyboard's selection (column 0..9, row 0..4), lower / upper / symbols
+ 
+ 		// the updates page: the packages in banana/updates on the card, one being applied (settings-update)
+@@ -558,6 +560,12 @@
+ 		Result touchNetworks(float cx, float cy);
+ 		Result touchKeyboard(float cx, float cy);
+ 		Result keyboardKey(int row, int col);
++		// the search box's pinyin (pinyin_ime.h): a candidate picked, and the row of them where the chips sit
++		Result imePick(int index);
++		void renderImeCandidates();
++		struct ImeSlot { float x, w; };    // (a candidate's place in the row: as wide as its word needs)
++		std::vector<ImeSlot> imeSlots();   // (the row, measured: the same numbers the taps go through)
++		int imeSlotAt(float x);
+ 		void renderNetworks();
+ 		void renderKeyboard();
+ 		void bars(int n, float x, float y, const rnds::Color& on, const rnds::Color& off);
+--- a/ui/src/settings.cpp
++++ b/ui/src/settings.cpp
+@@ -3020,7 +3020,24 @@
+ 	{
+ 		if (row < 4)
+ 		{
+-			if (pw.size() < entryMax) pw += KEYS[layer][row][col];
++			const char c = KEYS[layer][row][col];
++			// the search box: the lower-case letters make pinyin (the candidates show where the chips sit), 1..9 pick one
++			if (entry == ENTRY_SEARCH && ime.ready())
++			{
++				if (ime.composing())
++				{
++					if (c >= '1' && c <= '9') return imePick(c - '1');
++					if (c == '0') return imePick(9);
++				}
++				if (layer == 0 && c >= 'a' && c <= 'z' && ime.letter(c)) { message.clear(); return MOVED; }
++				// a capital (Shift) while pinyin is half typed: the word so far first, then the letter as it is
++				if (layer == 1 && ime.composing())
++				{
++					std::string w = ime.commitFirst();
++					if (pw.size() + w.size() <= entryMax) pw += w;
++				}
++			}
++			if (pw.size() < entryMax) pw += c;
+ 			message.clear();
+ 			return MOVED;
+ 		}
+@@ -3028,9 +3045,22 @@
+ 		{
+ 		case 0: layer = layer == 1 ? 0 : 1; break;
+ 		case 1: layer = layer == 2 ? 0 : 2; break;
+-		case 2: if (pw.size() < entryMax) pw += ' '; break;
+-		case 3: popChar(pw); break;
+-		case 4: return finishEntry();
++		case 2:
++			if (ime.composing() && !ime.candidates().empty()) return imePick(0);    // (Space takes the first, as Y does)
++			if (pw.size() < entryMax) pw += ' ';
++			break;
++		case 3:
++			if (ime.composing()) { ime.backspace(); break; }    // (the pinyin before the field's characters)
++			popChar(pw);
++			break;
++		case 4:
++			// a word picked when Done comes before a candidate was chosen: its first, so what was typed isn't lost
++			if (ime.composing())
++			{
++				std::string w = ime.commitFirst();
++				if (pw.size() + w.size() <= entryMax) pw += w;
++			}
++			return finishEntry();
+ 		}
+ 		message.clear();
+ 		return MOVED;
+@@ -3058,13 +3088,17 @@
+ 			return MOVED;
+ 		case Key::A: return keyboardKey(krow, kcol);
+ 		case Key::B:
++			if (ime.composing()) { ime.backspace(); return MOVED; }    // (the pinyin first, then the field's characters)
+ 			if (pw.empty() && entry == ENTRY_SEARCH) { close(); return CLOSED; }
+ 			if (pw.empty()) { page = entryBack; message.clear(); return MOVED; }
+ 			popChar(pw);
+ 			return MOVED;
+ 		case Key::X: layer = layer == 1 ? 0 : 1; return MOVED;
+ 		case Key::L: layer = layer == 2 ? 0 : 2; return MOVED;	// the symbols
+-		case Key::Y: if (pw.size() < entryMax) pw += ' '; return MOVED;
++		case Key::Y:
++			if (ime.composing()) return imePick(0);    // (a space takes the first candidate, as the keyboards do)
++			if (pw.size() < entryMax) pw += ' ';
++			return MOVED;
+ 		case Key::START: return keyboardKey(4, FKEYS[4].c0);
+ 		case Key::SELECT:
+ 			// Files' names and its servers' fields: back with nothing changed (B takes a character off, and Rename starts with
+@@ -3105,7 +3139,19 @@
+ 	Settings::Result Settings::touchKeyboard(float cx, float cy)
+ 	{
+ 		(void)cx; (void)cy;
+-		if (downY >= 418 && downY <= 466) return pressKeyboard(chipAt(keyboardChips(), downX));
++		if (downY >= 418 && downY <= 466)
++		{
++			// while pinyin is being typed the candidates are there in the chips' place (none for what is typed: the
++			// chips, so B and START still work). A tap goes to the slot it lands in, as they are drawn: not all the
++			// same width, each as wide as its word
++			if (ime.composing() && !ime.candidates().empty())
++			{
++				int i = imeSlotAt(downX);
++				if (i >= 0) return imePick(i);
++				return MOVED;
++			}
++			return pressKeyboard(chipAt(keyboardChips(), downX));
++		}
+ 		int row = (int)std::floor((downY - KY) / KROW);
+ 		if (row < 0 || row > 4 || downY - KY - row * KROW > KH) return NONE;
+ 		int col = (int)std::floor((downX - KX) / KPITCH);
+@@ -3471,10 +3517,11 @@
+ 		box("slot", true, 50, 150, 540, 56);
+ 		// the end of the password when it is longer than the field
+ 		float w = 0;
+-		if (!pw.empty())	// (what was typed, as it is)
++		const std::string typing = pw + ime.preedit();    // (the pinyin being typed, after what is typed)
++		if (!typing.empty())
+ 		{
+ 			AsNamed named(*this);
+-			std::string shown = fitEnd(pw, true, 22, 480);
++			std::string shown = fitEnd(typing, true, 22, 480);
+ 			w = text(shown, true, 22, 0, 0, p.ink, false, 0, true);
+ 			text(shown, true, 22, 70, 165, p.ink);
+ 		}
+@@ -3517,11 +3564,11 @@
+ 			const float room = std::min(500.f, 600 - nw - 16 - 40);	// the text stops short of it
+ 			float tw = 0;
+ 			// (empty: the hint after the cursor, which is drawn at 40..50 and hid its first letter: "0 characters at most")
+-			if (pw.empty()) text(entrySub.empty() ? "Type here" : entrySub, true, 22, 58, 28, p.muted);
++			if (typing.empty()) text(entrySub.empty() ? "Type here" : entrySub, true, 22, 58, 28, p.muted);
+ 			else
+ 			{
+ 				AsNamed named(*this);	// (what was typed, as it is)
+-				std::string t = fitEnd(pw, true, 24, room);
++				std::string t = fitEnd(typing, true, 24, room);
+ 				tw = text(t, true, 24, 0, 0, p.ink, false, 0, true);
+ 				text(t, true, 24, 38, 27, p.ink);
+ 			}
+@@ -3551,8 +3598,76 @@
+ 			float tw = text(k, true, 21, 0, 0, p.ink, false, 0, true);
+ 			text(k, true, 21, x + std::round((kw - tw) / 2), y + 17, on ? p.onPick : lit ? p.accent : p.ink);
+ 		}
+-		drawChips(keyboardChips());
++		if (ime.composing() && !ime.candidates().empty()) renderImeCandidates();
++		else drawChips(keyboardChips());
+ 		be->endScreen();
++	}
++
++	// the candidates' place in the row: as wide as each word needs, so a name is shown whole. A ninth of the row was
++	// 67 px and the CJK face is drawn at the fallback's whole pixel size (16 px at 20), which held three characters and
++	// cut the fourth. The last candidates give way when a row of long names can't be measured in: five kept at least
++	// (fewer words shown whole beats nine cut), the rest of the row shared out even
++	std::vector<Settings::ImeSlot> Settings::imeSlots()
++	{
++		std::vector<ImeSlot> out;
++		const std::vector<std::string>& cs = ime.candidates();
++		const float rowX = 18, rowW = 604, gap = 6, pad = 12, least = 34;
++		int n = (int)cs.size() > 9 ? 9 : (int)cs.size();
++		if (n <= 0) return out;
++		std::vector<float> need(n, 0);
++		float sum = 0;
++		for (int i = 0; i < n; i++)
++		{
++			need[i] = text(cs[i], true, 20, 0, 0, Color(), false, 0, true) + pad + gap;
++			if (need[i] < least + gap) need[i] = least + gap;
++			sum += need[i];
++		}
++		while (n > 5 && sum > rowW) { n--; sum -= need[(size_t)n]; }
++		need.resize((size_t)n);
++		float extra = sum < rowW ? (rowW - sum) / n : 0;
++		if (sum > rowW) for (float& v : need) v = rowW / n;    // (five long ones still over: even, and fit() cuts)
++		float x = rowX;
++		for (int i = 0; i < n; i++)
++		{
++			float w = need[(size_t)i] + extra;
++			out.push_back(ImeSlot{ x, w - gap });
++			x += w;
++		}
++		return out;
++	}
++
++	// a tap at x: the candidate drawn there (the slots are contiguous), -1 past the last
++	int Settings::imeSlotAt(float x)
++	{
++		const std::vector<ImeSlot> sl = imeSlots();
++		for (size_t i = 0; i < sl.size(); i++)
++			if (x <= sl[i].x + sl[i].w + 3) return (int)i;
++		return -1;
++	}
++
++	void Settings::renderImeCandidates()
++	{
++		SPal p = pal(light);
++		const std::vector<std::string>& cs = ime.candidates();
++		const std::vector<ImeSlot> sl = imeSlots();
++		for (size_t i = 0; i < sl.size() && i < cs.size(); i++)
++		{
++			float x = sl[i].x, w = sl[i].w;
++			box("slot", false, x, 418, w, 48);
++			std::string shown = fit(cs[i], true, 20, w - 8);
++			float tw = text(shown, true, 20, 0, 0, p.ink, false, 0, true);
++			text(shown, true, 20, x + std::round((w - tw) / 2), 432, p.ink);
++			text(std::to_string(i + 1), true, 13, x + 4, 421, p.muted);
++		}
++	}
++
++	// a candidate picked: its word goes into the field, the pinyin is done with
++	Settings::Result Settings::imePick(int index)
++	{
++		std::string w = ime.commit(index);
++		if (!w.empty() && pw.size() + w.size() <= entryMax) pw += w;
++		message.clear();
++		return MOVED;
+ 	}
+ 
+ 	// the buttons that work anywhere on the keyboard (a tap on one presses it)
+@@ -6086,6 +6201,11 @@
+ 	void Settings::openSearch(const std::string& start)
+ 	{
+ 		open();
++		// the card's dictionary, read once (no dictionary: every branch below stands down and the keyboard is as it was)
++		static bool tried = false;
++		// the card's dictionary, or the one the image ships (a freshly flashed card has no /data/banana yet)
++		if (!tried) { tried = true; if (!ime.load(data + "/banana/ime.dict")) ime.load("/usr/share/banana/ime.dict"); }
++		ime.reset();
+ 		startEntry(ENTRY_SEARCH, "Search games", "Type a name", LIST, start);
+ 	}
+ 

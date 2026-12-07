@@ -33,3 +33,14 @@
   2. 在掌机 **Ports** 列表点一下 `Syncthing` 开启（再点一下关闭），手机/电脑浏览器打开 **`http://掌机IP:8384`** 即可配对同步 `/data/saves`。
 
 > 详细命令见 [syncthing/README.md](syncthing/README.md)。
+
+---
+
+## 4. 完整拼音输入法热加载外挂（带图形开关 + 版本安全锁）
+- **核心补丁与热加载作者**：**LQ** ｜ **图形开关与版本安全锁**：**Zhimiao**
+- **下载**：[pinyin-loader-full.zip](https://github.com/zjz1012/BananaLinux/releases/download/extras-v1/pinyin-loader-full.zip)（适用 BananaOS 0.6.0 / 0.6.0.1）
+- **怎么用（免刷机、免 SSH）**：
+  1. 解压得到 `pinyin-loader` 文件夹复制到 TF 卡数据分区根目录（`/data/pinyin-loader/`），并把其中的 `拼音输入法.sh` 复制到 `roms/ports/`；
+  2. 在掌机 **Ports** 列表打开 `拼音输入法`，按 `A` 一键启用或恢复原版 UI（未来升到未适配大版本会自动锁定防黑屏）。
+
+> 详细说明见 [pinyin-loader/README.md](pinyin-loader/README.md)。
