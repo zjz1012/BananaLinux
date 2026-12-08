@@ -3,7 +3,7 @@ name: Website
 # editor (tools/theme-studio: the page and its scripts, the engine built for the browser) at theme-studio/
 on:
   push:
-    branches: [main]
+    branches: [preview/theme-studio-zh]
     paths: ["web/**", "tools/theme-studio/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.repository == 'zjz1012/BananaLinux' && github.ref == 'refs/heads/preview/theme-studio-zh'
     runs-on: ubuntu-24.04
     environment:
       name: github-pages

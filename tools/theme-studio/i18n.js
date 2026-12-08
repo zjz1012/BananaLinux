@@ -2,7 +2,8 @@
 (function (global) {
   "use strict";
   const languages = ["en", "zh-Hans", "zh-Hant"];
-  let locale = "en";
+  const defaultLocale = global.document?.documentElement.dataset.defaultLanguage;
+  let locale = languages.includes(defaultLocale) ? defaultLocale : "en";
   const listeners = new Set();
   function t(source, values) {
     if (source === undefined || source === null) return source;
