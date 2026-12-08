@@ -9,4 +9,6 @@ mkdir -p $S/data $S/apps $S/tiles
 cd $S
 export DK_DATA=$S/data DK_TOP=${BANANA_TOP:-DSI-2} DK_TOUCH_BOTTOM=${BANANA_TOUCH:-fe5e0000.i2c}
 export RNDS_STORE_CLI=/usr/share/banana/apps/store/rocknixds-store RNDS_STORE_DATA=$S/data RNDS_STORE_PLATFORM=banana
+# Avoid background refresh hanging on exit in China; press START inside Store to refresh manually
+export RNDS_STORE_NO_REFRESH=${RNDS_STORE_NO_REFRESH:-1}
 exec /usr/bin/rocknixds-store-ui --backend kms
