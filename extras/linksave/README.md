@@ -1,6 +1,9 @@
 # LinkSave 存档同步（BananaOS 纯 /data 外挂）
 
-界面和 Syncthing 外挂是同一套像素框：标题、状态、地址、底下 A / B。同步程序用 [LinkSave](https://github.com/luguiyi/LinkSave)（GPL-3.0）。
+界面和 Syncthing 外挂是同一套像素框：标题、状态、地址、底下 A / B。
+
+- **同步程序上游**：[luguiyi/LinkSave](https://github.com/luguiyi/LinkSave)（作者 luguiyi，GPL-3.0）
+- **BananaOS 纯 /data 外挂与像素界面**：Zhimiao
 
 ## 怎么用
 
