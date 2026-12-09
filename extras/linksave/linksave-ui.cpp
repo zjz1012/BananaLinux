@@ -210,7 +210,7 @@ static void renderUI(Canvas &cv, Font &font, const State &st) {
     cv.fillRoundRect(44, 44, 552, 62, 10, 0x1A1E2E);
     cv.strokeRoundRect(44, 44, 552, 62, 10, 2, 0x3B4261);
     font.draw(cv, "LinkSave 存档同步", 64, 56, 24, 0xF5C542);
-    font.draw(cv, "纯 /data 外挂版 · by Zhimiao", 390, 66, 14, 0x9AA5CE);
+    font.draw(cv, "上游 luguiyi/LinkSave", 392, 66, 14, 0x9AA5CE);
 
     bool accent = st.phase == Phase::Ok || st.phase == Phase::Syncing;
     uint32_t border = accent ? 0x41A6B5 : (st.phase == Phase::Conflict || st.phase == Phase::Failed ? 0xE0AF68 : 0x3B4261);
