@@ -25,11 +25,18 @@ jobs:
           repository: luguiyi/LinkSave
           path: linksave-src
 
-      - name: Install build tools
+      - name: Install build tools and arm64 libs
         run: |
+          sudo dpkg --add-architecture arm64
+          cat <<'EOF' | sudo tee /etc/apt/sources.list.d/arm64.list
+          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports/ noble main universe
+          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports/ noble-updates main universe
+          EOF
+          sudo sed -i 's/^Types: deb$/Types: deb\nArchitectures: amd64/' /etc/apt/sources.list.d/ubuntu.sources
           sudo apt-get update
-          sudo apt-get install -y g++ g++-aarch64-linux-gnu \
-            libfreetype-dev libdrm-dev python3-pil curl gcc-aarch64-linux-gnu
+          sudo apt-get install -y g++ g++-aarch64-linux-gnu gcc-aarch64-linux-gnu \
+            libfreetype-dev libdrm-dev libfreetype-dev:arm64 libdrm-dev:arm64 \
+            python3-pil curl
 
       - name: Build host preview
         run: |
