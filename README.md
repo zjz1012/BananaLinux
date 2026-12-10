@@ -1,11 +1,11 @@
 # BananaOS 国内中文维护分支
 
-面向中文玩家的 BananaOS 体验分支，适用于 Anbernic RG DS 与 RG DS Plus。上游项目是 [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux)。本页只说明这个体验分支，不代表上游正式版。
+面向中文玩家的 BananaOS 体验分支，适用于 Anbernic RG DS 与 RG DS Plus。上游项目是 [Bananalinux/BananaLinux](https://github.com/Bananalinux/BananaLinux)。本页只说明这个体验分支，不代表上游正式版。
 
 简体中文与繁體中文可以在系统里切换。繁体说明见 [README.zh-hant.md](README.zh-hant.md)。
 
 > [!WARNING]
-> 这是体验版，基于上游 Beta 0.6.0，并加了国内区改动。编译测试通过后，安装包会发在**本分支自己的 Releases**，不会发到 `main`。已有系统请用对应机型的 `.update.tar` 升级，游戏、存档和设置留在数据分区。
+> 这是体验版，基于上游 0.7.0，并加了国内区改动。编译测试通过后，安装包会发在**本分支自己的 Releases**，不会发到 `main`。已有系统请用对应机型的 `.update.tar` 升级，游戏、存档和设置留在数据分区。
 
 ## 这版新增
 

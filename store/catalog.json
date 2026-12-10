@@ -165,9 +165,9 @@
    "accent": "#2f6fe0",
    "summary": "Play DS and GBA games together: 2 to 4 handhelds on the same Wi-Fi, one party room.",
    "description": "Multiplayer for two to four handhelds on the same Wi-Fi: one hosts a Party, the others join it, each with their own character and colour, and every handheld runs its own copy of the game as real DS consoles do. It plays the Nintendo DS and Game Boy Advance games in roms/nds and roms/gba on the card (the banana share's roms\\nds and roms\\gba folders) on cores of its own, built for multiplayer on BananaDS, melonDS and gpSP, so BananaOS's own emulators and settings stay as they are. GBA link play works in the games that support it (Pokémon FireRed, LeafGreen and Emerald, Ruby and Sapphire, Advance Wars); DS Download Play (beta) needs your own DS BIOS and firmware in bios. A library with covers, favorites, recents and play time, in English or Spanish. Its profiles, rooms and logs stay in the card's pixelado-party folder, also when the app is removed. Made by Pixelado Dev (free to use, not open source: its licence, EULA and notice come with it; the cores are GPL-3.0); it updates itself too, and the Store follows its releases.",
-   "icon": "https://raw.githubusercontent.com/pixeladodev/pixelado-party/92f8b30518a034164218cab706e23984a0a77d12/assets/brand/icon.png",
+   "icon": "apps/pixelado-party/icon.png",
    "screenshots": [
-    "https://raw.githubusercontent.com/pixeladodev/pixelado-party/92f8b30518a034164218cab706e23984a0a77d12/assets/images/pixelado-party-readme-room-host-640x480.png"
+    "apps/pixelado-party/screen-room-host.png"
    ],
    "devices": [
     "rgds",
@@ -423,7 +423,7 @@
     "dir": "/usr/share/banana/apps/bank"
    },
    "release": {
-    "github": "JorreFog/ROCKNIXDS",
+    "github": "Bananalinux/ROCKNIXDS",
     "tag_prefix": "bank-v",
     "asset": "rocknixds-bank-{version}-aarch64.tar.gz"
    },
@@ -528,7 +528,7 @@
    "developer": "PokeDaisy",
    "genre": "Emulator",
    "players": "1",
-   "releasedate": "20261126T000000",
+   "releasedate": "20261202T000000",
    "accent": "#e0a526",
    "summary": "Pokémon games from Game Boy to DS with a companion: party, Pokédex, routes and more beside the game.",
    "description": "An emulator made for the Pokémon games (Game Boy, Game Boy Color, Game Boy Advance and DS) with a companion beside the game: your party and its stats, the Pokédex, what can be caught on the route you're on, type match-ups in battle. It lists the Pokémon games in your roms/gb, gbc, gba and nds folders by itself (and its own folder, /data/apps/pokedaisy/roms). The Menu button opens its menu, where you quit. Its saves are its own (in /data/apps/pokedaisy, with its states and settings; removing it leaves them): they are not the saves the other emulators keep, copy a .sav in to carry on with a game. It runs on the top screen. Made by the PokeDaisy team (pokedaisy.com, free software, GPL-3.0); the Store follows its releases.",
@@ -544,10 +544,10 @@
     "bananaos": "0.5.4.1"
    },
    "release": {
-    "url": "https://pokedaisy.com/dl/v1.6.2.2/pokedaisy-portmaster-aarch64.zip",
-    "version": "1.6.2.2",
-    "sha256": "6fda4a7a5b8af3e61a2f2ad085d7370c9c1e15dcb4d5d775362d065dbad8da67",
-    "size": 15303993
+    "url": "https://pokedaisy.com/dl/v1.7.0/pokedaisy-portmaster-aarch64.zip",
+    "version": "1.7.0",
+    "sha256": "6d1edd72c1cb90baf816316e6ecdcbec5430da2e2816f72a99077ec5753771a5",
+    "size": 16073364
    },
    "package": {
     "root": "pokedaisy-portmaster-aarch64/pokedaisy",

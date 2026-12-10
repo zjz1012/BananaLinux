@@ -1,0 +1,86 @@
+name: Build & Publish LinkSave Add-on
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Target extras release tag (default: extras-v1)"
+        required: false
+        default: "extras-v1"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-linksave:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout BananaLinux
+        uses: actions/checkout@v4
+
+      - name: Checkout LinkSave
+        uses: actions/checkout@v4
+        with:
+          repository: luguiyi/LinkSave
+          path: linksave-src
+
+      - name: Install build tools and arm64 libs
+        run: |
+          sudo dpkg --add-architecture arm64
+          cat <<'EOF' | sudo tee /etc/apt/sources.list.d/arm64.list
+          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports/ noble main universe
+          deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports/ noble-updates main universe
+          EOF
+          sudo sed -i 's/^Types: deb$/Types: deb\nArchitectures: amd64/' /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update
+          sudo apt-get install -y g++ g++-aarch64-linux-gnu gcc-aarch64-linux-gnu \
+            libfreetype-dev libdrm-dev libfreetype-dev:arm64 libdrm-dev:arm64 \
+            python3-pil curl
+
+      - name: Build host preview
+        run: |
+          mkdir -p previews
+          g++ -O2 -std=c++17 -DPREVIEW_ONLY extras/linksave/linksave-ui.cpp \
+            -I/usr/include/freetype2 -lfreetype -o /tmp/linksave-ui-preview
+          for s in ready syncing conflict unconfigured; do
+            /tmp/linksave-ui-preview --preview /tmp/$s.ppm $s
+            python3 -c "from PIL import Image; Image.open('/tmp/$s.ppm').save('previews/linksave-ui-$s.png')"
+          done
+
+      - name: Cross-compile the UI
+        run: |
+          aarch64-linux-gnu-g++ -O2 -std=c++17 extras/linksave/linksave-ui.cpp \
+            -I/usr/include/libdrm -I/usr/include/freetype2 \
+            -ldrm -lfreetype -o /tmp/linksave-ui
+          file /tmp/linksave-ui
+
+      - name: Cross-compile LinkSave
+        working-directory: linksave-src
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.96 --profile minimal
+          . "$HOME/.cargo/env"
+          rustup target add aarch64-unknown-linux-gnu
+          export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+          cargo build --profile linkslot --features tls-rustls --target aarch64-unknown-linux-gnu
+          file target/aarch64-unknown-linux-gnu/linkslot/linksave
+
+      - name: Package
+        run: |
+          mkdir -p /tmp/stage/linksave out
+          cp linksave-src/target/aarch64-unknown-linux-gnu/linkslot/linksave /tmp/stage/linksave/linksave
+          cp linksave-src/LICENSE /tmp/stage/linksave/LICENSE
+          cp /tmp/linksave-ui /tmp/stage/linksave/linksave-ui
+          cp extras/linksave/LinkSave.sh extras/linksave/sync.sh extras/linksave/README.md /tmp/stage/linksave/
+          mkdir -p /tmp/stage/linksave/profiles
+          cp extras/linksave/profiles/*.json /tmp/stage/linksave/profiles/
+          chmod +x /tmp/stage/linksave/linksave /tmp/stage/linksave/linksave-ui /tmp/stage/linksave/*.sh
+          (cd /tmp/stage && zip -r "$GITHUB_WORKSPACE/out/linksave-addon.zip" linksave/)
+          ls -lh out/
+
+      - name: Upload LinkSave add-on to extras Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${{ inputs.tag }}" out/linksave-addon.zip previews/*.png \
+            -R "${{ github.repository }}" --clobber

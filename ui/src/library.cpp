@@ -103,7 +103,7 @@ namespace banana
 	// the order a list is in: the sort title where there is one, else the title, without case
 	static std::string sortKey(const Game& g) { return lower(g.sort.empty() ? g.title : g.sort); }
 
-	struct GlEntry { std::string name, sortname, genre, date, image, thumb, cart, boxback; };
+	struct GlEntry { std::string name, sortname, genre, date, image, thumb, cart, boxback, marquee; };
 
 	static std::string xmlText(const std::string& block, const char* tag)
 	{
@@ -153,7 +153,7 @@ namespace banana
 			GlEntry e;
 			e.name = xmlText(b, "name"); e.sortname = xmlText(b, "sortname"); e.genre = xmlText(b, "genre"); e.date = xmlText(b, "releasedate");
 			e.image = rel(xmlText(b, "image")); e.thumb = rel(xmlText(b, "thumbnail"));
-			e.cart = rel(xmlText(b, "cartridge")); e.boxback = rel(xmlText(b, "boxback"));
+			e.cart = rel(xmlText(b, "cartridge")); e.boxback = rel(xmlText(b, "boxback")); e.marquee = rel(xmlText(b, "marquee"));
 			if (!fallback) { out[path] = std::move(e); continue; }
 			auto it = out.find(path);
 			if (it == out.end()) { out.emplace(std::move(path), std::move(e)); continue; }
@@ -166,6 +166,7 @@ namespace banana
 			if (current.image.empty() && current.thumb.empty()) { current.image = e.image; current.thumb = e.thumb; }
 			if (current.cart.empty()) current.cart = e.cart;
 			if (current.boxback.empty()) current.boxback = e.boxback;
+			if (current.marquee.empty()) current.marquee = e.marquee;
 		}
 	}
 
@@ -404,6 +405,8 @@ namespace banana
 				stats[c[0]] = s;
 			}
 		}
+		kids = parental::on(dataDir);
+		kidsGames = kids ? parental::games(dataDir) : std::set<std::string>();
 		hidden.clear();
 		{
 			// the built-in apps removed in the Store (Döda Kvarter, Poketool): their systems, one per line, left out
@@ -615,7 +618,7 @@ namespace banana
 				std::string dir = folderPath(root, d.folder);
 				r.push_back(dir);
 				r.push_back(dir + "/media");
-				for (const char* m : { "box", "cart", "label" }) r.push_back(dir + "/media/" + m);
+				for (const char* m : { "box", "cart", "label", "marquee" }) r.push_back(dir + "/media/" + m);
 				// the folders games are found in too (listRoms looks 2 deep); a system with a "changed" command, its
 				// folders' files too (Game & Watch's artwork zips, in artwork/)
 				if (!d.flat || !d.changed.empty()) gameDirs(dir, 0, r);
@@ -673,7 +676,7 @@ namespace banana
 		return r;
 	}
 
-	// Settings > Display & sound > Shown systems: settings.conf's shelf.<id> = auto (on the home row when it has
+	// Settings > Look & sound > Shown systems: settings.conf's shelf.<id> = auto (on the home row when it has
 	// something to start), hide or show (always, with nothing in it too)
 	std::map<std::string, std::string> Library::shelfModes() const
 	{
@@ -695,6 +698,7 @@ namespace banana
 		forgetIconNames();
 		loadState();
 		shelves.clear();
+		everything.clear();
 		MediaIndex media;
 		std::map<std::string, std::string> modes = shelfModes();
 		// the roots once for the whole read: the second card's roms folder is named while its mount is being made, and
@@ -742,12 +746,14 @@ namespace banana
 						g.box = exists(it->second.thumb) ? it->second.thumb : (exists(it->second.image) ? it->second.image : "");
 						if (exists(it->second.cart)) g.cart = it->second.cart;
 						if (exists(it->second.boxback)) g.label = it->second.boxback;
+						if (exists(it->second.marquee)) g.marquee = it->second.marquee;
 					}
 					if (matched.count(def.id + "/" + stem))
 					{
 						std::string b = media.find(dir, "box", stem), l = media.find(dir, "label", stem);
 						if (!b.empty()) g.box = b;
 						if (!l.empty()) g.label = l;
+						if (std::string mq = media.find(dir, "marquee", stem); !mq.empty()) g.marquee = mq;
 					}
 					if (g.box.empty()) g.box = media.find(dir, "box", stem);
 					// A PICO-8 PNG cart carries its own label when no cover was supplied.
@@ -771,6 +777,7 @@ namespace banana
 						}
 						if (g.topPicked && !g.bottomPicked) g.boxBottom = scraped;	// (the bottom as it was)
 					}
+					if (g.marquee.empty()) g.marquee = media.find(dir, "marquee", stem);
 					std::string key = def.id + "/" + g.rel;
 					if (it != gl.end()) g.sort = it->second.sortname;
 					g.scraped = g.title;
@@ -783,6 +790,8 @@ namespace banana
 					auto st = stats.find(key);
 					if (st != stats.end()) { g.plays = st->second.plays; g.seconds = st->second.seconds; g.last = st->second.last; g.achA = st->second.achA; g.achB = st->second.achB; }
 					g.fav = favGames.count(key) > 0;
+					everything.push_back({ def.name, key, g.title });
+					if (kids && !kidsGames.count(key)) continue;	// (Parental controls: not one of the allowed games)
 					sh.games.push_back(g);
 				}
 			}
@@ -809,7 +818,7 @@ namespace banana
 			// with it left out, deleting the last port took PortMaster off the row too (reachable again only through
 			// Shown systems > Ports > Always; QA 2026-10-26). Shown systems > Ports > Hidden takes it off
 			bool launchable = !sh.games.empty();
-			if (launchable || def.always || mode == "show") shelves.push_back(sh);
+			if (launchable || (!kids && (def.always || mode == "show"))) shelves.push_back(sh);
 		}
 		arrange();
 		if (lib >= (int)shelves.size()) lib = 0;
@@ -1090,6 +1099,7 @@ namespace banana
 		r.bottomPicked = g.bottomPicked;
 		const std::string& bottomBox = g.topPicked || g.bottomPicked ? g.boxBottom : g.box;
 		if (r.box.empty() && isDsRom(g.path, systemOf(i).id)) r.box = romIconCover(dataDir, g.path);	// its own icon
+		r.marquee = isDsRom(g.path, systemOf(i).id) ? romIconCover(dataDir, g.path) : g.marquee;	// (a DS game: its icon)
 		std::string ext = lower(g.path.substr(g.path.rfind('.') + 1));
 		// the DS ROM's own icon on the cartridge: when there is no art (from inside a .zip too), or on every one when the
 		// owner picked the icons (DS cartridges: Game icon). Never over a source picked for the bottom screen
@@ -1109,9 +1119,18 @@ namespace banana
 		return r;
 	}
 
+	// the clock the status bar draws: the real one, or the one a test names. Two headless renders a minute apart
+	// must draw the same picture (the verbatim check compares them pixel for pixel), and the wall clock alone made
+	// that fail whenever a minute boundary fell between them.
+	static time_t clockNow()
+	{
+		const char* f = getenv("BANANA_FAKE_NOW");
+		return f && *f ? (time_t)strtoll(f, nullptr, 10) : time(nullptr);
+	}
+
 	std::string Library::clockText()
 	{
-		time_t now = time(nullptr);
+		time_t now = clockNow();
 		struct tm t;
 		localtime_r(&now, &t);
 		char b[16];
@@ -1121,7 +1140,7 @@ namespace banana
 
 	std::string Library::dateText()
 	{
-		time_t now = time(nullptr);
+		time_t now = clockNow();
 		struct tm t;
 		localtime_r(&now, &t);
 		char b[16];
@@ -1137,8 +1156,29 @@ namespace banana
 		return ts.tv_sec + ts.tv_nsec / 1e9;
 	}
 
-	// read again at most every 2 s: the top screen asks on every frame it draws (a directory and five files a frame
-	// while the shelf scrolls)
+	int Library::zoom(const std::string& view)
+	{
+		if (!zoomsRead)
+		{
+			zoomsRead = true;
+			std::ifstream f(dataDir + "/zoom.txt");
+			std::string k;
+			int v;
+			while (f >> k >> v) zooms[k] = v;
+		}
+		auto it = zooms.find(view);
+		return it == zooms.end() ? -1 : it->second;
+	}
+
+	void Library::setZoom(const std::string& view, int level)
+	{
+		zoom(view);	// (the file read first: its other views kept)
+		zooms[view] = level;
+		std::string a;
+		for (auto& e : zooms) a += e.first + " " + std::to_string(e.second) + "\n";
+		writeAtomic(dataDir + "/zoom.txt", a);
+	}
+
 	Library::Power Library::power()
 	{
 		if (testPower.percent >= 0) return testPower;
@@ -1255,5 +1295,13 @@ namespace banana
 		if (s.favorites) return "Y on a game adds it here";
 		std::string ext = s.def.exts.empty() ? "" : "." + s.def.exts[0] + " ";
 		return "Copy " + ext + "files to roms/" + s.def.folder;
+	}
+
+	long Library::playLeft()
+	{
+		double now = monoSec();
+		if (now - playLeftAt < 20) return playLeftSeen;
+		playLeftAt = now;
+		return playLeftSeen = parental::playLeft(dataDir);
 	}
 }
