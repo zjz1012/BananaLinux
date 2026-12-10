@@ -12,8 +12,8 @@
 
 | 分类 | 适用人群 | 包含内容 | 下载入口 |
 | :--- | :--- | :--- | :--- |
-| **【中国区特供】** | **推荐大多数国内玩家** | 内置上万条中文 ROM 封面自动刮削、拼音输入法、商店与 PortMaster 国内加速、国内 OTA、Syncthing、LinkSave、NDS 暖色着色器 | [v0.7.0-bananaosCN](https://github.com/zjz1012/BananaLinux/releases/tag/v0.7.0-bananaosCN)（`.img.gz` 与 `.update.tar`） |
-| **【纯净汉化】** | 仅需官方原版 + 完整中文 | 同步官方 0.7.0，仅合入完整简/繁双中文翻译 | [v0.7.0-zh.1](https://github.com/zjz1012/BananaLinux/releases/tag/v0.7.0-zh.1)（`.img.gz` 完整镜像与 `.update.tar` 升级包） |
+| **【中国区特供】** | **推荐大多数国内玩家** | 基于 **v0.7.0**，内置上万条中文 ROM 封面自动刮削、拼音输入法、商店与 PortMaster 国内加速、国内 OTA、Syncthing / LinkSave 存档同步、NDS 暖色着色器 | [v0.7.0-bananaosCN（Latest）](https://github.com/zjz1012/BananaLinux/releases/tag/v0.7.0-bananaosCN)（`.img.gz` 与 `.update.tar`） |
+| **【纯净汉化】** | 仅需官方原版 + 完整中文 | 同步官方 **v0.7.0** 原版功能，仅合入完整简/繁双中文翻译 | [v0.7.0-zh.1](https://github.com/zjz1012/BananaLinux/releases/tag/v0.7.0-zh.1)（`.img.gz` 完整镜像与 `.update.tar` 升级包） |
 | **【增强外挂】** | 使用官方系统、按需加装功能 | 零系统分区改动，解压到 TF 卡即用（PortMaster 加速 / 32 位兼容 / Syncthing / 拼音输入法 / LinkSave 存档同步 / NDS 4xLCD 暖色着色器） | [extras-v1](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1) |
 
 > [!TIP]
@@ -29,20 +29,18 @@
   - 简体中文：[`ui/assets/lang/zh-cn.tsv`](ui/assets/lang/zh-cn.tsv)（已同步至 `0.7.0` 全量词条）
   - 繁體中文：[`ui/assets/lang/zh-hant.tsv`](ui/assets/lang/zh-hant.tsv)（已同步至 `0.7.0` 全量词条）
 
-## 当前更新内容（v0.7.0-zh.1）
+## 当前更新内容（v0.7.0）
 
-- **同步上游 v0.7.0**：设置改为按机种分别配置；画面大小有默认、适应、像素完美、全屏；非 UTF-8 的 NDS 压缩包可以打开。完整镜像与升级包都在 [v0.7.0-zh.1](https://github.com/zjz1012/BananaLinux/releases/tag/v0.7.0-zh.1)。
-- **简体 3291 条、繁体 3256 条**：同一镜像内置两种中文，可在设置里切换。
-- 上一档纯净汉化升级包仍在 [v0.6.0.1-zh.2](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0.1-zh.2)。
+- **中国区特供版 [`v0.7.0-bananaosCN`](https://github.com/zjz1012/BananaLinux/releases/tag/v0.7.0-bananaosCN) 发布**：基于上游 `0.7.0` 完整整合中文 ROM 封面自动刮削、内置拼音输入法、商店与 PortMaster 国内镜像加速、国内区 OTA、Syncthing 与 LinkSave 双存档同步（均收入「应用」栏）以及 NDS 暖色 4 倍子像素着色器；
+- **纯净汉化版 [`v0.7.0-zh.1`](https://github.com/zjz1012/BananaLinux/releases/tag/v0.7.0-zh.1) 同步发布**：与官方原版功能完全一致，单系统内置 **简体中文（3,291 条）** 与 **繁體中文（3,256 条）**，零缺字校验；
+- **6 项可选 `/data` 增强外挂**：官方系统用户可按需单独加装，零系统分区改动，详见下方「可选增强外挂」。
 
-## 官方 v0.6.0 主要功能更新
+## 官方 v0.7.0 主要功能更新
 
-- **修复 RG DS Plus 扬声器静音问题**：功放随音频播放同步启动，菜单待机后再进游戏两侧扬声器都能正常发声（#272 by VektorKnight）；
-- **新增 Nintendo 3DS 专区**：双机型均支持通过 Pocket Native PC 工具套件从自有备份重建的游戏（将套件中的 `Pocket Native` 文件夹复制到 `roms/3ds`）；
-- **Commodore 64 全速运行**：RG DS Plus 上可全速运行 C64，BananaFront 支持 C64 的 50 Hz 刷新率，并支持通过屏幕键盘在 C64 和 ZX Spectrum 游戏中输入；
-- **双屏独立封面设置**：可为全部游戏、单个系统或单个游戏分别指定上屏与下屏的封面来源（libretro、TwilightBoxart 或 IGDB）；
-- **应用商店上新**：新增 Pixelado Party（Pixelado Dev）、Banana Kana（Parzival3971）、EasyCast 与 EasyPSP（artmanul7）、PokeDaisy 及 Pocket Native；
-- **社区反馈修复**：修复暂停菜单中的中日韩（CJK）游戏名显示、RG DS Plus 上 PortMaster 摇杆漂移、拆分互换 A/B 与互换 X/Y、游玩时长排除合盖时间并支持可选排除应用、SuperDrastic 换屏后触控、部分 PortMaster 移植无法启动，以及 `.7z` 格式 DS/N64 游戏支持。
+- **新增模拟器与商店应用**：内置 **PPSSPP 1.20.4** 独立版（PSP）与 **FinalBurn Neo**（街机 / Neo Geo / CPS-1/2/3）；商店上架 B 站客户端 **Bilinana**、**PokeDaisy 1.7.0**，RG DS 同步支持 **EasyPSP**；mGBA / BananaGBA 统一 128 KB 存档防丢档；
+- **按机种 / 单游戏独立配置与设置重构**：可针对每个机种或单个游戏分别设定模拟器、双屏布局、着色器、边框、画面大小（默认 / 适应 / 像素完美 / 全屏）、色彩校正与按键；设置菜单常用项前置；
+- **家长控制与全新主题**：新增 PIN 码展台模式与每日游玩时长限制；新增 **Glass（浅色/深色）**、**Plaza（浅色/深色）** 主题；首页新增「随机游戏」；商店支持 3DS / DSi 风格与深色模式；列表支持触控拖拽；
+- **网络、文件共享与系统稳定性**：家庭服务器新增 **RomM** 支持；新增沙盒隔离的 **SFTP** 文件共享；新增更新后 120 秒启动试运行自动回滚机制；合盖休眠彻底暂停 PortMaster 游戏；支持非 UTF-8 编码的 NDS 压缩包。
 
 ## 可选增强外挂（中国区社区适配）
 
