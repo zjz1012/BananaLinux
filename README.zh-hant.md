@@ -9,7 +9,7 @@
 本倉庫 Fork 自 [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux)，面向中文玩家持續維護與補充 **BananaOS**（適用於 Anbernic RG DS / RG DS Plus 的輕量級雙螢幕 Linux 系統）的 **簡體中文（`zh-cn`）** 與 **繁體中文（`zh-hant`）** 介面翻譯。
 
 > [!WARNING]
-> **Beta 0.6.0 注意事項**：目前版本基於官方 **Beta 0.6.0** 建構，仍處於 Beta 測試階段。
+> **0.7.0 注意事項**：目前純淨漢化版基於上游 **0.7.0** 建構。
 > - 本倉庫的 [Releases 頁面](https://github.com/zjz1012/BananaLinux/releases/latest) 直接提供完整全量刷機映像檔（`.img.gz`）與離線增量升級包（`.update.tar`），新刷機直接燒錄對應機型的 `.img.gz`，已有舊版可直接用 `.update.tar` 升級；
 > - 單一映像檔已同時內建 **簡體中文** 與 **繁體中文**，進入系統後可於設定中自由切換；
 > - 如遇到開機或系統級異常，請參考 [docs/FIRST-BOOT.md](docs/FIRST-BOOT.md) 收集日誌以便排查。
@@ -23,15 +23,14 @@
   - 繁體中文：[`ui/assets/lang/zh-hant.tsv`](ui/assets/lang/zh-hant.tsv)
   - 簡體中文：[`ui/assets/lang/zh-cn.tsv`](ui/assets/lang/zh-cn.tsv)
 - **最新版本下載**：
-  - 增量升級包（按需更新）：[v0.6.0.1-zh.1（適配上游遷移 HTTP 301）](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0.1-zh.1)
-  - 完整刷機映像檔：[v0.6.0-zh.2（含簡／繁雙中文）](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0-zh.2)
-  - 可選增強外掛包：[extras-v1（PortMaster 加速 / 32 位元相容 / Syncthing）](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1)
+  - 純淨漢化（完整映像檔與升級包）：[v0.7.0-zh.1](https://github.com/zjz1012/BananaLinux/releases/tag/v0.7.0-zh.1)
+  - 可選增強外掛包：[extras-v1](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1)
 
-## 目前更新內容（v0.6.0.1-zh.1）
+## 目前更新內容（v0.7.0-zh.1）
 
-- **同步上游 v0.6.0.1（僅提供 `.update.tar` 升級包，按需更新）**：修復線上更新器跟隨上游倉庫遷往 `Bananalinux` 組織時的 `HTTP 301` 重新導向問題，其餘功能與漢化與 `v0.6.0-zh.2` 一致；
-- **完整簡／繁雙中文（各 2,844 條）**：涵蓋 BananaOS 0.6.0 全部介面模組，逐字比對內建像素字體完成零缺字校驗，單系統同時內建簡／繁雙中文可自由切換；
-- **新增 3 項可選 `/data` 增強外掛**：零核心／系統分區改動，詳見下方「可選增強外掛」。
+- **同步上游 v0.7.0**：設定改為按機種分別配置；畫面大小有預設、適應、像素完美、全螢幕；非 UTF-8 的 NDS 壓縮包可以打開。完整映像檔與升級包都在 [v0.7.0-zh.1](https://github.com/zjz1012/BananaLinux/releases/tag/v0.7.0-zh.1)。
+- **簡體 3291 條、繁體 3256 條**：同一映像檔內建兩種中文，可在設定裡切換。
+- 上一檔純淨漢化升級包仍在 [v0.6.0.1-zh.2](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0.1-zh.2)。
 
 ## 官方 v0.6.0 主要功能更新
 

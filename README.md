@@ -12,8 +12,8 @@
 
 | 分类 | 适用人群 | 包含内容 | 下载入口 |
 | :--- | :--- | :--- | :--- |
-| **【中国区特供】** | **推荐大多数国内玩家** | 内置上万条中文 ROM 封面自动刮削、拼音输入法、商店与 PortMaster 国内加速、国内 OTA、Syncthing 存档同步 | [bananaosCN（Latest）](https://github.com/zjz1012/BananaLinux/releases/tag/bananaosCN) |
-| **【纯净汉化】** | 仅需官方原版 + 完整中文 | 同步官方原版功能，仅合入完整简/繁双中文翻译 | 升级包：[v0.6.0.1-zh.2](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0.1-zh.2)<br>完整镜像：[v0.6.0-zh.2](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0-zh.2) |
+| **【中国区特供】** | **推荐大多数国内玩家** | 内置上万条中文 ROM 封面自动刮削、拼音输入法、商店与 PortMaster 国内加速、国内 OTA、Syncthing 存档同步 | [bananaosCN](https://github.com/zjz1012/BananaLinux/releases/tag/bananaosCN)（仍是 0.6 特供包，0.7.0 特供镜像还在编译） |
+| **【纯净汉化】** | 仅需官方原版 + 完整中文 | 同步官方 0.7.0，仅合入完整简/繁双中文翻译 | [v0.7.0-zh.1](https://github.com/zjz1012/BananaLinux/releases/tag/v0.7.0-zh.1)（`.img.gz` 完整镜像与 `.update.tar` 升级包） |
 | **【增强外挂】** | 使用官方系统、按需加装功能 | 零系统分区改动，解压到 TF 卡即用（PortMaster 加速 / 32 位兼容 / Syncthing / 拼音输入法 / LinkSave 存档同步 / NDS 4xLCD 暖色着色器） | [extras-v1](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1) |
 
 > [!TIP]
@@ -29,11 +29,11 @@
   - 简体中文：[`ui/assets/lang/zh-cn.tsv`](ui/assets/lang/zh-cn.tsv)（已同步至 `0.7.0` 全量词条）
   - 繁體中文：[`ui/assets/lang/zh-hant.tsv`](ui/assets/lang/zh-hant.tsv)（已同步至 `0.7.0` 全量词条）
 
-## 当前更新内容（v0.6.0.1-zh.1）
+## 当前更新内容（v0.7.0-zh.1）
 
-- **同步上游 v0.6.0.1（仅提供 `.update.tar` 升级包，按需更新）**：修复在线更新器跟随上游仓库迁往 `Bananalinux` 组织时的 `HTTP 301` 重定向问题，其余功能与汉化与 `v0.6.0-zh.2` 一致；
-- **完整简/繁双中文（各 2,844 条）**：覆盖 BananaOS 0.6.0 全部界面模块，逐字比对内置像素字体完成零缺字校验，单系统同时内置简/繁双中文可自由切换；
-- **新增 3 项可选 `/data` 增强外挂**：零内核/系统分区改动，详见下方「可选增强外挂」。
+- **同步上游 v0.7.0**：设置改为按机种分别配置；画面大小有默认、适应、像素完美、全屏；非 UTF-8 的 NDS 压缩包可以打开。完整镜像与升级包都在 [v0.7.0-zh.1](https://github.com/zjz1012/BananaLinux/releases/tag/v0.7.0-zh.1)。
+- **简体 3291 条、繁体 3256 条**：同一镜像内置两种中文，可在设置里切换。
+- 上一档纯净汉化升级包仍在 [v0.6.0.1-zh.2](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0.1-zh.2)。
 
 ## 官方 v0.6.0 主要功能更新
 

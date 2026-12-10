@@ -43,13 +43,13 @@ jobs:
             cp release-files/banana-rgds/*.update.tar out/
             cp release-files/banana-rgds-plus/*.update.tar out/
             cd out
-            sha256sum banana-rgds-*.update.tar > SHA256SUMS-rgds.txt
+            sha256sum banana-rgds-[0-9]*.update.tar > SHA256SUMS-rgds.txt
             sha256sum banana-rgds-plus-*.update.tar > SHA256SUMS-rgds-plus.txt
           else
             cp release-files/banana-rgds/* out/
             cp release-files/banana-rgds-plus/* out/
             cd out
-            sha256sum banana-rgds-*.update.tar banana-rgds.img.gz > SHA256SUMS-rgds.txt
+            sha256sum banana-rgds-[0-9]*.update.tar banana-rgds.img.gz > SHA256SUMS-rgds.txt
             sha256sum banana-rgds-plus-*.update.tar banana-rgds-plus.img.gz > SHA256SUMS-rgds-plus.txt
           fi
           ls -lh
