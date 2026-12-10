@@ -32,15 +32,10 @@
 
 ## 安裝
 
-體驗包發布後，從本倉庫 Releases 下載：
+這版的刷機包和升級包：[v0.7.0-bananaosCN](https://github.com/zjz1012/BananaLinux/releases/tag/v0.7.0-bananaosCN)
 
 - 新刷機：對應機型的 `.img.gz`
 - 已有 BananaOS：對應機型的 `.update.tar`，放到升級位置後在系統裡安裝
-
-目前仍可使用的正式包：
-
-- 升級包：[v0.6.0.1-zh.1](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0.1-zh.1)
-- 完整映像檔：[v0.6.0-zh.2](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0-zh.2)
 
 開機異常時，按 [docs/FIRST-BOOT.md](docs/FIRST-BOOT.md) 收集日誌。
 
