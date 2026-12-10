@@ -14,7 +14,7 @@
 | :--- | :--- | :--- | :--- |
 | **【中国区特供】** | **推荐大多数国内玩家** | 内置上万条中文 ROM 封面自动刮削、拼音输入法、商店与 PortMaster 国内加速、国内 OTA、Syncthing 存档同步 | [bananaosCN（Latest）](https://github.com/zjz1012/BananaLinux/releases/tag/bananaosCN) |
 | **【纯净汉化】** | 仅需官方原版 + 完整中文 | 同步官方原版功能，仅合入完整简/繁双中文翻译 | 升级包：[v0.6.0.1-zh.2](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0.1-zh.2)<br>完整镜像：[v0.6.0-zh.2](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0-zh.2) |
-| **【增强外挂】** | 使用官方系统、按需加装功能 | 零系统分区改动，解压到 TF 卡即用（PortMaster 加速 / 32 位兼容 / Syncthing / 拼音输入法） | [extras-v1](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1) |
+| **【增强外挂】** | 使用官方系统、按需加装功能 | 零系统分区改动，解压到 TF 卡即用（PortMaster 加速 / 32 位兼容 / Syncthing / 拼音输入法 / LinkSave 存档同步 / NDS 4xLCD 暖色着色器） | [extras-v1](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1) |
 
 > [!TIP]
 > 新刷机请下载对应机型的完整镜像（`.img.gz`）；已有旧版 BananaOS 可直接下载增量升级包（`.update.tar`）离线升级。如遇开机或系统异常，请参考 [docs/FIRST-BOOT.md](docs/FIRST-BOOT.md) 收集日志。
@@ -46,12 +46,14 @@
 
 ## 可选增强外挂（中国区社区适配）
 
-本仓库 [`extras/`](extras/README.md) 目录及 [extras-v1 发布页](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1) 收录了四项可选 `/data` 外挂（**零内核/系统分区改动，解压复制到 TF 卡即可使用**）：
+本仓库 [`extras/`](extras/README.md) 目录及 [extras-v1 发布页](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1) 收录了六项可选 `/data` 外挂（**零内核/系统分区改动，解压复制到 TF 卡即可使用**）：
 
 - **PortMaster 国内防闪退与加速**（作者：**LQ**，推荐所有玩家）：[`extras/portmaster-optimize/`](extras/portmaster-optimize/README.md)（解决国内网络打开 PortMaster 闪退及下载超时）；
 - **armhf（32 位）游戏兼容环境**（作者：**LQ**，进阶折腾向）：[`extras/armhf-compat/`](extras/armhf-compat/README.md)（已打包完整 Ubuntu 24.04 armhf 32 位运行库，支持运行 32 位 ARM 移植游戏）；
 - **Syncthing 跨设备同步存档**（制作人：**Zhimiao**，纯 `/data` 外挂版，带像素风图形开关）：[`extras/syncthing/`](extras/syncthing/README.md)（内置官方 ARM64 版 Syncthing，浏览器打开 `掌机IP:8384` 即可多设备同步游戏存档）；
-- **完整拼音输入法热加载外挂**（核心作者：**LQ**，图形开关与版本安全锁：**Zhimiao**，适用 0.6.0 / 0.6.0.1）：[`extras/pinyin-loader/`](extras/pinyin-loader/README.md)（免刷机、免 SSH，Ports 内打开像素风开关一键启用/恢复原版，内置版本校验防升级黑屏）。
+- **完整拼音输入法热加载外挂**（核心作者：**LQ**，图形开关与版本安全锁：**Zhimiao**，适用 0.6.0 / 0.6.0.1）：[`extras/pinyin-loader/`](extras/pinyin-loader/README.md)（免刷机、免 SSH，Ports 内打开像素风开关一键启用/恢复原版，内置版本校验防升级黑屏）；
+- **LinkSave 游戏内存档同步**（上游：[luguiyi/LinkSave](https://github.com/luguiyi/LinkSave)，BananaOS 外挂与像素界面：**Zhimiao**）：[`extras/linksave/`](extras/linksave/README.md)（基于 WebDAV 跨设备同步游戏内存档，按 ROM 哈希区分，支持冲突选择覆盖方向）；
+- **NDS 暖色 4 倍子像素着色器**（原着色器：GammaOS `4xLCD Subpixel Warm`，移植：**Zhimiao**，适用 0.6.0 及以上含 0.7.0）：[4xlcd-subpixel-warm.zip](https://github.com/zjz1012/BananaLinux/releases/download/extras-v1/4xlcd-subpixel-warm.zip)（解压至 `/data/banana/shaders/`，SuperDrastic 与 BananaDS 均支持）。
 
 ## 问题反馈与协作
 

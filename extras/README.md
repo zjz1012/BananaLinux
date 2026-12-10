@@ -44,3 +44,23 @@
   2. 在掌机 **Ports** 列表打开 `拼音输入法`，按 `A` 一键启用或恢复原版 UI（未来升到未适配大版本会自动锁定防黑屏）。
 
 > 详细说明见 [pinyin-loader/README.md](pinyin-loader/README.md)。
+
+---
+
+## 5. LinkSave 游戏内存档同步（WebDAV · 纯 `/data` 外挂版）
+- **同步程序上游**：[luguiyi/LinkSave](https://github.com/luguiyi/LinkSave)（**luguiyi**，GPL-3.0）｜**BananaOS 外挂与像素界面**：**Zhimiao**
+- **下载**：[linksave-addon.zip](https://github.com/zjz1012/BananaLinux/releases/download/extras-v1/linksave-addon.zip)
+- **怎么用**：
+  1. 解压得到 `linksave` 文件夹复制到 TF 卡数据分区根目录（`/data/linksave/`），并把里面的 `LinkSave.sh` 复制到 `roms/ports/`；
+  2. 编辑 `/data/linksave/Config/config.toml` 填写 WebDAV 信息，在掌机 **Ports** 打开 `LinkSave` 按 `A` 同步游戏内存档。
+
+> 详细说明见 [linksave/README.md](linksave/README.md)。
+
+---
+
+## 6. NDS 暖色 4 倍子像素着色器（4xLCD Subpixel Warm）
+- **原着色器**：GammaOS 4xLCD Subpixel Warm ｜**BananaOS 移植**：**Zhimiao**
+- **下载**：[4xlcd-subpixel-warm.zip](https://github.com/zjz1012/BananaLinux/releases/download/extras-v1/4xlcd-subpixel-warm.zip)（适用 0.6.0 及以上，含 0.7.0，SuperDrastic 与 BananaDS 通用）
+- **怎么用**：
+  1. 解压后将 `4xlcd-subpixel-warm.frag` 复制到 TF 卡 **`/data/banana/shaders/`**（没有就新建）；
+  2. 在掌机 **设置 > Nintendo DS > 着色器** 中选择 **4xlcd-subpixel-warm（存储卡）** 即可。
