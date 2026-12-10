@@ -1,6 +1,10 @@
-# LinkSave 存档同步（BananaOS 纯 /data 外挂）
+# LinkSave 存档同步
 
 界面和 Syncthing 外挂是同一套像素框：标题、状态、地址、底下 A / B。
+
+国区特供系统已经带上 LinkSave：在「应用」里打开。下面的 zip 仍给还没刷这版的机器。
+
+**不要和「设置 > 网络 > 家庭服务器」同时开。** 两边都会改游戏内存档。已经配对家庭服务器时，打开 LinkSave 只会提示已停用，按 A 也不会同步。
 
 - **同步程序上游**：[luguiyi/LinkSave](https://github.com/luguiyi/LinkSave)（作者 luguiyi，GPL-3.0）
 - **BananaOS 纯 /data 外挂与像素界面**：Zhimiao

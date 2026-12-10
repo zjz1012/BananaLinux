@@ -44,3 +44,12 @@
   2. 在掌机 **Ports** 列表打开 `拼音输入法`，按 `A` 一键启用或恢复原版 UI（未来升到未适配大版本会自动锁定防黑屏）。
 
 > 详细说明见 [pinyin-loader/README.md](pinyin-loader/README.md)。
+
+---
+
+## 5. 已做进国区特供系统的两项
+
+LinkSave 和 4xLCD 暖色子像素已经在特供分支的系统里，不用再解压外挂。
+
+- Nintendo DS 着色器选 `4xlcd-subpixel-warm（存储卡）`。
+- LinkSave 在「应用」里。**不要和家庭服务器同时开**，两边都会改游戏内存档。已配对家庭服务器时，LinkSave 会停用。

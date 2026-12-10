@@ -11,6 +11,7 @@
 #include <vector>
 #include <fstream>
 #include <algorithm>
+#include <iterator>
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -146,7 +147,17 @@ struct Font {
     }
 };
 
-enum class Phase { Unconfigured, Ready, Syncing, Ok, Conflict, Failed };
+enum class Phase { Unconfigured, Ready, Syncing, Ok, Conflict, Failed, Blocked };
+
+// 家庭服务器的配对写在 /data/banana/romsync.json。令牌非空表示已经配对。
+static bool homeServerPaired() {
+    std::ifstream in("/data/banana/romsync.json");
+    if (!in) return false;
+    std::string s((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    s.erase(std::remove_if(s.begin(), s.end(), [](unsigned char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }), s.end());
+    auto p = s.find("\"token\":\"");
+    return p != std::string::npos && p + 9 < s.size() && s[p + 9] != '"';
+}
 
 struct State {
     Phase phase = Phase::Unconfigured;
@@ -183,6 +194,12 @@ static State queryState() {
     State st;
     st.url = configUrl();
     bool hasUrl = st.url.find("://") != std::string::npos;
+    if (homeServerPaired()) {
+        st.phase = Phase::Blocked;
+        st.detail = "家庭服务器已配对，LinkSave 已停用";
+        if (!hasUrl) st.url = "与家庭服务器不能同时使用";
+        return st;
+    }
     std::string status = field("/data/linksave/last-result.txt", "status");
     st.detail = field("/data/linksave/last-result.txt", "detail");
     if (!hasUrl || status == "unconfigured") {
@@ -225,6 +242,7 @@ static void renderUI(Canvas &cv, Font &font, const State &st) {
     else if (st.phase == Phase::Ok) { pill = "● 已完成"; pillBg = 0x1F4D3A; pillEdge = 0x4FD6BE; pillFg = 0x73DACA; aside = "可按 B 返回"; }
     else if (st.phase == Phase::Conflict) { pill = "● 有冲突"; pillBg = 0x4A3B1F; pillEdge = 0xE0AF68; pillFg = 0xE0AF68; aside = "两边都改过"; }
     else if (st.phase == Phase::Failed) { pill = "● 失败"; pillBg = 0x4A2A32; pillEdge = 0xF7768E; pillFg = 0xF7768E; aside = "没有写入"; }
+    else if (st.phase == Phase::Blocked) { pill = "● 已停用"; pillBg = 0x4A3B1F; pillEdge = 0xE0AF68; pillFg = 0xE0AF68; aside = "请只留一个"; }
 
     cv.fillRoundRect(68, 150, 168, 36, 18, pillBg);
     cv.strokeRoundRect(68, 150, 168, 36, 18, 2, pillEdge);
@@ -238,7 +256,10 @@ static void renderUI(Canvas &cv, Font &font, const State &st) {
     uint32_t urlCol = st.phase == Phase::Unconfigured ? 0x787C99 : 0xF5C542;
     font.draw(cv, st.url, 84, 236, urlPx, urlCol);
 
-    if (st.phase == Phase::Conflict) {
+    if (st.phase == Phase::Blocked) {
+        font.draw(cv, "家庭服务器已配对，LinkSave 不再同步", 68, 286, 15, 0xE0AF68);
+        font.draw(cv, "两边都会改游戏内存档，请只留一个", 68, 312, 14, 0xC0CAF5);
+    } else if (st.phase == Phase::Conflict) {
         font.draw(cv, st.detail.empty() ? "有存档两边都改过" : st.detail, 68, 286, 15, 0xC0CAF5);
         font.draw(cv, "按 A 上传本地，按 X 或 Y 改为下载云端", 68, 312, 14, 0x787C99);
     } else if (st.phase == Phase::Unconfigured) {
@@ -248,12 +269,14 @@ static void renderUI(Canvas &cv, Font &font, const State &st) {
         font.draw(cv, st.detail, 68, 286, 15, 0xC0CAF5);
         font.draw(cv, "即时存档留在掌机，不上传。NDS 同步 .sav", 68, 312, 14, 0x787C99);
     }
+    font.draw(cv, "不要和「家庭服务器」同时开", 68, 336, 14, 0xE0AF68);
 
     cv.fillRoundRect(44, 376, 264, 52, 10, 0xF5C542);
     const char *a = "[A]  立即同步";
     if (st.phase == Phase::Syncing) a = "[A]  同步中";
     else if (st.phase == Phase::Conflict) a = "[A]  上传本地";
     else if (st.phase == Phase::Unconfigured) a = "[A]  尚未配置";
+    else if (st.phase == Phase::Blocked) a = "[A]  已停用";
     font.draw(cv, a, 176, 390, 20, 0x1A1B26, true);
 
     cv.fillRoundRect(332, 376, 264, 52, 10, 0x2F3549);
@@ -380,7 +403,10 @@ int main(int argc, char **argv) {
         st.detail = "正在比对存档";
         renderUI(cv, font, st);
         blit(cv);
-        std::string cmd = std::string("sh /data/linksave/sync.sh ") + mode + " >/dev/null 2>&1";
+        const char *script = "/usr/share/banana/linksave/sync.sh";
+        struct stat sb;
+        if (stat(script, &sb) != 0) script = "/data/linksave/sync.sh";
+        std::string cmd = std::string("sh ") + script + " " + mode + " >/dev/null 2>&1";
         system(cmd.c_str());
         st = queryState();
         renderUI(cv, font, st);
@@ -397,7 +423,7 @@ int main(int argc, char **argv) {
                 while (read(pf.fd, &ev, sizeof(ev)) == sizeof(ev)) {
                     if (ev.type != EV_KEY || ev.value != 1) continue;
                     if (ev.code == BTN_EAST || ev.code == KEY_ESC || ev.code == BTN_B) quit = true;
-                    else if (st.phase != Phase::Syncing && (ev.code == BTN_SOUTH || ev.code == KEY_ENTER || ev.code == BTN_A)) {
+                    else if (st.phase != Phase::Syncing && st.phase != Phase::Blocked && (ev.code == BTN_SOUTH || ev.code == KEY_ENTER || ev.code == BTN_A)) {
                         if (st.phase == Phase::Unconfigured) break;
                         runSync(st.phase == Phase::Conflict ? "upload" : "sync");
                     } else if (st.phase == Phase::Conflict &&

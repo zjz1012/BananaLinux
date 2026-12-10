@@ -27,13 +27,16 @@ cmp -s /etc/banana/systems.conf $D/banana/systems.conf.default 2>/dev/null || cp
 cmp -s /etc/banana/README.txt $D/banana/README.txt 2>/dev/null || cp /etc/banana/README.txt $D/banana/README.txt
 # DS shaders of your own (Settings > Nintendo DS > SuperDrastic or BananaDS > Shader lists them), with how to make one
 mkdir -p $D/banana/shaders; cmp -s /etc/banana/shaders-README.txt $D/banana/shaders/README.txt 2>/dev/null || cp /etc/banana/shaders-README.txt $D/banana/shaders/README.txt 2>/dev/null
-exit 0
-
-# Built-in Syncthing toggle UI entry in Apps (/data/store/tiles)
-mkdir -p "$D/store/tiles"
-if [ ! -f "$D/store/tiles/Syncthing.sh" ]; then
-    printf "#!/bin/sh
-exec /usr/libexec/banana/run-syncthing
-" > "$D/store/tiles/Syncthing.sh"
-    chmod +x "$D/store/tiles/Syncthing.sh" 2>/dev/null || true
+# the China branch's warm LCD shader. A copy already on the card is left as it is.
+[ -f $D/banana/shaders/4xlcd-subpixel-warm.frag ] || cp /usr/share/banana/shaders/4xlcd-subpixel-warm.frag $D/banana/shaders/ 2>/dev/null || true
+# Apps tiles. Written only when missing, so a card that removed one keeps it removed.
+mkdir -p $D/store/tiles
+if [ ! -f $D/store/tiles/Syncthing.sh ]; then
+    printf '#!/bin/sh\nexec /usr/libexec/banana/run-syncthing\n' > $D/store/tiles/Syncthing.sh
+    chmod +x $D/store/tiles/Syncthing.sh 2>/dev/null || true
 fi
+if [ ! -f $D/store/tiles/LinkSave.sh ]; then
+    printf '#!/bin/sh\nexec /usr/libexec/banana/run-linksave\n' > $D/store/tiles/LinkSave.sh
+    chmod +x $D/store/tiles/LinkSave.sh 2>/dev/null || true
+fi
+exit 0

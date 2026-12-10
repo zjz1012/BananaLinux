@@ -1,0 +1,6 @@
+config BR2_PACKAGE_LINKSAVE
+	bool "linksave"
+	help
+	  LinkSave 0.0.7 (luguiyi, GPL-3.0): the WebDAV save client used by
+	  the China branch. The binary is the upstream aarch64 release.
+	  Config and logs stay on the card, under /data/linksave.

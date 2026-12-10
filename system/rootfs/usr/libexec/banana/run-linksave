@@ -1,0 +1,10 @@
+#!/bin/sh
+# LinkSave（应用里的磁贴）。程序在系统里，配置和日志留在数据分区。
+D=/data/linksave
+mkdir -p "$D/profiles" "$D/Config" "$D/Logs"
+for f in /usr/share/banana/linksave/profiles/*.json; do
+    [ -f "$f" ] || continue
+    b=${f##*/}
+    [ -f "$D/profiles/$b" ] || cp "$f" "$D/profiles/$b"
+done
+exec /usr/bin/linksave-ui

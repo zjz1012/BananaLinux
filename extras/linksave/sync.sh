@@ -3,7 +3,8 @@
 # 用法：sync.sh [sync|upload|download]
 ROOT=/data
 APP=$ROOT/linksave
-BIN=$APP/linksave
+BIN=/usr/bin/linksave
+[ -x "$BIN" ] || BIN=$APP/linksave
 CFG=$APP/Config/config.toml
 OUT=$APP/last-result.txt
 TMP=$APP/sync-count
@@ -21,7 +22,12 @@ run_bin() {
   fi
 }
 
-if [ ! -f "$BIN" ]; then
+# 家庭服务器（romsync.json 里有配对令牌）和 LinkSave 都会改游戏内存档。已配对就停在这里，不读写存档。
+if [ -f /data/banana/romsync.json ] && tr -d ' \t\r\n' < /data/banana/romsync.json | grep -q '"token":"[^"]'; then
+  write_result error "家庭服务器已配对，LinkSave 已停用。两边都会改游戏内存档，请只留一个。"
+  exit 3
+fi
+if [ ! -f "$BIN" ] && [ ! -x "$BIN" ]; then
   write_result error "缺少 linksave 程序"
   exit 1
 fi

@@ -17,6 +17,8 @@
 - **国内更新源**：在线更新只看本仓库的 Releases，下载同样先走国内镜像。
 - **PortMaster 国内加速**：减轻国内网络下打开闪退、列表下载超时的情况。
 - **Syncthing 存档同步**：放在「应用」里，打开后可开关同步。配对仍用浏览器访问掌机的 `8384` 端口。
+- **4xLCD 暖色子像素**：Nintendo DS 着色器。设置 > Nintendo DS > 着色器里选 `4xlcd-subpixel-warm（存储卡）`。RG DS Plus 上是 RGB 条纹，画面大约是原来亮度的六成。
+- **LinkSave 存档同步**：放在「应用」里，用 WebDAV 同步游戏内存档。配置写在 `/data/linksave/Config/config.toml`。**不要和「家庭服务器」同时开**：两边都会改同一份内存档。已经配对家庭服务器时，LinkSave 会停用，不再同步。
 
 一并带上的上游修正：
 
