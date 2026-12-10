@@ -26,3 +26,9 @@ rocknixdsbank	perf	balanced
 rocknixdsbank	run	/usr/libexec/banana/run-bank %ROM%
 snes	ext	sfc smc zip
 snes	perf	balanced
+syncthing	ext	app
+syncthing	folder	/usr/share/banana/apps/syncthing
+syncthing	maker	Banana
+syncthing	name	Syncthing
+syncthing	perf	balanced
+syncthing	run	/usr/libexec/banana/run-syncthing %ROM%

@@ -41,7 +41,7 @@ jobs:
       - name: Build host preview
         run: |
           mkdir -p previews
-          g++ -O2 -std=c++17 -DPREVIEW_ONLY extras/linksave/linksave-ui.cpp \
+          g++ -O2 -std=c++17 -DPREVIEW_ONLY ui/src/linksave_ui.cpp \
             -I/usr/include/freetype2 -lfreetype -o /tmp/linksave-ui-preview
           for s in ready syncing conflict unconfigured; do
             /tmp/linksave-ui-preview --preview /tmp/$s.ppm $s
@@ -50,7 +50,7 @@ jobs:
 
       - name: Cross-compile the UI
         run: |
-          aarch64-linux-gnu-g++ -O2 -std=c++17 extras/linksave/linksave-ui.cpp \
+          aarch64-linux-gnu-g++ -O2 -std=c++17 ui/src/linksave_ui.cpp \
             -I/usr/include/libdrm -I/usr/include/freetype2 \
             -ldrm -lfreetype -o /tmp/linksave-ui
           file /tmp/linksave-ui
