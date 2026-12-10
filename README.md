@@ -6,13 +6,18 @@
 
 > **语言切换**：**简体中文** | [繁體中文](README.zh-hant.md) | [English](README.en.md)
 
-本仓库 Fork 自 [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux)，面向中文玩家持续维护与补充 **BananaOS**（适用于 Anbernic RG DS / RG DS Plus 的轻量级双屏 Linux 系统）的 **简体中文（`zh-cn`）** 与 **繁體中文（`zh-hant`）** 界面翻译。
+本仓库 Fork 自 [Bananalinux/BananaLinux](https://github.com/Bananalinux/BananaLinux)，面向中文玩家持续维护 **BananaOS**（适用于 Anbernic RG DS / RG DS Plus 的轻量级双屏 Linux 系统）的 **简体中文（`zh-cn`）** 与 **繁體中文（`zh-hant`）** 界面翻译，并提供 **中国区特供版** 与 **可选增强外挂包**。
 
-> [!WARNING]
-> **Beta 0.6.0 注意事项**：当前版本基于官方 **Beta 0.6.0** 构建，仍处于 Beta 测试阶段。
-> - 本仓库的 [Releases 页面](https://github.com/zjz1012/BananaLinux/releases/latest) 直接提供了完整全量刷机镜像（`.img.gz`）和离线增量升级包（`.update.tar`），新刷机直接烧录对应机型的 `.img.gz`，已有旧版可直接用 `.update.tar` 升级；
-> - 如遇到开机或系统级异常，请参考 [docs/FIRST-BOOT.md](docs/FIRST-BOOT.md) 收集日志以便排查。
+## 快速下载导航
 
+| 分类 | 适用人群 | 包含内容 | 下载入口 |
+| :--- | :--- | :--- | :--- |
+| **【中国区特供】** | **推荐大多数国内玩家** | 内置上万条中文 ROM 封面自动刮削、拼音输入法、商店与 PortMaster 国内加速、国内 OTA、Syncthing 存档同步 | [bananaosCN（Latest）](https://github.com/zjz1012/BananaLinux/releases/tag/bananaosCN) |
+| **【纯净汉化】** | 仅需官方原版 + 完整中文 | 同步官方原版功能，仅合入完整简/繁双中文翻译 | 升级包：[v0.6.0.1-zh.2](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0.1-zh.2)<br>完整镜像：[v0.6.0-zh.2](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0-zh.2) |
+| **【增强外挂】** | 使用官方系统、按需加装功能 | 零系统分区改动，解压到 TF 卡即用（PortMaster 加速 / 32 位兼容 / Syncthing / 拼音输入法） | [extras-v1](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1) |
+
+> [!TIP]
+> 新刷机请下载对应机型的完整镜像（`.img.gz`）；已有旧版 BananaOS 可直接下载增量升级包（`.update.tar`）离线升级。如遇开机或系统异常，请参考 [docs/FIRST-BOOT.md](docs/FIRST-BOOT.md) 收集日志。
 > 原版英文说明请查看 [README.en.md](README.en.md)。
 
 ---
@@ -21,12 +26,8 @@
 
 - **汉化、补充与维护**：Majirefy、Zhimiao
 - **语言文件位置**：
-  - 简体中文：[`ui/assets/lang/zh-cn.tsv`](ui/assets/lang/zh-cn.tsv)
-  - 繁體中文：[`ui/assets/lang/zh-hant.tsv`](ui/assets/lang/zh-hant.tsv)
-- **最新版本下载**：
-  - 增量升级包（按需更新）：[v0.6.0.1-zh.1（适配上游迁移 HTTP 301）](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0.1-zh.1)
-  - 完整刷机镜像：[v0.6.0-zh.2（含简/繁双中文）](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0-zh.2)
-  - 可选增强外挂包：[extras-v1（PortMaster 加速 / 32 位兼容 / Syncthing）](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1)
+  - 简体中文：[`ui/assets/lang/zh-cn.tsv`](ui/assets/lang/zh-cn.tsv)（已同步至 `0.7.0` 全量词条）
+  - 繁體中文：[`ui/assets/lang/zh-hant.tsv`](ui/assets/lang/zh-hant.tsv)（已同步至 `0.7.0` 全量词条）
 
 ## 当前更新内容（v0.6.0.1-zh.1）
 
