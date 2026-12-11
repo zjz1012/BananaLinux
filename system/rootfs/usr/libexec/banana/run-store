@@ -22,4 +22,18 @@ if [ -z "$RNDS_STORE_MAIN_CATALOG" ]; then
         fi
     done
 fi
+# The version list is api.github.com, not a file download. A mirror that serves the catalog can still
+# reject the API (ghfast.top returns 403), and then every app stays "SOON". Probe the API on its own.
+if [ -z "$RNDS_STORE_API" ]; then
+    _api_probe="https://api.github.com/repos/Bananalinux/BananaLinux/releases?per_page=1"
+    for _m in https://gh-proxy.com https://ghfast.top https://ghproxy.net https://mirror.ghproxy.com; do
+        _body=$(curl -fsSL --connect-timeout 2 --max-time 4 -A rocknixds-store "${_m}/${_api_probe}" 2>/dev/null || true)
+        case "$_body" in
+            \[*)
+                export RNDS_STORE_API="${_m}/https://api.github.com/repos/{repo}/releases?per_page=100"
+                break
+                ;;
+        esac
+    done
+fi
 exec /usr/bin/rocknixds-store-ui --backend kms
