@@ -19,6 +19,11 @@ on:
         required: false
         default: false
         type: boolean
+      replace_updates:
+        description: "Replace .update.tar and their checksum lines on an existing tag; leave .img.gz"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -37,6 +42,7 @@ jobs:
           ls -lh release-files/*
 
       - name: Prepare assets and SHA256SUMS
+        if: ${{ !inputs.replace_updates }}
         run: |
           mkdir -p out
           if [ "${{ inputs.update_only }}" = "true" ]; then
@@ -54,7 +60,55 @@ jobs:
           fi
           ls -lh
 
+      - name: Replace update packages on an existing release
+        if: ${{ inputs.replace_updates }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -eu
+          mkdir -p out old
+          cp release-files/banana-rgds/banana-rgds-[0-9]*.update.tar out/
+          cp release-files/banana-rgds-plus/banana-rgds-plus-[0-9]*.update.tar out/
+          rgds=$(basename out/banana-rgds-[0-9]*.update.tar)
+          plus=$(basename out/banana-rgds-plus-[0-9]*.update.tar)
+          (cd out && sha256sum "$rgds") > /tmp/rgds.line
+          (cd out && sha256sum "$plus") > /tmp/plus.line
+          gh release download "$TAG" -R "${{ github.repository }}" \
+            -p 'SHA256SUMS-rgds.txt' -p 'SHA256SUMS-rgds-plus.txt' -D old
+          python3 - << 'PY'
+          from pathlib import Path
+          def rewrite(old, new_line, dest):
+              kept = [ln for ln in Path(old).read_text().splitlines() if ".update.tar" not in ln and ln.strip()]
+              if not any("img.gz" in ln for ln in kept):
+                  raise SystemExit("refusing to replace checksums: %s has no image line" % old)
+              text = new_line.strip() + "\n" + "\n".join(kept) + "\n"
+              Path(dest).write_text(text)
+              print(text)
+          rewrite("old/SHA256SUMS-rgds.txt", Path("/tmp/rgds.line").read_text(), "out/SHA256SUMS-rgds.txt")
+          rewrite("old/SHA256SUMS-rgds-plus.txt", Path("/tmp/plus.line").read_text(), "out/SHA256SUMS-rgds-plus.txt")
+          PY
+          gh release upload "$TAG" -R "${{ github.repository }}" --clobber \
+            "out/$rgds" "out/$plus" out/SHA256SUMS-rgds.txt out/SHA256SUMS-rgds-plus.txt
+          gh release view "$TAG" -R "${{ github.repository }}" --json body -q .body > notes.md
+          python3 - << 'PY'
+          import os
+          from pathlib import Path
+          p = Path("notes.md")
+          extra = "\n".join([
+              "",
+              "### 升级包已替换（2026-12-11）",
+              "",
+              "两个 `.update.tar` 已用版本号 0.7.0 重新编译（CI %s），商店查版本号会改走镜像。完整镜像 `.img.gz` 没有换。已经是 0.7.0 的机器不会再次收到这次升级；还在更早版本的机器检查更新时会下载这份新包。" % os.environ["RUN_ID"],
+              "",
+          ])
+          p.write_text(p.read_text().rstrip() + "\n" + extra)
+          PY
+          gh release edit "$TAG" -R "${{ github.repository }}" --notes-file notes.md
+
       - name: Create GitHub Release
+        if: ${{ !inputs.replace_updates }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
