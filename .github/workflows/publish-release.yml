@@ -71,26 +71,26 @@ jobs:
           mkdir -p out old
           cp release-files/banana-rgds/banana-rgds-[0-9]*.update.tar out/
           cp release-files/banana-rgds-plus/banana-rgds-plus-[0-9]*.update.tar out/
+          cp release-files/banana-rgds/banana-rgds.img.gz out/
+          cp release-files/banana-rgds-plus/banana-rgds-plus.img.gz out/
           rgds=$(basename out/banana-rgds-[0-9]*.update.tar)
           plus=$(basename out/banana-rgds-plus-[0-9]*.update.tar)
           (cd out && sha256sum "$rgds") > /tmp/rgds.line
           (cd out && sha256sum "$plus") > /tmp/plus.line
-          gh release download "$TAG" -R "${{ github.repository }}" \
-            -p 'SHA256SUMS-rgds.txt' -p 'SHA256SUMS-rgds-plus.txt' -D old
+          (cd out && sha256sum banana-rgds.img.gz) > /tmp/rgds-img.line
+          (cd out && sha256sum banana-rgds-plus.img.gz) > /tmp/plus-img.line
           python3 - << 'PY'
           from pathlib import Path
-          def rewrite(old, new_line, dest):
-              kept = [ln for ln in Path(old).read_text().splitlines() if ".update.tar" not in ln and ln.strip()]
-              if not any("img.gz" in ln for ln in kept):
-                  raise SystemExit("refusing to replace checksums: %s has no image line" % old)
-              text = new_line.strip() + "\n" + "\n".join(kept) + "\n"
+          def rewrite(update_line, img_line, dest):
+              text = update_line.strip() + "\n" + img_line.strip() + "\n"
               Path(dest).write_text(text)
               print(text)
-          rewrite("old/SHA256SUMS-rgds.txt", Path("/tmp/rgds.line").read_text(), "out/SHA256SUMS-rgds.txt")
-          rewrite("old/SHA256SUMS-rgds-plus.txt", Path("/tmp/plus.line").read_text(), "out/SHA256SUMS-rgds-plus.txt")
+          rewrite(Path("/tmp/rgds.line").read_text(), Path("/tmp/rgds-img.line").read_text(), "out/SHA256SUMS-rgds.txt")
+          rewrite(Path("/tmp/plus.line").read_text(), Path("/tmp/plus-img.line").read_text(), "out/SHA256SUMS-rgds-plus.txt")
           PY
           gh release upload "$TAG" -R "${{ github.repository }}" --clobber \
-            "out/$rgds" "out/$plus" out/SHA256SUMS-rgds.txt out/SHA256SUMS-rgds-plus.txt
+            "out/$rgds" "out/$plus" out/banana-rgds.img.gz out/banana-rgds-plus.img.gz \
+            out/SHA256SUMS-rgds.txt out/SHA256SUMS-rgds-plus.txt
           gh release view "$TAG" -R "${{ github.repository }}" --json body -q .body > notes.md
           python3 - << 'PY'
           import os
@@ -98,9 +98,9 @@ jobs:
           p = Path("notes.md")
           extra = "\n".join([
               "",
-              "### 升级包已替换（2026-12-11）",
+              "### 完整镜像已替换（2026-12-11）",
               "",
-              "两个 `.update.tar` 已用版本号 0.7.0 重新编译（CI %s），商店查版本号会改走镜像。完整镜像 `.img.gz` 没有换。已经是 0.7.0 的机器不会再次收到这次升级；还在更早版本的机器检查更新时会下载这份新包。" % os.environ["RUN_ID"],
+              "升级包和完整镜像都已换成同一次编译（CI %s，版本号仍是 0.7.0）。商店查版本号会走镜像，4xLCD 暖色着色器也在这份系统里。已经刷过旧 0.7.0 完整包、或已经升到 0.7.0 的机器不会自动再刷；新下载完整包的人拿到的是这份。" % os.environ["RUN_ID"],
               "",
           ])
           p.write_text(p.read_text().rstrip() + "\n" + extra)
