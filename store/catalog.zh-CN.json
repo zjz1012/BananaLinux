@@ -103,5 +103,10 @@
     "summary": "仅支持 RG DS Plus。双屏运行 RPG Maker MV/MZ 游戏，支持触控操作、封面抓取和存档备份。",
     "genre": "游戏工具",
     "description": "PocketMZ 是面向 RG DS Plus 的 RPG Maker MV/MZ 游戏运行器和双屏启动器，需要 BananaOS 0.6.0 或更高版本。上屏显示游戏，下屏提供触控板、游戏菜单和变速等操作。支持收藏、游玩时长统计、状态标签、封面与截图轮播，也可为每款游戏单独设置按键和灵敏度。\n\n将游戏放入任一张存储卡的 roms/rpgmaker 目录，优先扫描第二张卡。存档和备份位于游戏所在卡的 roms/savestates/rpgmz 目录。商店更新保留设置、单独的游戏配置和本地游戏库。"
+  },
+  "easyrpg": {
+    "summary": "仅支持 RG DS Plus。运行 RPG Maker 2000/2003 游戏，支持中文游戏列表和游戏内设置。",
+    "genre": "模拟器",
+    "description": "基于 EasyRPG Player 0.8.1.1 的双屏游戏播放器，适配 RG DS Plus 的 1024×768 屏幕。首次启动可选择中文或英文。将游戏放入任一张存储卡的 roms/easyrpg 目录，支持游戏文件夹、ZIP、LZH 和 SquashFS 镜像，可读取 RPG_RT.ini 中的 GBK 中文标题。\n\n游戏中长按 Home 打开设置，调整着色器、画面缩放和按键。长按 Select 重启游戏，退出后返回游戏列表。商店版与国区向导内置版共用安装目录。建议使用 0.6.9 或更高版本，以保留已有的自定义模拟核心和封面。"
   }
 }
