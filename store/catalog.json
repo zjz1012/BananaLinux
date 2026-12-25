@@ -1225,6 +1225,58 @@
        "image": "assets/icon-256.png"
       }
      }
+    },
+    {
+     "id": "bananos-dos",
+     "name": "BananOS-DOS",
+     "tile": "BananOS-DOS",
+     "kind": "app",
+     "developer": "zjz1012",
+     "genre": "Emulator",
+     "players": "1",
+     "releasedate": "20261223T235000",
+     "accent": "#4cbf7a",
+     "summary": "DOS games on both screens: DOSBox Pure on top, a touch keyboard, touchpad and mouse buttons below.",
+     "description": "A DOS emulator for the RG DS and RG DS Plus built on the libretro DOSBox Pure core (no BIOS needed). The game runs on the top panel, aspect-fitted and following the video mode (text 640x400, VGA, SVGA); the bottom panel is a two-page touch keyboard (DOS: Esc, numbers, letters, modifiers and arrows; F/NAV: F1-F12, Shifted symbols, navigation keys and keypad), a touchpad and L-Click / R-Click buttons. The pad follows DOSBox Pure's default keyboard preset (D-pad/left stick arrows, Start Enter, Select Esc, X Space, Y Left Shift, B Left Ctrl, A Left Alt, L/R/L2/R2 1/2/3/4); hold F (Mode) + Start to exit, F + R/L saves or loads one of nine state slots (F + D-pad up/down picks the slot), F + X opens DOSBox Pure's own menu (start menu, disc swap, core options), F + Select saves a BMP screenshot to /data/screenshots, F + B hides the keyboard, F + Y shows the frame rate and F + R2 fast-forwards. Put games in /data/roms/dos (zip, dosz, iso, chd, cue, ins, img, ima, vhd, m3u, m3u8, conf; subfolders are fine; zips are mounted as C: so there is nothing to unpack): the app's tile opens a game picker, and installing points the DOS row of BananaOS's main menu at the app (uninstalling restores the built-in launcher). Game saves are written to /data/saves/<name>.pure.zip, the same files and format the built-in DOSBox Pure uses; core options live in bananos-dos.conf (dosbox_pure_cycles, memory_size, mouse_speed_factor, ...). Settings and states stay in the app's folder across updates and removals; logs are in /data/banana/logs/bananos-dos/.",
+     "icon": "apps/bananos-dos/icon.png",
+     "devices": [
+      "rgds",
+      "rgds-plus"
+     ],
+     "release": {
+      "github": "zjz1012/bananos-dos",
+      "tag_prefix": "v",
+      "asset": "bananos-dos-{version}-aarch64.zip"
+     },
+     "package": {
+      "root": "bananos-dos",
+      "dest": "/storage/.config/rocknixds/bananos-dos",
+      "check": "bin/bananos-dos",
+      "keep": [
+       "bananos-dos.conf",
+       "states"
+      ],
+      "executable": [
+       "launch.sh",
+       "install.sh",
+       "store-remove.sh",
+       "bin/bananos-dos"
+      ],
+      "version_file": "VERSION",
+      "version_match": "([0-9]+(?:[.][0-9]+)*)",
+      "post_install": "install.sh",
+      "pre_remove": "store-remove.sh"
+     },
+     "menu": {
+      "system": "bananosdos",
+      "folder": "/storage/.config/rocknixds/apps/bananosdos",
+      "entry": "BananOS-DOS.sh",
+      "launch": "launch.sh",
+      "ports": false,
+      "media": {
+       "image": "assets/icon-256.png"
+      }
+     }
     }
   ]
 }

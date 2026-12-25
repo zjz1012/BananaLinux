@@ -113,5 +113,10 @@
     "summary": "PC-98（NEC PC-9801）模拟器，双屏游玩：上屏显示游戏画面，下屏为触摸键盘与触摸板。",
     "genre": "模拟器",
     "description": "面向 RG DS 与 RG DS Plus 的 PC-98 模拟器，基于 Kairo98 核心（Neko Project 21/W，内置 HLE BIOS，无需系统 ROM）。上屏按比例显示 640×400 游戏画面，下屏为三页触摸键盘（字母、符号、PC-98 功能键与小键盘）、触摸板和鼠标左右键。手柄 A/B/X/Y 对应 Z/X/C/空格，Start/Select 对应回车/Esc，十字键为方向键，L/R 为鼠标左右键，L2/R2 为 Shift/Ctrl，左摇杆移动鼠标；按住 F（Mode）+ R/L 存/读即时档（共 9 槽，F + 十字键上下切换槽位），F + Select 截图到 /data/screenshots，F + B 开关底屏键盘，F + Y 显示帧率，F + R2 快进。把镜像放到 /data/roms/pc98（支持 hdi nhd thd slh 硬盘、fdi fdd d88 88d d98 98d dcp dcu nfd hdm xdf 软盘、cue ccd cdm mds nrg iso chd 光盘，可放在子目录）：点击应用图标进入游戏选择界面，从 1.0.1 起，已有自定义 PC-98 入口时保留原配置，否则自动注册主菜单入口。卸载会保留用户修改过的入口。内置 CPU 自动调速：游戏空等按键时自动降低模拟 CPU 倍率以保持画面 56.4 Hz，有余量时再升回（kairo98.conf 可调 autoClock、baseClock、gdcClock、cpuMultiple、skipMemoryCheck、ownBios）。存档、设置与固件保存在应用目录内，更新和卸载后保留；日志位于 /data/banana/logs/kairo98/。"
+  },
+  "bananos-dos": {
+    "summary": "DOS 模拟器，双屏游玩：上屏显示游戏画面，下屏为两页触摸键盘、触摸板与鼠标键。",
+    "genre": "模拟器",
+    "description": "面向 RG DS 与 RG DS Plus 的 DOS 模拟器，基于 libretro 版 DOSBox Pure，无需 BIOS。上屏按比例显示游戏画面（文本 640×400、VGA、SVGA 随分辨率自动适配），下屏为两页触摸键盘（DOS：Esc、数字、字母、修饰键与方向键；F/NAV：F1–F12、Shift 符号、导航键与小键盘）、触摸板和 L-Click / R-Click 鼠标键。手柄对应 DOSBox Pure 默认键盘预设：十字键/左摇杆为方向键，Start 回车，Select Esc，X 空格，Y 左 Shift，B 左 Ctrl，A 左 Alt，L/R/L2/R2 对应 1/2/3/4；按住 F（Mode）+ Start 退出，F + R/L 存/读即时档（共 9 槽，F + 十字键上下切换槽位），F + X 打开 DOSBox Pure 自带菜单（启动菜单、换盘、核心选项），F + Select 截图到 /data/screenshots，F + B 开关底屏键盘，F + Y 显示帧率，F + R2 快进。把游戏放到 /data/roms/dos（支持 zip、dosz、iso、chd、cue、ins、img、ima、vhd、m3u、m3u8、conf，可放子目录；zip 直接挂载为 C 盘，不必解压）：点击应用图标进入游戏选择界面；安装后 BananaOS 主菜单的 DOS 机种也改用本应用启动（卸载后恢复自带启动器）。游戏存档写入 /data/saves/<名称>.pure.zip，与系统自带的 DOSBox Pure 通用；核心选项写在 bananos-dos.conf（可调 dosbox_pure_cycles、memory_size、mouse_speed_factor 等）。设置与即时档保存在应用目录内，更新和卸载后保留；日志位于 /data/banana/logs/bananos-dos/。"
   }
 }
