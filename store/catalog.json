@@ -1225,6 +1225,51 @@
        "image": "assets/icon-256.png"
       }
      }
+    },
+    {
+      "id": "ereaderds-zh",
+      "name": "eReaderDS 中文版",
+      "tile": "eReaderDS 中文版",
+      "kind": "app",
+      "developer": "xuxi0125 / casualducko",
+      "genre": "Reader",
+      "players": "1",
+      "releasedate": "20261226T000000",
+      "accent": "#b23a48",
+      "summary": "Unofficial Simplified Chinese edition of eReaderDS, with a localized interface and CJK fallback for book titles. Based on casualducko's v1.28.1.",
+      "description": "Unofficial community localization of casualducko's eReaderDS for RG DS Plus, based on upstream v1.28.1. The same two-page EPUB, TXT and CBZ reader now has a Simplified Chinese interface, with a bundled Noto Sans CJK SC fallback for interface labels and Chinese book titles while your chosen reading font stays unchanged. This fork disables upstream's in-app self-updater to protect the translation; updates are delivered by BananaOS Store from its own releases. Existing books, reading progress, themes and settings stay in roms/ebook and its .ereaderds data folder.",
+      "icon": "apps/ereaderds-zh/icon.png",
+      "screenshots": [],
+      "devices": [
+        "rgds-plus"
+      ],
+      "release": {
+        "github": "xuxi0125/eReaderDS-zh-CN",
+        "tag_prefix": "v",
+        "asset": "eReaderDS-zh-v{version}.zip"
+      },
+      "package": {
+        "root": "Ports",
+        "dest": "/storage/.config/rocknixds/ereaderds-zh",
+        "check": "eReaderDS/launch.sh",
+        "executable": [
+          "eReaderDS.sh",
+          "eReaderDS/launch.sh",
+          "eReaderDS/runtime/love.aarch64"
+        ],
+        "version_file": "eReaderDS/app/version.lua",
+        "version_match": "return \"([^\"]+)\""
+      },
+      "menu": {
+        "system": "ereaderds-zh",
+        "folder": "/storage/.config/rocknixds/apps/ereaderds-zh",
+        "entry": "eReaderDS.sh",
+        "launch": "eReaderDS.sh",
+        "ports": false,
+        "media": {
+          "image": "eReaderDS/icon.png"
+        }
+      }
     }
   ]
 }
