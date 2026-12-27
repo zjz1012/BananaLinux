@@ -1753,6 +1753,51 @@
           "image": "tile.png"
         }
       }
+    },
+    {
+      "id": "ereaderds-zh",
+      "name": "eReaderDS 中文版",
+      "tile": "eReaderDS 中文版",
+      "kind": "app",
+      "developer": "xuxi0125 / casualducko",
+      "genre": "Reader",
+      "players": "1",
+      "releasedate": "20261227T110000",
+      "accent": "#b23a48",
+      "summary": "Unofficial Simplified Chinese edition of eReaderDS with localized UI and CJK title fallback. A separately named fallback while the optional Chinese interface is reviewed upstream.",
+      "description": "Unofficial community localization of casualducko's eReaderDS for RG DS Plus, based on upstream v1.28.1. The familiar two-page EPUB, TXT and CBZ reader has a Simplified Chinese interface and a bundled Noto Sans CJK SC fallback for UI labels and Chinese book titles, while the reader's chosen reading font stays unchanged. This standalone fallback disables upstream's in-app self-updater so an English release cannot overwrite the translation. It uses its own eReaderDS-ZH.sh menu entry, eReaderDS-ZH application folder and eReaderDS-ZH icon, so it does not overwrite the official eReaderDS entry. Books, reading progress and settings stay in roms/ebook and its .ereaderds folder. The preferred long-term contribution is the optional Simplified Chinese interface submitted upstream as casualducko/eReaderDS PR 3, preserving official signed updates.",
+      "icon": "apps/ereaderds-zh/icon.png",
+      "screenshots": [],
+      "devices": [
+        "rgds-plus"
+      ],
+      "release": {
+        "github": "xuxi0125/eReaderDS-zh-CN",
+        "tag_prefix": "v",
+        "asset": "eReaderDS-zh-v{version}.zip"
+      },
+      "package": {
+        "root": "Ports",
+        "dest": "/storage/.config/rocknixds/ereaderds-zh",
+        "check": "eReaderDS-ZH/launch.sh",
+        "executable": [
+          "eReaderDS-ZH.sh",
+          "eReaderDS-ZH/launch.sh",
+          "eReaderDS-ZH/runtime/love.aarch64"
+        ],
+        "version_file": "eReaderDS-ZH/app/version.lua",
+        "version_match": "return \"([^\"]+)\""
+      },
+      "menu": {
+        "system": "ereaderds-zh",
+        "folder": "/storage/.config/rocknixds/apps/ereaderds-zh",
+        "entry": "eReaderDS-ZH.sh",
+        "launch": "eReaderDS-ZH.sh",
+        "ports": false,
+        "media": {
+          "image": "eReaderDS-ZH/icon.png"
+        }
+      }
     }
   ]
 }
