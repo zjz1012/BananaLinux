@@ -11,7 +11,8 @@ basic = dict(line.split() for line in Path("words.txt").read_text().splitlines()
 records = []
 decks = [set() for _ in range(9)]
 chars = set(Path("study.cpp").read_text() + Path("mandarin.h").read_text())
-for source in ("lessons.tsv","cedict.tsv"):
+chars.update(Path("hanzi.h").read_text())
+for source in ("lessons.tsv","cedict.tsv","hanzi.tsv","definitions.bin"):
     chars.update((out/source).read_text())
 with open("out/ecdict.csv", encoding="utf-8-sig") as source:
     for row in csv.DictReader(source):

@@ -56,6 +56,7 @@ struct Zone {
   int x, y, w, h;
   string action;
 };
+#include "hanzi.h"
 #include "mandarin.h"
 struct App {
   bool quit = false, flip = false;
@@ -256,6 +257,14 @@ struct App {
     }
   }
   void onKey(Key k) {
+    if (hanzi.active) {
+      hanzi.onKey(k);
+      return;
+    }
+    if (mode < 0 && !chinese.active && k == Key::L) {
+      hanzi.open();
+      return;
+    }
     if (chinese.active) {
       chinese.onKey(k);
       return;
@@ -303,12 +312,19 @@ struct App {
       act("确认");
   }
   void onTouch(int x, int y) {
+    if (hanzi.active) {
+      hanzi.touch(x, y);
+      return;
+    }
     if (chinese.active) {
       chinese.touch(x, y, true);
       return;
     }
     if (mode < 0 && y >= 383 && y < 457 && x >= 22 && x < 618) {
-      chinese.open(x >= 320);
+      if (x >= 424)
+        hanzi.open();
+      else
+        chinese.open(x >= 223);
       return;
     }
     for (auto &z : zones)
@@ -318,6 +334,10 @@ struct App {
       }
   }
   void render(Canvas &t, Canvas &c) {
+    if (hanzi.active) {
+      hanzi.render(t, c);
+      return;
+    }
     if (chinese.active) {
       chinese.render(t, c);
       return;
@@ -419,13 +439,13 @@ struct App {
         label(c, titles[i], x + 146, y + 43, 32, i == sel ? accent : C_INK);
         label(c, labels[i], x + 146, y + 91, 21, C_MUTED);
       }
-      for (int i = 0; i < 2; i++) {
-        int x = 22 + i * 302;
-        c.box(x, 383, 292, 74, cardStyle(false));
-        c.text(i ? "Y" : "X", x + 17, 404, 24, accent, true);
-        c.text(i ? "Pinyin" : "Learn Chinese", x + 160, 394, 21, C_INK, true,
-               1);
-        label(c, i ? "拼音字典" : "中文学习", x + 160, 420, 20, accent);
+      string names[] = {"中文学习", "拼音字典", "汉语字典"};
+      string shortcuts[] = {"X   Chinese", "Y   Pinyin", "L   Hanzi"};
+      for (int i = 0; i < 3; i++) {
+        int x = 22 + 201 * i;
+        c.box(x, 383, 192, 74, cardStyle(false));
+        c.text(shortcuts[i], x + 96, 393, 20, C_INK, true, 1);
+        label(c, names[i], x + 96, 420, 21, accent);
       }
       return;
     }
@@ -474,7 +494,8 @@ int main(int argc, char **argv) {
   auto cwd = filesystem::current_path();
   filesystem::current_path(dir);
   if (!dict.load() ||
-      !chinese.load(dir, argc > 1 && string(argv[1]) == "--test")) {
+      !chinese.load(dir, argc > 1 && string(argv[1]) == "--test") ||
+      !hanzi.load(dir, argc > 1 && string(argv[1]) == "--test")) {
     fprintf(stderr, "Missing study resources\n");
     return 1;
   }
@@ -504,6 +525,7 @@ int main(int argc, char **argv) {
       app.test = true;
       app.state = "test-progress.txt";
       shot("home");
+#include "hanzi_test.inc"
 #include "mandarin_test.inc"
       app.onTouch(100, 120);
       shot("lookup");
@@ -609,7 +631,8 @@ int main(int argc, char **argv) {
 
   bool dirty = true;
   while (!gQuit && !app.quit) {
-    if (chinese.active && (chinese.sound.tick() || chinese.pad.animation))
+    if ((chinese.active || hanzi.active) &&
+        (chinese.sound.tick() || chinese.pad.animation || hanzi.pad.animation))
       dirty = true;
     if (dirty) {
       app.render(top, bot);
@@ -621,11 +644,12 @@ int main(int argc, char **argv) {
     std::vector<struct pollfd> pfds;
     for (int fd : fds)
       pfds.push_back({fd, POLLIN, 0});
-    int rc =
-        poll(pfds.data(), pfds.size(),
-             chinese.active && (chinese.sound.busy() || chinese.pad.animation)
-                 ? 25
-                 : 500);
+    int rc = poll(pfds.data(), pfds.size(),
+                  (chinese.active || hanzi.active) &&
+                          (chinese.sound.busy() || chinese.pad.animation ||
+                           hanzi.pad.animation)
+                      ? 25
+                      : 500);
     if (rc < 0) {
       if (errno == EINTR)
         continue;
@@ -639,6 +663,8 @@ int main(int argc, char **argv) {
         continue;
       in.read(fds[i], [&](const InputEvent &ev) {
         if (ev.type == InputEvent::TOUCH_POINT) {
+          if (hanzi.point(lround(ev.x / sc), lround(ev.y / sc)))
+            dirty = true;
           if (chinese.active && chinese.page == Mandarin::Write) {
             chinese.touch(lround(ev.x / sc), lround(ev.y / sc), false);
             dirty = true;

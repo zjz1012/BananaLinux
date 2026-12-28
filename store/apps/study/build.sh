@@ -21,9 +21,13 @@ aarch64-linux-gnu-g++ -Iout/usr/include -O2 -std=c++17 -static-libstdc++ -static
 fetch graphics.txt a28c478b5178e98f67f510b2d52fde08a69dc664654ef43498253b9b764d46ee https://raw.githubusercontent.com/skishore/makemeahanzi/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/graphics.txt
 cp out/zh/zh.pcm out/tones/tones.pcm "$app/"
 python3 lexicon.py
+fetch moe.xz 5cc4ec0efd7e549621edf9b46d261989230c1729d9dc2c8e2056f4b21c8a93da https://raw.githubusercontent.com/g0v/moedict-data/a6dc997417507eb510fc29822bc514de2c92728c/dict-revised.json.xz
+fetch uni.zip b8f000df69de7828d21326a2ffea462b04bc7560022989f7cc704f10521ef3e0 https://www.unicode.org/Public/16.0.0/ucd/Unihan.zip
+fetch radicals.txt 4a96507f4644bbbb11b423edb436e05cee84dadd57413e7571b5af67321474f1 https://www.unicode.org/Public/16.0.0/ucd/CJKRadicals.txt
+python3 hanzi.py
 python3 bake.py
 touch "$app/Study.app"
-cp Arphic-LICENSE HSK-LICENSE CC-CEDICT-LICENSE Mandarin-NOTICE systems.conf.example README.md ../../../LICENSE ECDICT-LICENSE out/package/
+cp Hanzi-NOTICE Unicode-LICENSE Arphic-LICENSE HSK-LICENSE CC-CEDICT-LICENSE Mandarin-NOTICE systems.conf.example README.md ../../../LICENSE ECDICT-LICENSE out/package/
 cp out/usr/share/doc/flite1-dev/copyright out/package/Flite-LICENSE
 cp /usr/share/doc/fonts-noto-cjk/copyright out/package/Noto-LICENSE
 cp /usr/share/doc/fonts-dejavu-core/copyright out/package/DejaVu-LICENSE

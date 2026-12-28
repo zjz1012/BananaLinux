@@ -15,3 +15,8 @@ On the home screen tap **Learn Chinese** (X). Use Deck or L/R to switch between 
 - **Pinyin** accepts letters without tones or spaces. Type v for ü. **Tones** expects one digit per character, with 5 for a neutral tone. The quiz uses written tones. Spoken tones can change in context.
 - **Pinyin / 拼音字典** on the home screen (Y) opens the independent offline CC-CEDICT index. Try shui, shui3, water, or ping2guo3. Prev/Next cycle results, More cycles definitions. Listen uses recorded synthetic phrases when matched, otherwise individual synthesized syllables when available. Write requires stroke data for every character. Simplified Chinese comes before traditional Chinese. The dictionary gives English glosses.
 - Build the Mandarin resources with sh make-zh.sh and sh tone.sh in a Python 3.12 environment before sh build.sh, or use the cached Study ARM64 workflow. Copy the full store directory when upgrading. The speech pack, stroke paths and lookup tables are required alongside the executable.
+
+## 汉语字典
+首页按 L 或点汉语字典进入。手写时按笔顺逐笔写字，每次抬笔更新右侧候选，点候选查看释义。支持拼音（shui、shui3）、部首、总笔画、词语和成语检索。翻页看释义和例句，点多音、组词或笔顺继续学习。语音使用拼音音节合成，可能和连读不同。
+
+释义、书证和例词保留《重編國語辭典修訂本》的繁体原文。简体检索别名及部首、笔画按 Unicode 数据生成，和部分纸质字典的归部、读音可能不同。成语分类为与 CC-CEDICT 标签相符的条目。无对应释义的手写字形单独提示。生字本和最近 60 条查字记录仅保存在应用目录的 hanzi-notebook.txt，升级请保留。离线手写通过笔顺和轨迹匹配，连笔、大幅改变笔顺会影响候选。

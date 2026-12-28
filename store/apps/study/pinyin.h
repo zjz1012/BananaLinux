@@ -77,10 +77,11 @@ struct PinyinDictionary {
       hits.insert(hits.end(), g.begin(), g.end());
   }
   CEntry &item() { return entries[hits[pos]]; }
-  bool read(PracticeAudio &out) {
+  bool read(PracticeAudio &out) { return readNumbered(out, item().num); }
+  bool readNumbered(PracticeAudio &out, string_view numeric) {
     out.model.clear();
     string name;
-    for (char ch : item().num) {
+    for (char ch : numeric) {
       name += ch;
       if (ch < '1' || ch > '5')
         continue;
