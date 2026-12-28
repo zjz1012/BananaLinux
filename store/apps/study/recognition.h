@@ -1,4 +1,5 @@
 #pragma once
+#include "mandarin.h"
 // Independently normalize the origin and scale of each character, not each
 // stroke. A little aspect ratio variation is allowed for finger input.
 struct InkShape {
