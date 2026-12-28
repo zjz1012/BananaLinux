@@ -39,7 +39,10 @@ struct App {
     input.clear();
     msg.clear();
     flip = false;
-    pos = (pos + 1) % size(words);
+    if (mode != 3) {
+      pos = (pos + 1) % size(words);
+      return;
+    }
     a = 1 + rng() % 12;
     b = 1 + rng() % 12;
     op = rng() % 3;
@@ -276,6 +279,8 @@ int main(int argc, char **argv) {
       app.onKey(Key::B);
       app.render(top, bot);
       app.onTouch(480, 300);
+      assert(app.mode == 3);
+      app.a = 8; app.b = 7; app.op = 0;
       shot("math");
       app.act("1");
       app.act("5");
