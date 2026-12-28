@@ -14,6 +14,16 @@ jobs:
           sparse-checkout: |
             store/apps/study
             store/apps/randomizer
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v5
+        id: voice
+        with:
+          path: store/apps/study/out/zh
+          key: mandarin-${{ hashFiles('store/apps/study/mandarin.py', 'store/apps/study/dialogue.tsv', 'store/apps/study/make-zh.sh') }}
+      - if: steps.voice.outputs.cache-hit != 'true'
+        run: sh store/apps/study/make-zh.sh
       - run: sudo apt-get update -qq && sudo apt-get install -y g++-aarch64-linux-gnu qemu-user python3-pil fonts-noto-cjk imagemagick libasound2-dev fonts-dejavu-core
       - run: PATH=/usr/bin:$PATH sh store/apps/study/build.sh
       - uses: actions/upload-artifact@v4
