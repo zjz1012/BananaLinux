@@ -1,4 +1,5 @@
 #pragma once
+#include "practice_audio.h"
 struct CEntry {
   string word, trad, py, num, en, plain, english;
   bool proper;
