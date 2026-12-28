@@ -1,8 +1,8 @@
 HSK study selections: complete-hsk-vocabulary by Yanis Zafiropulos, MIT.
 https://github.com/drkameleon/complete-hsk-vocabulary
 Stroke paths: derived from Make Me a Hanzi graphics.txt and Arphic PL KaitiM GB
-and UKai. Converted to text medians with a downward Y axis in lexicon.py.
-paths.txt is licensed separately under the Arphic Public License.
+and UKai. Converted to rounded binary medians with a downward Y axis in lexicon.py.
+paths.bin is licensed separately under the Arphic Public License.
 https://github.com/skishore/makemeahanzi
 Speech: offline synthetic audio generated with Chaowen medium, CC0 training
 dataset per model card. No network connection or cloud recording is used.

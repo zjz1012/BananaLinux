@@ -38,24 +38,29 @@ struct Mandarin {
     if (!lex.load(dir))
       return false;
     file.open(dir / "zh.pcm", ios::binary);
-    ifstream in(dir / "lessons.tsv"), p(dir / "paths.txt");
+    ifstream in(dir / "lessons.tsv"), p(dir / "paths.bin", ios::binary);
     if (!file || !in || !p)
       return false;
     unsigned code;
     int n;
-    while (p >> code >> n) {
+    while (p.read((char *)&code, 4)) {
+      if (!p.read((char *)&n, 4) || n < 1 || n > 128)
+        return false;
       auto &list = paths[code];
       while (n--) {
-        int count;
-        if (!(p >> count) || count < 1 || count > 512)
+        unsigned count;
+        if (!p.read((char *)&count, 4) || count < 1 || count > 512)
           return false;
-        Stroke curve(count);
-        for (auto &pt : curve)
-          if (!(p >> pt.x >> pt.y))
-            return false;
+        int16_t data[1024];
+        if (!p.read((char *)data, 4 * count))
+          return false;
+        Stroke curve;
+        for (size_t i = 0; i < count; i++)
+          curve.push_back({data[2 * i], data[2 * i + 1]});
         list.push_back(move(curve));
       }
     }
+    fprintf(stderr, "Loaded %zu stroke sequences\n", paths.size());
     string line;
     while (getline(in, line)) {
       istringstream row(line);

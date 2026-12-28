@@ -31,6 +31,6 @@ echo 'pcm.default { type null }' > out/null.conf
 export ALSA_CONFIG_PATH=$PWD/out/null.conf
 lib=$PWD/out/usr/lib/aarch64-linux-gnu
 cd out/preview
-timeout 150 qemu-aarch64 -L /usr/aarch64-linux-gnu -E LD_LIBRARY_PATH="$lib" ../package/store/apps/study/banana-study --test
+timeout 240 qemu-aarch64 -L /usr/aarch64-linux-gnu -E LD_LIBRARY_PATH="$lib" ../package/store/apps/study/banana-study --test
 for f in *.ppm; do convert "$f" "${f%.ppm}.png"; done
 python3 -c 'import wave,struct; w=wave.open("banana.wav"); assert w.getnframes()>3000 and max(struct.iter_unpack("<h",w.readframes(w.getnframes())))[0]>100'

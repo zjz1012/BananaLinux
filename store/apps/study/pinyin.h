@@ -26,18 +26,24 @@ struct PinyinDictionary {
     string line;
     entries.reserve(126000);
     while (getline(in, line)) {
-      istringstream row(line);
+      string_view row(line);
       CEntry e;
-      for (auto field : {&e.word, &e.trad, &e.py, &e.num, &e.en})
-        if (!getline(row, *field, '\t'))
+      for (auto field : {&e.word, &e.trad, &e.py, &e.num, &e.en}) {
+        auto i = row.find('\t');
+        if (i == row.npos)
           return false;
-      e.proper = row.get() == '1';
+        *field = row.substr(0, i);
+        row.remove_prefix(i + 1);
+      }
+      e.proper = row == "1";
       for (char ch : e.num)
         if (ch >= 'a' && ch <= 'z')
           e.plain += ch;
       e.english = lowerStr(e.en);
       entries.push_back(move(e));
     }
+    fprintf(stderr, "Loaded %zu entries and %zu syllables\n", entries.size(),
+            sounds.size());
     return entries.size() > 120000;
   }
   void update(string s) {

@@ -1,6 +1,6 @@
 """Build the CC-CEDICT search index separately from the HSK study decks."""
 from pathlib import Path
-import gzip, re, unicodedata
+import gzip, re, unicodedata, struct
 
 def marked(s):
     m=re.fullmatch(r'([a-zü]+)([1-5])',s)
@@ -42,13 +42,13 @@ def build():
             if len(tones)!=len(word):continue
             print(level,word,py,gloss,strip_tones(py),tones,start,length,sep='\t',file=dst)
     # Adapt Make Me a Hanzi medians to a top-left origin. Arphic license.
-    with (out/"paths.txt").open("w") as dst:
+    with (out/"paths.bin").open("wb") as dst:
         import json
         for line in Path("out/graphics.txt").open():
             item=json.loads(line)
             curves=item["medians"]
             if not curves or any(not c for c in curves):continue
-            print(ord(item["character"]),len(curves),file=dst)
+            dst.write(struct.pack("<II",ord(item["character"]),len(curves)))
             for c in curves:
-                print(len(c),*(v for x,y in c for v in (x,900-y)),file=dst)
+                dst.write(struct.pack("<I"+"hh"*len(c),len(c),*(round(v) for x,y in c for v in (x,900-y))))
 if __name__=="__main__":build()
