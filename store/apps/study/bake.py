@@ -10,7 +10,7 @@ for header in ("array", "map", "string", "utility"):
 print('static const std::pair<std::string,std::string> words[] = {')
 for key, value in words:
     print('{"%s","%s"},' % (key, value))
-print('}; static const std::map<unsigned,std::array<unsigned char,2304>> glyphs = {')
+print('}; static const std::map<unsigned,const char*> glyphs = {')
 for ch in chars:
     if ord(ch) < 128:
         continue
@@ -18,5 +18,6 @@ for ch in chars:
     draw = ImageDraw.Draw(im)
     l,t,r,b = draw.textbbox((0,0), ch, font=font)
     draw.text(((48-r-l)//2,(48-b-t)//2), ch, font=font, fill=255)
-    print('{%d, {' % ord(ch), ','.join(map(str,im.getdata())), '}},')
+    pixels = ''.join('\\%03o' % b for b in im.tobytes())
+    print('{%d,"%s"},' % (ord(ch), pixels))
 print('};')

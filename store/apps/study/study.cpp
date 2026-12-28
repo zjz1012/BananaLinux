@@ -18,7 +18,7 @@ void label(Canvas &c, string s, int x, int y, int n, uint32_t color) {
   utf8Decode(s, v);
   int left = c.U(x) - c.U(n * v.size()) / 2, d = c.U(n);
   for (auto cp : v) {
-    auto &g = glyphs.at(cp);
+    auto g = reinterpret_cast<const unsigned char *>(glyphs.at(cp));
     for (int j = 0; j < d; j++)
       for (int i = 0; i < d; i++)
         c.blend(left + i, c.U(y) + j, color, g[j * 48 / d * 48 + i * 48 / d]);
