@@ -1,0 +1,6 @@
+[study]
+name = 学习中心
+maker = Banana
+folder = /data/store/apps/study
+ext = app
+run = /data/store/apps/study/banana-study %ROM%
