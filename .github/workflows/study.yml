@@ -1,0 +1,27 @@
+name: Study ARM64
+on:
+  push:
+    paths: ['store/apps/study/**', '.github/workflows/study.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            store/apps/study
+            store/apps/randomizer
+      - run: sudo apt-get update -qq && sudo apt-get install -y g++-aarch64-linux-gnu qemu-user python3-pil fonts-noto-cjk imagemagick
+      - run: PATH=/usr/bin:$PATH sh store/apps/study/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study-preview
+          path: store/apps/study/out/preview/*.png
+      - run: cd store/apps/study/out/package && zip -qr ../banana-study.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study-arm64
+          path: store/apps/study/out/banana-study.zip
