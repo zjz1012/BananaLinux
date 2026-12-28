@@ -5,6 +5,8 @@ words = [line.split() for line in Path('words.txt').read_text().splitlines()]
 assert words == sorted(words) and len(dict(words)) == len(words)
 chars = sorted(set(Path('study.cpp').read_text() + Path('words.txt').read_text()))
 font = ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', 42, index=2)
+for header in ("array", "map", "string", "utility"):
+    print(f"#include <{header}>")
 print('static const std::pair<std::string,std::string> words[] = {')
 for key, value in words:
     print('{"%s","%s"},' % (key, value))

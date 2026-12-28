@@ -398,7 +398,7 @@ public:
 			if (debug) {
 				char iname[128] = {};
 				ioctl(fd, EVIOCGNAME(sizeof(iname) - 1), iname);
-				fprintf(stderr, "randomizer: input %s \"%s\" %s\n", path.c_str(), iname,
+				fprintf(stderr, "study: input %s \"%s\" %s\n", path.c_str(), iname,
 					d.touch ? "touch" : "pad");
 			}
 			devs.push_back(d);
@@ -424,7 +424,7 @@ public:
 		if (!dev) return;
 		struct input_event ev;
 		while (::read(fd, &ev, sizeof(ev)) == (ssize_t)sizeof(ev)) {
-			if (debug && ev.type == EV_KEY) fprintf(stderr, "randomizer: key %d = %d\n", ev.code, ev.value);
+			if (debug && ev.type == EV_KEY) fprintf(stderr, "study: key %d = %d\n", ev.code, ev.value);
 			if (dev->touch) {
 				if (ev.type == EV_ABS) {
 					if (ev.code == ABS_MT_SLOT && ev.value >= 0 && ev.value < 10) dev->slot = ev.value;
