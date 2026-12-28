@@ -52,10 +52,12 @@ struct App {
       if (mode < 0)
         quit = true;
       mode = -1;
+      zones.clear();
       return;
     }
     if (mode < 0) {
-      mode = sel = stoi(k);
+      if (k.size() != 1 || k[0] < '0' || k[0] > '3') return;
+      mode = sel = k[0] - '0';
       score = total = 0;
       input.clear();
       msg.clear();
@@ -256,12 +258,14 @@ int main(int argc, char **argv) {
       assert(app.input == "b");
       shot("prefix");
       app.onKey(Key::B);
+      app.render(top, bot);
       app.onTouch(480, 122);
       shot("cards");
       app.onTouch(300, 160);
       assert(app.flip);
       shot("flip");
       app.onKey(Key::B);
+      app.render(top, bot);
       app.onTouch(135, 300);
       shot("typing");
       assert(app.mode == 2);
@@ -270,6 +274,7 @@ int main(int argc, char **argv) {
       app.onTouch(503, 420);
       assert(app.score == 1);
       app.onKey(Key::B);
+      app.render(top, bot);
       app.onTouch(480, 300);
       shot("math");
       app.act("1");
@@ -277,7 +282,9 @@ int main(int argc, char **argv) {
       app.act("确认");
       assert(app.score == 1);
       app.onKey(Key::B);
+      app.render(top, bot);
       app.onKey(Key::B);
+      app.render(top, bot);
       assert(app.quit);
     }
     return 0;
