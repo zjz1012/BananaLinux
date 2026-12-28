@@ -14,12 +14,14 @@ jobs:
           sparse-checkout: |
             store/apps/study
             store/apps/randomizer
-      - run: sudo apt-get update -qq && sudo apt-get install -y g++-aarch64-linux-gnu qemu-user python3-pil fonts-noto-cjk imagemagick
+      - run: sudo apt-get update -qq && sudo apt-get install -y g++-aarch64-linux-gnu qemu-user python3-pil fonts-noto-cjk imagemagick libasound2-dev
       - run: PATH=/usr/bin:$PATH sh store/apps/study/build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: study-preview
-          path: store/apps/study/out/preview/*.png
+          path: |
+            store/apps/study/out/preview/*.png
+            store/apps/study/out/preview/*.wav
       - run: cd store/apps/study/out/package && zip -qr ../banana-study.zip .
       - uses: actions/upload-artifact@v4
         with:

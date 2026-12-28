@@ -1,6 +1,8 @@
 # BananaOS 学习中心
-将压缩包中的 store 目录合并到数据分区的 store，将 systems.conf.example 的内容追加到数据分区 banana/systems.conf 一次，保留原配置。确保 banana-study 有执行权限，重启后从学习中心进入。
+解压后将 store 目录合并到数据分区的 store，保留已有文件。首次安装时把 systems.conf.example 追加到数据分区 banana/systems.conf 一次，确保 banana-study 有执行权限，重启后从学习中心进入。升级请保留应用目录里的 progress.txt。
 
-触摸下屏选择功能，或用方向键和 A 打开，B 返回或退出。英汉查词显示前四个前缀匹配项，请继续输入缩小范围。翻卡用左右键换词、A 翻面。打字和口算用下屏输入，X 删除，A 确认。分数为本次答对数和提交数，离开项目后清零。
-
-在 Ubuntu 安装工作流列出的依赖后运行 sh build.sh。平台层取自同仓库 Randomizer，使用其 Pixelify Sans 字体和主题。中文由 Noto Sans CJK SC 构建时生成。修改 words.txt 后按英文升序排列并重新构建。
+- 英汉查词使用离线 ECDICT，按英文前缀检索。短语省略空格和标点输入，左右切换匹配项，释义或 A 切换长释义页。
+- 单词复习点换词库或按 L/R 切换基础、中考、高考、四级、六级、考研、雅思、托福、GRE。左右换词、A 翻面。每套词库记住上次位置，按英文排序。考试标签来自 ECDICT，学习卡选取 3 至 20 个字母的单词。
+- 选拼写或按 Start，点一字母或二字母切换提示长度，只输入剩余字母。X 删除，A 确认。正确时自动朗读并进入下一词，错误时保留提示重试。B 返回卡片。
+- 查词、复习、拼写、打字均可点发音或按 Y，使用内置 Flite 美式英语 SLT 合成语音，经系统 ALSA 播放。合成读音可能与音标不同。打字使用当前词库，口算支持加减乘。计分按本轮提交次数统计。
+- 词典及字形文件必须与程序放在一起。使用 GitHub Actions 的 Study ARM64 工作流或在 Ubuntu 安装工作流所列依赖运行 sh build.sh。构建时联网取得固定版本资源，运行时无需联网。平台层来自同仓库 Randomizer，中文为 Noto Sans CJK SC。ECDICT、Flite 和字体许可见随包文件。
