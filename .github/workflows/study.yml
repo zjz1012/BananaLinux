@@ -14,7 +14,7 @@ jobs:
           sparse-checkout: |
             store/apps/study
             store/apps/randomizer
-      - run: sudo apt-get update -qq && sudo apt-get install -y g++-aarch64-linux-gnu qemu-user python3-pil fonts-noto-cjk imagemagick libasound2-dev
+      - run: sudo apt-get update -qq && sudo apt-get install -y g++-aarch64-linux-gnu qemu-user python3-pil fonts-noto-cjk imagemagick libasound2-dev fonts-dejavu-core
       - run: PATH=/usr/bin:$PATH sh store/apps/study/build.sh
       - uses: actions/upload-artifact@v4
         with:

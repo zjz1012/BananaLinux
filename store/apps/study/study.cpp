@@ -168,7 +168,10 @@ struct App {
     if (k == "释义") {
       auto r = current();
       if (r) {
-        page = (page + 1) % max(1, int((wrap(r->meaning).size() + 2) / 3));
+        page =
+            mode == 1 && !flip
+                ? 0
+                : (page + 1) % max(1, int((wrap(r->meaning).size() + 2) / 3));
         flip = true;
       }
       return;
@@ -192,6 +195,7 @@ struct App {
         return;
       }
       if (k == "拼写") {
+        score = total = 0;
         spell = true;
         reset();
         zones.clear();
@@ -231,11 +235,10 @@ struct App {
       string expected =
           mode == 3 ? to_string(answer()) : target().substr(spell ? prefix : 0);
       if (input == expected) {
-        if (spell)
-          pronounce();
+        bool audioOK = !spell || speak(string(card().word), false);
         score++;
         next();
-        msg = "答对了";
+        msg = audioOK ? "答对了" : "正确但音频不可用";
       } else {
         input.clear();
         msg = "再试一次";
@@ -344,7 +347,8 @@ struct App {
         line("SCORE  " + to_string(score) + " / " + to_string(total), 365, 22,
              C_MUTED);
       } else {
-        line(string(r->word), 158, 38, accent);
+        line(wrap(r->word, 28).front(), 158, r->word.size() > 18 ? 26 : 38,
+             accent);
         if (!r->ipa.empty())
           line(wrap(r->ipa, 24)[0], 212, 21, C_MUTED);
         auto lines = wrap(r->meaning);
@@ -383,7 +387,7 @@ struct App {
       label(c, spell ? "补全拼写" : "单词复习", 320, 24, 26, C_INK);
     } else
       label(c, mode < 0 ? "选择学习项目" : titles[m], 320, 26, 28, C_INK);
-    if (!msg.empty() && mode >= 0 && mode != 3)
+    if (!msg.empty() && mode >= 0 && mode != 3 && !spell)
       label(c, msg, 526, 27, 19, C_MUTED);
     if (mode < 0) {
       for (int i = 0; i < 4; i++) {
@@ -470,6 +474,7 @@ int main(int argc, char **argv) {
       };
       app = App();
       app.test = true;
+      app.state = "test-progress.txt";
       shot("home");
       app.onTouch(100, 120);
       shot("lookup");
@@ -504,6 +509,7 @@ int main(int argc, char **argv) {
       assert(app.prefix == 2);
       app.act("删除");
       assert(app.input.empty());
+      shot("hint2");
       app.act("x");
       app.act("确认");
       assert(app.score == 0);
@@ -513,7 +519,12 @@ int main(int argc, char **argv) {
       for (char ch : word.substr(2))
         app.act(string(1, ch));
       app.act("确认");
-      assert(app.score == 1 && app.pos == 1);
+      assert(app.score == 1 && app.pos == 1 && app.msg == "答对了");
+      App resumed;
+      resumed.restore(app.state);
+      resumed.act("1");
+      assert(resumed.deck == 3 && resumed.pos == 1 && resumed.prefix == 2);
+      remove(app.state.c_str());
       app.onKey(Key::B);
       app.onKey(Key::B);
       app.render(top, bot);

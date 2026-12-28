@@ -38,14 +38,21 @@ with (out / "dictionary.tsv").open("w") as f:
 print("Entries", len(records), "Decks", [len(d) for d in decks])
 assert len(records) > 600000 and all(len(d) >= 100 for d in decks)
 if __name__ == "__main__":
-    from PIL import ImageFont
+    from PIL import Image, ImageDraw, ImageFont
     font = ImageFont.truetype("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
                               29, index=2, layout_engine=ImageFont.Layout.BASIC)
+    latin = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                               24, layout_engine=ImageFont.Layout.BASIC)
     with (out / "glyphs.bin").open("wb") as f:
         for ch in sorted(chars | set(chr(i) for i in range(32,127))):
-            mask = font.getmask(ch, mode="L")
+            if ord(ch) < 0x530:
+                tile = Image.new("L", (32,32))
+                ImageDraw.Draw(tile).text((16,24), ch, fill=255, font=latin, anchor="ms")
+                mask = tile
+            else:
+                mask = font.getmask(ch, mode="L")
             w,h = mask.size
             if w > 32 or h > 32:
                 continue
             f.write(struct.pack("<IBB",ord(ch),w,h))
-            f.write(bytes(mask))
+            f.write(mask.tobytes() if isinstance(mask, Image.Image) else bytes(mask))

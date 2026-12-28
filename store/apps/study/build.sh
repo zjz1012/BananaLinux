@@ -23,6 +23,7 @@ touch "$app/Study.app"
 cp systems.conf.example README.md ../../../LICENSE ECDICT-LICENSE out/package/
 cp out/usr/share/doc/flite1-dev/copyright out/package/Flite-LICENSE
 cp /usr/share/doc/fonts-noto-cjk/copyright out/package/Noto-LICENSE
+cp /usr/share/doc/fonts-dejavu-core/copyright out/package/DejaVu-LICENSE
 echo 'pcm.default { type null }' > out/null.conf
 export ALSA_CONFIG_PATH=$PWD/out/null.conf
 lib=$PWD/out/usr/lib/aarch64-linux-gnu
