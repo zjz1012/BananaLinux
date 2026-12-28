@@ -1,0 +1,9 @@
+CC-CEDICT, published by MDBG, 2026-12-27. Includes CEDICT, copyright
+1997, 1998 Paul Andrew Denisowski. Community contributors.
+https://www.mdbg.net/chinese/dictionary?page=cc-cedict
+https://creativecommons.org/licenses/by-sa/4.0/
+
+cc-cedict.txt.gz is the original CC BY-SA 4.0 database. The derived
+cedict.tsv is distributed under the same CC BY-SA 4.0 license.
+Changes: normalized lookup keys, tone marks, simplified/traditional fields,
+and English gloss formatting. The license applies to the dictionary data.

@@ -24,6 +24,18 @@ jobs:
           key: mandarin-${{ hashFiles('store/apps/study/mandarin.py', 'store/apps/study/dialogue.tsv', 'store/apps/study/make-zh.sh') }}
       - if: steps.voice.outputs.cache-hit != 'true'
         run: sh store/apps/study/make-zh.sh
+      - uses: actions/cache/restore@v5
+        id: tones
+        with:
+          path: store/apps/study/out/tones
+          key: tones-${{ hashFiles('store/apps/study/tone_audio.py', 'store/apps/study/tone.sh', 'store/apps/study/cc-cedict.txt.gz') }}
+      - if: steps.tones.outputs.cache-hit != 'true'
+        run: sh store/apps/study/tone.sh
+      - if: steps.tones.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: store/apps/study/out/tones
+          key: ${{ steps.tones.outputs.cache-primary-key }}
       - run: sudo apt-get update -qq && sudo apt-get install -y g++-aarch64-linux-gnu qemu-user python3-pil fonts-noto-cjk imagemagick libasound2-dev fonts-dejavu-core
       - run: PATH=/usr/bin:$PATH sh store/apps/study/build.sh
       - uses: actions/upload-artifact@v4
