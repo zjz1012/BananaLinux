@@ -56,6 +56,7 @@ struct Zone {
   int x, y, w, h;
   string action;
 };
+#include "mandarin.h"
 struct App {
   bool quit = false, flip = false;
   int mode = -1, sel = 0, pos = 6, score = 0, total = 0, a = 8, b = 7, op = 0;
@@ -255,6 +256,14 @@ struct App {
     }
   }
   void onKey(Key k) {
+    if (chinese.active) {
+      chinese.onKey(k);
+      return;
+    }
+    if (mode < 0 && (k == Key::X || k == Key::Y)) {
+      chinese.open(k == Key::Y);
+      return;
+    }
     if (k == Key::B) {
       act("返回");
       return;
@@ -294,6 +303,14 @@ struct App {
       act("确认");
   }
   void onTouch(int x, int y) {
+    if (chinese.active) {
+      chinese.touch(x, y, true);
+      return;
+    }
+    if (mode < 0 && y >= 383 && y < 457 && x >= 22 && x < 618) {
+      chinese.open(x >= 320);
+      return;
+    }
     for (auto &z : zones)
       if (x >= z.x && y >= z.y && x < z.x + z.w && y < z.y + z.h) {
         act(z.action);
@@ -301,6 +318,10 @@ struct App {
       }
   }
   void render(Canvas &t, Canvas &c) {
+    if (chinese.active) {
+      chinese.render(t, c);
+      return;
+    }
     zones.clear();
     drawBase(t);
     drawBase(c);
@@ -398,8 +419,14 @@ struct App {
         label(c, titles[i], x + 146, y + 43, 32, i == sel ? accent : C_INK);
         label(c, labels[i], x + 146, y + 91, 21, C_MUTED);
       }
-      c.text("D-PAD    SELECT       A    OPEN       B    EXIT", 320, 410, 22,
-             C_INK, true, 1);
+      for (int i = 0; i < 2; i++) {
+        int x = 22 + i * 302;
+        c.box(x, 383, 292, 74, cardStyle(false));
+        c.text(i ? "Y" : "X", x + 17, 404, 24, accent, true);
+        c.text(i ? "Pinyin" : "Learn Chinese", x + 160, 394, 21, C_INK, true,
+               1);
+        label(c, i ? "拼音字典" : "中文学习", x + 160, 420, 20, accent);
+      }
       return;
     }
     if (mode == 1 && !spell) {
@@ -446,7 +473,8 @@ int main(int argc, char **argv) {
     dir = filesystem::absolute(argv[0]).parent_path();
   auto cwd = filesystem::current_path();
   filesystem::current_path(dir);
-  if (!dict.load()) {
+  if (!dict.load() ||
+      !chinese.load(dir, argc > 1 && string(argv[1]) == "--test")) {
     fprintf(stderr, "Missing study resources\n");
     return 1;
   }
@@ -476,6 +504,7 @@ int main(int argc, char **argv) {
       app.test = true;
       app.state = "test-progress.txt";
       shot("home");
+#include "mandarin_test.inc"
       app.onTouch(100, 120);
       shot("lookup");
       app.onTouch(380, 258);
@@ -580,6 +609,8 @@ int main(int argc, char **argv) {
 
   bool dirty = true;
   while (!gQuit && !app.quit) {
+    if (chinese.active && (chinese.sound.tick() || chinese.pad.animation))
+      dirty = true;
     if (dirty) {
       app.render(top, bot);
       const uint32_t *screens[2] = {top.px, bot.px};
@@ -590,7 +621,11 @@ int main(int argc, char **argv) {
     std::vector<struct pollfd> pfds;
     for (int fd : fds)
       pfds.push_back({fd, POLLIN, 0});
-    int rc = poll(pfds.data(), pfds.size(), 500);
+    int rc =
+        poll(pfds.data(), pfds.size(),
+             chinese.active && (chinese.sound.busy() || chinese.pad.animation)
+                 ? 25
+                 : 500);
     if (rc < 0) {
       if (errno == EINTR)
         continue;
@@ -603,6 +638,13 @@ int main(int argc, char **argv) {
       if (!(pfds[i].revents & POLLIN))
         continue;
       in.read(fds[i], [&](const InputEvent &ev) {
+        if (ev.type == InputEvent::TOUCH_POINT) {
+          if (chinese.active && chinese.page == Mandarin::Write) {
+            chinese.touch(lround(ev.x / sc), lround(ev.y / sc), false);
+            dirty = true;
+          }
+          return;
+        }
         if (ev.type == InputEvent::TOUCH_UP)
           app.onTouch((int)std::lround(ev.x / sc), (int)std::lround(ev.y / sc));
         else if (ev.type == InputEvent::PRESS)

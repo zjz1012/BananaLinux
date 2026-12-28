@@ -18,9 +18,12 @@ mkdir -p out/usr/include
 cp -r /usr/include/alsa out/usr/include/
 aarch64-linux-gnu-g++ -Iout/usr/include -O2 -std=c++17 -static-libstdc++ -static-libgcc -s study.cpp -o "$app/banana-study" \
  -Lout/usr/lib/aarch64-linux-gnu -Wl,--start-group -lflite_cmu_us_slt -lflite_usenglish -lflite_cmulex -lflite -Wl,--end-group -l:libasound.so.2 -lm
+fetch graphics.txt a28c478b5178e98f67f510b2d52fde08a69dc664654ef43498253b9b764d46ee https://raw.githubusercontent.com/skishore/makemeahanzi/bddc96d41bef78427ed0e034e9f7e31d71fd1b92/graphics.txt
+cp out/zh/zh.pcm out/tones/tones.pcm "$app/"
+python3 lexicon.py
 python3 bake.py
 touch "$app/Study.app"
-cp systems.conf.example README.md ../../../LICENSE ECDICT-LICENSE out/package/
+cp Arphic-LICENSE HSK-LICENSE CC-CEDICT-LICENSE Mandarin-NOTICE systems.conf.example README.md ../../../LICENSE ECDICT-LICENSE out/package/
 cp out/usr/share/doc/flite1-dev/copyright out/package/Flite-LICENSE
 cp /usr/share/doc/fonts-noto-cjk/copyright out/package/Noto-LICENSE
 cp /usr/share/doc/fonts-dejavu-core/copyright out/package/DejaVu-LICENSE
@@ -28,6 +31,6 @@ echo 'pcm.default { type null }' > out/null.conf
 export ALSA_CONFIG_PATH=$PWD/out/null.conf
 lib=$PWD/out/usr/lib/aarch64-linux-gnu
 cd out/preview
-timeout 90 qemu-aarch64 -L /usr/aarch64-linux-gnu -E LD_LIBRARY_PATH="$lib" ../package/store/apps/study/banana-study --test
+timeout 150 qemu-aarch64 -L /usr/aarch64-linux-gnu -E LD_LIBRARY_PATH="$lib" ../package/store/apps/study/banana-study --test
 for f in *.ppm; do convert "$f" "${f%.ppm}.png"; done
 python3 -c 'import wave,struct; w=wave.open("banana.wav"); assert w.getnframes()>3000 and max(struct.iter_unpack("<h",w.readframes(w.getnframes())))[0]>100'

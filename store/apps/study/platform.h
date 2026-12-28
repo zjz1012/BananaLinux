@@ -112,7 +112,7 @@ namespace banana {
 enum class Key { UP, DOWN, LEFT, RIGHT, A, B, X, Y, L, R, SELECT, START, UNKNOWN };
 
 struct InputEvent {
-	enum Type { PRESS, RELEASE, TOUCH_UP } type;
+	enum Type { PRESS, RELEASE, TOUCH_POINT, TOUCH_UP } type;
 	Key key = Key::UNKNOWN;
 	int screen = 1;
 	int x = 0, y = 0;
@@ -308,7 +308,7 @@ public:
 class Input {
 	struct Dev {
 		int fd = -1;
-		bool touch = false;
+		bool touch = false, multi = false, down = false, lifted = false;
 		int slot = 0;
 		int tx[10] = {}, ty[10] = {}, tid[10] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 		int min_x = 0, max_x = 0, min_y = 0, max_y = 0;
@@ -383,7 +383,7 @@ public:
 			if (testBit(absbits, ABS_HAT0X)) pad = true;
 
 			if (mt || st) {
-				d.touch = true;
+				d.touch = true; d.multi = mt;
 				struct input_absinfo ax = {}, ay = {};
 				ioctl(fd, EVIOCGABS(mt ? ABS_MT_POSITION_X : ABS_X), &ax);
 				ioctl(fd, EVIOCGABS(mt ? ABS_MT_POSITION_Y : ABS_Y), &ay);
@@ -426,31 +426,30 @@ public:
 		while (::read(fd, &ev, sizeof(ev)) == (ssize_t)sizeof(ev)) {
 			if (debug && ev.type == EV_KEY) fprintf(stderr, "study: key %d = %d\n", ev.code, ev.value);
 			if (dev->touch) {
-				if (ev.type == EV_ABS) {
-					if (ev.code == ABS_MT_SLOT && ev.value >= 0 && ev.value < 10) dev->slot = ev.value;
-					else if (ev.code == ABS_MT_TRACKING_ID) {
-						int s = dev->slot;
-						if (ev.value >= 0) dev->tid[s] = ev.value;
-						else if (dev->tid[s] != -1) {
-							int x = dev->tx[s], y = dev->ty[s];
-							int sp = dev->max_x > dev->min_x ? dev->max_x - dev->min_x + 1 : 0;
-							int sn = dev->max_y > dev->min_y ? dev->max_y - dev->min_y + 1 : 0;
-							if (sp > 0) x = (x - dev->min_x) * scr_w / sp;
-							if (sn > 0) y = (y - dev->min_y) * scr_h / sn;
-							cb({ InputEvent::TOUCH_UP, Key::UNKNOWN, 1, x, y });
-							dev->tid[s] = -1;
-						}
-					} else if (ev.code == ABS_MT_POSITION_X) dev->tx[dev->slot] = ev.value;
-					else if (ev.code == ABS_MT_POSITION_Y) dev->ty[dev->slot] = ev.value;
-					else if (ev.code == ABS_X) dev->tx[dev->slot] = ev.value;
-					else if (ev.code == ABS_Y) dev->ty[dev->slot] = ev.value;
-				} else if (ev.type == EV_KEY && ev.code == BTN_TOUCH && ev.value == 0) {
-					int x = dev->tx[0], y = dev->ty[0];
-					int sp = dev->max_x > dev->min_x ? dev->max_x - dev->min_x + 1 : 0;
-					int sn = dev->max_y > dev->min_y ? dev->max_y - dev->min_y + 1 : 0;
-					if (sp > 0) x = (x - dev->min_x) * scr_w / sp;
-					if (sn > 0) y = (y - dev->min_y) * scr_h / sn;
-					cb({ InputEvent::TOUCH_UP, Key::UNKNOWN, 1, x, y });
+				// Report one complete position per SYN frame. MT devices often
+				// also emit BTN_TOUCH, which must not release the same stroke twice.
+				if (ev.type == EV_ABS && dev->multi && ev.code == ABS_MT_SLOT)
+					dev->slot = ev.value;
+				if (ev.type == EV_SYN && ev.code == SYN_REPORT) {
+					if (!dev->down && !dev->lifted) continue;
+					auto scale = [](int n,int low,int high,int size) {
+						return high > low ? std::clamp((n-low)*size/(high-low+1),0,size-1) : n;
+					};
+					int x=scale(dev->tx[0],dev->min_x,dev->max_x,scr_w);
+					int y=scale(dev->ty[0],dev->min_y,dev->max_y,scr_h);
+					cb({dev->lifted ? InputEvent::TOUCH_UP : InputEvent::TOUCH_POINT, Key::UNKNOWN,1,x,y});
+					dev->lifted = false;
+				} else if (dev->slot == 0) {
+					if (dev->multi && ev.type == EV_ABS && ev.code == ABS_MT_TRACKING_ID) {
+						dev->lifted = ev.value < 0 && dev->down;
+						dev->down = ev.value >= 0;
+					} else if (!dev->multi && ev.type == EV_KEY && ev.code == BTN_TOUCH) {
+						dev->lifted = !ev.value && dev->down;
+						dev->down = ev.value;
+					} else if (ev.type == EV_ABS) {
+						if (ev.code == (dev->multi ? ABS_MT_POSITION_X : ABS_X)) dev->tx[0]=ev.value;
+						if (ev.code == (dev->multi ? ABS_MT_POSITION_Y : ABS_Y)) dev->ty[0]=ev.value;
+					}
 				}
 			} else if (ev.type == EV_KEY && ev.value != 2) {
 				Key k = mapKey(ev.code);
@@ -475,7 +474,7 @@ using banana::Key;
 #else
 enum class Key { UP, DOWN, LEFT, RIGHT, A, B, X, Y, L, R, SELECT, START, UNKNOWN };
 struct InputEvent {
-	enum Type { PRESS, RELEASE, TOUCH_UP } type = PRESS;
+	enum Type { PRESS, RELEASE, TOUCH_POINT, TOUCH_UP } type = PRESS;
 	Key key = Key::UNKNOWN;
 	int screen = 1;
 	int x = 0, y = 0;
