@@ -1799,6 +1799,59 @@
         "folder": "/storage/.config/rocknixds/apps/balatrobanana",
         "entry": "Balatro.sh"
       }
+    },
+    {
+      "id": "openpal4",
+      "name": "仙剑奇侠传四 · OpenPAL4",
+      "tile": "OpenPAL4",
+      "kind": "app",
+      "developer": "jimowo",
+      "genre": "RPG",
+      "players": "1",
+      "releasedate": "20261227T000000",
+      "accent": "#186b73",
+      "summary": "《仙剑奇侠传四》双屏移植。仅限 RG DS 标准版，需自备正版游戏数据与高清界面包。",
+      "description": "OpenPAL4 brings Chinese Paladin 4 to the standard RG DS only (BananaOS 0.8.1, kernel 7.2.7-banana). Play on the top screen and use the map and seven touch shortcuts below. Press R3 for a mirrored touch screen and virtual mouse. Copy gamedata from your purchased PC game and unpack OpenPAL4 HD UI 1.0.0 into ui under /data/banana/pal4/openpal4/. Neither is included. The bundled Vulkan driver temporarily replaces Panfrost during play. A different kernel needs a matching module. Game data, UI and saves are kept on removal.",
+      "icon": "apps/openpal4/icon.png",
+      "screenshots": [
+        "apps/openpal4/screen-game.png",
+        "apps/openpal4/screen-map.png"
+      ],
+      "devices": [
+        "rgds"
+      ],
+      "requires": {
+        "bananaos": "0.8.1"
+      },
+      "release": {
+        "url": "https://github.com/jimowo/OpenPAL4-RGDS/releases/download/rgds-r37-walk/OpenPAL4-RGDS-R37-Standalone.zip",
+        "version": "37.0.0",
+        "sha256": "491c38e501ca60cde4f4f018d7a1b98487c465ff4c5854e2a286e574a2aa754e",
+        "size": 37596406
+      },
+      "package": {
+        "root": ".",
+        "dest": "/storage/banana/pal4",
+        "check": "openpal4/pal4-fast",
+        "executable": [
+          "仙剑奇侠传4.sh",
+          "openpal4/pal4-fast",
+          "openpal4/runtime/vulkan.sh"
+        ],
+        "keep": [
+          "openpal4/gamedata",
+          "openpal4/ui",
+          "openpal4/user",
+          "openpal4/state"
+        ]
+      },
+      "menu": {
+        "system": "openpal4",
+        "folder": "/storage/.config/rocknixds/apps/openpal4",
+        "entry": "OpenPAL4.sh",
+        "launch": "仙剑奇侠传4.sh",
+        "ports": false
+      }
     }
   ]
 }
