@@ -30,12 +30,41 @@ def index(doc):
     return result
 
 
+def same_app_upgrade(local, remote):
+    """China Edition may have already imported an earlier upstream release."""
+    if not isinstance(local, dict) or not isinstance(remote, dict):
+        return False
+    if {**local, "release": None} != {**remote, "release": None}:
+        return False
+    versions, templates = [], []
+    for app in (local, remote):
+        pin = app.get("release")
+        if not isinstance(pin, dict) or set(pin) != {"url", "version", "sha256", "size"}:
+            return False
+        version = pin["version"]
+        if not isinstance(version, str) or not re.fullmatch(r"\d+(?:\.\d+)+", version):
+            return False
+        prefix, sep, asset = pin["url"].partition("/releases/download/v" + version + "/")
+        if not sep or not asset or "/" in asset:
+            return False
+        versions.append(tuple(map(int, version.split("."))))
+        templates.append((prefix, asset.replace(version, "{version}")))
+    return templates[0] == templates[1] and versions[1] > versions[0]
+
+
 def merge(base, local, remote, key, report):
     if remote == base or local == remote:
         return local
+    if base is ABSENT and "." not in key and same_app_upgrade(local, remote):
+        report.append("同步已提前收录的应用版本 " + key)
+        return remote
     if local == base:
         report.append("同步 " + key)
         return remote
+    # A download URL and its checksum, size and version must stay together.
+    if key.endswith(".release"):
+        report.append("发布包冲突，保留国区配置 " + key)
+        return local
     if all(isinstance(v, dict) for v in (base, local, remote)):
         out = local.copy()
         for field in sorted(base.keys() | remote.keys()):

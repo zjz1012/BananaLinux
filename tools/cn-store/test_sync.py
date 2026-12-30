@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from sync import CFM, BFM, git, sync
+from sync import ABSENT, merge, CFM, BFM, git, sync
 
 
 class CatalogTest(unittest.TestCase):
@@ -51,6 +51,18 @@ class CatalogTest(unittest.TestCase):
         before = self.catalog.read_bytes()
         sync(self.root, self.repo, tip, True)
         self.assertEqual(before, self.catalog.read_bytes())
+
+    def test_early_import(self):
+        def app(v, repo="original"):
+            return {"id": "early", "release": {
+                "url": f"https://github.com/{repo}/app/releases/download/v{v}/app-{v}.zip",
+                "version": v, "size": 42, "sha256": v}}
+        old, new = app("1.0.9"), app("1.0.10")
+        self.assertEqual(merge(ABSENT, old, new, "early", []), new)
+        for other in (app("1.0.8"), app("1.0.10", "fork"), dict(new, name="custom")):
+            self.assertEqual(merge(ABSENT, old, other, "early", []), old)
+        custom = app("1.0.9", "fork")
+        self.assertEqual(merge(old, custom, new, "early", []), custom)
 
     def test_bad_image(self):
         for path in ("apps/new/missing.png", "apps/new/../../escape.png"):
