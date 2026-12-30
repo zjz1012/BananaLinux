@@ -3,10 +3,6 @@
 D=/data
 # the systems list: the built-in one with the card's banana/systems.conf merged over it (systems-merge; banana-ui-session
 # makes it again at every menu start)
-# Restore the missing ONS clock profile before merging older wizard cards.
-if grep -q '^\[ons\]' "$D/banana/systems.conf" 2>/dev/null; then
-    /usr/libexec/banana/cn-app migrate-ons || echo "ONS profile migration failed" >&2
-fi
 SYSTEMS=/etc/banana/systems.conf
 /usr/libexec/banana/systems-merge 2>/dev/null && [ -s /run/banana/systems.conf ] && SYSTEMS=/run/banana/systems.conf
 mkdir -p $D/banana/logs $D/banana/updates $D/banana/downloads $D/bios $D/saves $D/states  # (banana/updates: where the release notes say to put an update; banana/downloads: Files' downloads and unpackings, the jobs)

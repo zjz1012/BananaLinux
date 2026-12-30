@@ -1,5 +1,0 @@
-config BR2_PACKAGE_BANANA_EASYRPG
-	bool "banana-easyrpg"
-	depends on BR2_aarch64
-	help
-	  Offline EasyRPG Store package for the optional CN apps wizard.

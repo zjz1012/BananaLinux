@@ -293,24 +293,12 @@ int main(int argc, char **argv) {
     Font font;
     if (!font.load(fontPath)) return 1;
 
-    bool isPlus = system("test \"$(/usr/libexec/banana/board)\" = rgds-plus") == 0;
     std::vector<AppEntry> apps = {
         { "netboost",    "NetBoost 网络自检与代理",   "手柄录入局域网代理 IP/端口 + 镜像/GitHub 测速", "推荐",     false, false },
         { "filemanager", "CananaFileManager 无线传文件", "中文文件传输 + 封面管理 + 商店管理 + 防休眠（对齐商店）", "兼容商店", false, false },
         { "syncthing",   "Syncthing 跨设备同步存档",  "原生像素开关，浏览器 IP:8384 同步 /data/saves",   "",         false, false },
         { "linksave",    "LinkSave WebDAV 存档同步",  "同步游戏内存档，与家庭服务器自动互斥防冲突",     "",         false, false },
     };
-    if (isPlus) {
-        apps.push_back({ "bezelswitch", "BezelSwitch GBA DS 遮罩", "8 套 1024×768 边框遮罩与实时预览（RG DS Plus）", "Plus 专属", false, false });
-    }
-    apps.push_back({ "onscripter", "ONScripter Yuri 视觉小说", "主界面新增 ONScripter 原生机种栏（放 /roms/ons）", "", false, false });
-
-    apps.push_back({ "easyrpg", "EasyRPG 中文游戏选择器", "RPG Maker 2000 / 2003 · 游戏放入 /roms/easyrpg", "0.8.0", false, false });
-    apps.push_back({ "pc98", "BananOS-PC98 双屏模拟器", "触摸键盘与触摸板 · 游戏放入 /roms/pc98", "1.0.2", false, false });
-
-    apps.push_back({ "qmunana", "Qmunana QQ 音乐", "非官方双屏音乐客户端 · 需联网", "1.2.1", false, false });
-    apps.push_back({ "bilinana", "Bilinana 哔哩哔哩", "双屏视频客户端 · 需联网", "1.1.7", false, false });
-    apps.push_back({ "manganana", "Manganana 漫画", "双屏漫画阅读器 · 双页阅读与触控翻页", "1.0.2", false, false });
 
     if (!loadState(apps)) return 1;
     bool anyInstalled = std::any_of(apps.begin(), apps.end(), [](const AppEntry &a) { return a.installed; });

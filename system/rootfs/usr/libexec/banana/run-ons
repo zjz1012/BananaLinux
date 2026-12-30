@@ -1,5 +1,0 @@
-#!/bin/sh
-mkdir -p /data/retroarch/cores /data/roms/ons
-[ -f /data/retroarch/cores/onsyuri_libretro.so ] || cp /usr/share/banana/ons/onsyuri_libretro.so /data/retroarch/cores/
-[ -f /data/retroarch/cores/onsyuri_libretro.info ] || cp /usr/share/banana/ons/onsyuri_libretro.info /data/retroarch/cores/
-exec /usr/libexec/banana/run-retroarch --menu

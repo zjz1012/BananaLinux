@@ -100,11 +100,6 @@ def main():
         ET.SubElement(g, "image").text = "./media/" + icon
 
     save_root(root)
-    # data-layout refreshes CNApps on boot. Only repair cards with evidence
-    # of the old self-deleting launcher. The nested add reloads the saved XML.
-    if (cmd == "add" and tile == "CNApps.sh" and any(map(stale_bezel, root.findall("game")))
-            and subprocess.check_output(["/usr/libexec/banana/board"]).strip() == b"rgds-plus"):
-        return subprocess.call(["/usr/libexec/banana/cn-app", "add", "bezelswitch"])
     return 0
 
 
