@@ -7411,7 +7411,7 @@ namespace banana
 		pgSystem = system;
 		gameKey = key; gameName = name; gameSort = sort;
 		pgRows.clear();
-		if (nds) pgRows = { PG_EMU, PG_SHADER, PG_RES, PG_3D, PG_MIC, PG_TIMING, PG_CPU, PG_DSCORE_2D, PG_DSCORE_ADAPT };
+		if (nds) pgRows = { PG_EMU, PG_SHADER, PG_RES, PG_3D, PG_MIC, PG_TIMING, PG_CPU };
 		pg3d = pgMic = pgRes = pgTiming = pgCpu = pgDscore2d = pgDscoreAdapt = 0;
 		{
 			std::string v = perGame("nds-per-game-3d.conf", romName), m = perGame("nds-per-game-mic.conf", romName);
@@ -7532,6 +7532,16 @@ namespace banana
 		std::string cur = gameEmulator(romName);
 		pgEmu = 0;
 		for (int i = 1; i < 4; i++) if (cur == GAME_EMUS[i]) pgEmu = i;
+		if (nds)
+		{
+			std::string g = getConfValue(data + "/settings.conf", "nds_emulator", getConfValue("/etc/banana/settings.conf", "nds_emulator", "superdrastic"));
+			std::string eff = pgEmu ? GAME_EMUS[pgEmu] : g;
+			if (eff == "dscore")
+			{
+				auto it = std::find(pgRows.begin(), pgRows.end(), PG_CPU);
+				if (it != pgRows.end()) pgRows.insert(it + 1, { PG_DSCORE_2D, PG_DSCORE_ADAPT });
+			}
+		}
 		// the shaders as Settings lists them (the card's included, as they are now), after "As in Settings"
 		std::vector<std::string> names, values;
 		shaderChoices(data, names, values);
@@ -7604,7 +7614,18 @@ namespace banana
 				pgChanged = true;
 				return MOVED;
 			}
-			if (row == PG_EMU) pgEmu = (pgEmu + d + 4) % 4;
+			if (row == PG_EMU)
+			{
+				pgEmu = (pgEmu + d + 4) % 4;
+				std::string g = getConfValue(data + "/settings.conf", "nds_emulator", getConfValue("/etc/banana/settings.conf", "nds_emulator", "superdrastic"));
+				std::string eff = pgEmu ? GAME_EMUS[pgEmu] : g;
+				pgRows.erase(std::remove_if(pgRows.begin(), pgRows.end(), [](PgRow r) { return r == PG_DSCORE_2D || r == PG_DSCORE_ADAPT; }), pgRows.end());
+				if (eff == "dscore")
+				{
+					auto it = std::find(pgRows.begin(), pgRows.end(), PG_CPU);
+					if (it != pgRows.end()) pgRows.insert(it + 1, { PG_DSCORE_2D, PG_DSCORE_ADAPT });
+				}
+			}
 			else if (row == PG_GBA)
 			{
 				pgGba = (pgGba + d + 3) % 3;
