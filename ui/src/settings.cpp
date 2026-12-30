@@ -669,8 +669,8 @@ namespace banana
 		// whichever is chosen (to set one up before switching to it), as Other systems' Per system configurations. Both draw the DS's 3D with SuperDrastic's Gengis Engine, always (run-drastic, run-bananads).
 		const char* N = "Nintendo DS";
 		add(N, "nds", "Emulator", "Which emulator plays DS games. X on a game picks one for that game only.",
-			menu, "nds_emulator", { "SuperDrastic", "BananaDS" }, { "superdrastic", "bananads" });
-		items.back().hints = { "DraStic: the fastest. Its own settings are in Emulator configurations.", "Banana's own, built on melonDS: the most accurate. Its own settings are in Emulator configurations." };
+			menu, "nds_emulator", { "SuperDrastic", "BananaDS", "DSCore" }, { "superdrastic", "bananads", "dscore" });
+		items.back().hints = { "DraStic: the fastest. Its own settings are in Emulator configurations.", "Banana's own, built on melonDS: the most accurate. Its own settings are in Emulator configurations.", "Vulkan 3D engine (up to 4x on RG DS Plus). Its own settings are in Emulator configurations." };
 		add(N, "nds", "Quick resume", "What quitting a game does.",
 			menu, "quick_resume", { "Off", "On" }, { "off", "on" });
 		items.back().hints = { "Quitting ends the game. Next time it starts from its title screen.", "Quitting keeps your place, even through a shutdown. Next time the game carries on from there." };
@@ -688,6 +688,7 @@ namespace banana
 			const char* EC = "Emulator configurations";
 			add(EC, "nds", "SuperDrastic", "DraStic's settings: picture, speed, sound and hotkeys.", "", "nds_emu_sd", {}, {}, Item::PAGE);
 			add(EC, "nds", "BananaDS", "BananaDS's settings: picture, speed, sound and hotkeys.", "", "nds_emu_bds", {}, {}, Item::PAGE);
+			add(EC, "nds", "DSCore", "DSCore's settings: Vulkan 3D resolution, 2D filter, scaling and speed.", "", "nds_emu_dscore", {}, {}, Item::PAGE);
 		}
 		std::vector<std::string> shaderNames, shaderValues;
 		shaderChoices(data, shaderNames, shaderValues);
@@ -744,6 +745,35 @@ namespace banana
 			add(BD, "nds", "Hotkeys", "The buttons that do something in BananaDS's games.", "", "hotkeys_bds", {}, {}, Item::PAGE);
 			add(BD, "nds", "Reset BananaDS", "Restores BananaDS's settings. Saves, states and game clocks stay. Press A twice.",
 				"", "nds-reset-bananads", { "" }, { "" }, Item::ACTION);
+		}
+		// the DSCore page (Nintendo DS > DSCore): /data/dscore/dscore.conf
+		{
+			const char* DC = "DSCore";
+			const std::string dsc = "/data/dscore/dscore.conf";
+			add(DC, "nds", "3D resolution", "How sharp DS games' 3D is drawn with Vulkan.",
+				dsc, "render.scale", { "1x", "2x", "2.5x", "3x", "4x" }, { "1", "2", "25", "3", "4" });
+			items.back().def = board_() == "rgds-plus" ? "4" : "2";
+			items.back().hints = { "The DS's own size: software rasteriser, the lightest.", "Twice the DS's size: fast Vulkan 3D.", "2.5x: exact fit for the RG DS 640x480 panel.", "Three times the DS's size.", "Four times, exact 1024x768 fit for the RG DS Plus panel." };
+			add(DC, "nds", "3D edge smoothing", "Smooths polygon edges at 2x and above without blurring 2D art.",
+				dsc, "render.smooth", { "On", "Off" }, { "on", "off" });
+			items.back().hints = { "Coverage-weighted edge smoothing.", "Sharp point sampling." };
+			add(DC, "nds", "2D filter", "Resamples 2D pixel art and sprites while keeping 3D sharp.",
+				dsc, "render.filter2d", { "Off", "Crisp", "HD", "HD soft" }, { "0", "3", "4", "5" });
+			items.back().hints = { "Nearest pixel, fastest (full 1024x768 on Plus at 4x).", "Scale2x diagonal edge smoothing.", "Reconstructs clean 2D outlines and gradients.", "Softer HD 2D smoothing (best for jagged 2D/captured scenes)." };
+			add(DC, "nds", "Screen scaling", "How the composed picture is scaled to the panels.",
+				dsc, "render.scaling", { "Sharp pixels", "Smooth (bilinear)", "LCD grid" }, { "nearest", "linear", "lcd" });
+			items.back().hints = { "Crisp nearest-neighbour scaling.", "Soft bilinear scaling, reduces pixel stepping.", "Subtle DS LCD pixel grid overlay." };
+			add(DC, "nds", "Adaptive 3D", "Temporarily drops heavy 3D stretches to 1x to hold 60 fps.",
+				dsc, "render.adaptive", { "On", "Off" }, { "on", "off" });
+			items.back().hints = { "Protects 60 fps during heavy 3D scenes.", "Always stays at the chosen 3D resolution." };
+			add(DC, "nds", "Colour correction", "Adjusts colours to match original DS screens.",
+				dsc, "render.colour", { "Off", "DS", "DS Lite" }, { "off", "nds", "nds_lite" });
+			items.back().hints = { "Raw game colours.", "Original DS LCD colour curve.", "Brighter DS Lite colour tone." };
+			add(DC, "nds", "Frameskip", "Skips drawing frames when a scene cannot hold 60 fps.",
+				dsc, "emu.frameskip", { "Off", "Auto", "1", "2" }, { "0", "auto", "1", "2" });
+			items.back().hints = { "Draws every frame.", "Skips only when behind.", "Fixed 1-frame skip.", "Fixed 2-frame skip." };
+			add(DC, "nds", "Reset DSCore", "Restores DSCore's settings. Saves and save states stay. Press A twice.",
+				"", "nds-reset-dscore", { "" }, { "" }, Item::ACTION);
 		}
 		// the SuperDrastic page (Nintendo DS > SuperDrastic): superdrastic.conf and DraStic's drastic.cfg
 		{
@@ -1688,6 +1718,7 @@ namespace banana
 		else
 		{
 			if (it.file.compare(0, 15, "/data/bananads/") == 0 && system("mkdir -p /data/bananads") != 0) {}	// before BananaDS's first run
+			if (it.file.compare(0, 13, "/data/dscore/") == 0 && system("mkdir -p /data/dscore") != 0) {}	// before DSCore's first run
 			setConfValue(it.file, it.key, v);
 		}
 		if (it.file == data + "/bananad.conf") poke("bananad");
@@ -1721,6 +1752,7 @@ namespace banana
 				{ "nds_emus", "Emulator configurations" },
 				{ "nds_emu_sd", "SuperDrastic" },
 				{ "nds_emu_bds", "BananaDS" },
+				{ "nds_emu_dscore", "DSCore" },
 				{ "hotkeys_sd", "SuperDrastic hotkeys" },
 				{ "hotkeys_bds", "BananaDS hotkeys" },
 					{ "ra_second", "Second screen", "retroarch_panel" },
@@ -3465,11 +3497,13 @@ namespace banana
 				const Item* e = itemByKey("nds_emulator");
 				if (e && e->at < (int)e->names.size()) v = e->names[e->at];
 			}
-			else if (it.kind == Item::PAGE && (it.key == "nds_emu_sd" || it.key == "nds_emu_bds"))	// the one in use
+			else if (it.kind == Item::PAGE && (it.key == "nds_emu_sd" || it.key == "nds_emu_bds" || it.key == "nds_emu_dscore"))	// the one in use
 			{
 				const Item* e = itemByKey("nds_emulator");
-				bool bds = e && e->at < (int)e->values.size() && e->values[e->at] == "bananads";
-				if (bds == (it.key == "nds_emu_bds")) v = "In use";
+				std::string cur = (e && e->at < (int)e->values.size()) ? e->values[e->at] : "superdrastic";
+				if ((cur == "superdrastic" && it.key == "nds_emu_sd")
+					|| (cur == "bananads" && it.key == "nds_emu_bds")
+					|| (cur == "dscore" && it.key == "nds_emu_dscore")) v = "In use";
 			}
 			else if (it.kind == Item::PAGE && it.key == "network") { AsNamed named(*this, wstat.connected); v = wstat.connected ? fit(wstat.ssid, true, 19, 300) : (wifiOn() ? "Choose" : ""); nameValue = wstat.connected; }
 			else if (it.kind == Item::PAGE && it.key == "bt_devices") v = btRow();
@@ -7126,8 +7160,12 @@ namespace banana
 	}
 
 	// ---- the game page: a DS game's own emulator and shader ------------------------------------------------------
-	static const char* GAME_EMUS[] = { "", "superdrastic", "bananads" };
-	static const char* GAME_EMU_NAMES[] = { "", "SuperDrastic", "BananaDS" };
+	static const char* GAME_EMUS[] = { "", "superdrastic", "bananads", "dscore" };
+	static const char* GAME_EMU_NAMES[] = { "", "SuperDrastic", "BananaDS", "DSCore" };
+	static const char* const GAME_DSCORE_2D_VALUES[] = { "", "0", "3", "4", "5" };
+	static const char* const GAME_DSCORE_2D_NAMES[] = { "", "Off", "Crisp", "HD", "HD soft" };
+	static const char* const GAME_DSCORE_ADAPT_VALUES[] = { "", "on", "off" };
+	static const char* const GAME_DSCORE_ADAPT_NAMES[] = { "", "On", "Off" };
 	// a Game Boy Advance game's own emulator (banana/gba-per-game.conf, read by banana-ui as it starts the game: gbarun.h,
 	// #322): the list's line, Banana's own (RetroArch, the game panel and its companions), or GBA DS (kyannon/gba-ds)
 	static const char* GBA_EMUS[] = { "", "banana", "gbads" };
@@ -7373,14 +7411,18 @@ namespace banana
 		pgSystem = system;
 		gameKey = key; gameName = name; gameSort = sort;
 		pgRows.clear();
-		if (nds) pgRows = { PG_EMU, PG_SHADER, PG_RES, PG_3D, PG_MIC, PG_TIMING, PG_CPU };
-		pg3d = pgMic = pgRes = pgTiming = pgCpu = 0;
+		if (nds) pgRows = { PG_EMU, PG_SHADER, PG_RES, PG_3D, PG_MIC, PG_TIMING, PG_CPU, PG_DSCORE_2D, PG_DSCORE_ADAPT };
+		pg3d = pgMic = pgRes = pgTiming = pgCpu = pgDscore2d = pgDscoreAdapt = 0;
 		{
 			std::string v = perGame("nds-per-game-3d.conf", romName), m = perGame("nds-per-game-mic.conf", romName);
 			std::string r = perGame("nds-per-game-res.conf", romName), t = perGame("nds-per-game-timing.conf", romName);
 			for (int i = 1; i < 4; i++) if (t == GAME_TIMING_VALUES[i]) pgTiming = i;
 			const std::string c = perGame("nds-per-game-cpu.conf", romName);
 			for (int i = 1; i < 7; i++) if (c == GAME_CPU_VALUES[i]) pgCpu = i;
+			const std::string d2 = perGame("nds-per-game-dscore-2d.conf", romName);
+			for (int i = 1; i < 5; i++) if (d2 == GAME_DSCORE_2D_VALUES[i]) pgDscore2d = i;
+			const std::string da = perGame("nds-per-game-dscore-adaptive.conf", romName);
+			for (int i = 1; i < 3; i++) if (da == GAME_DSCORE_ADAPT_VALUES[i]) pgDscoreAdapt = i;
 			for (int i = 1; i < 3; i++) if (v == GAME_3D_VALUES[i]) pg3d = i;
 			for (int i = 1; i < 5; i++) if (r == GAME_RES_VALUES[i]) pgRes = i;
 			for (int i = 1; i < 5; i++) if (m == GAME_MIC_VALUES[i]) pgMic = i;
@@ -7489,7 +7531,7 @@ namespace banana
 		if (deletableRom(path)) pgRows.push_back(PG_DELETE);	// (last: never the row the page opens on)
 		std::string cur = gameEmulator(romName);
 		pgEmu = 0;
-		for (int i = 1; i < 3; i++) if (cur == GAME_EMUS[i]) pgEmu = i;
+		for (int i = 1; i < 4; i++) if (cur == GAME_EMUS[i]) pgEmu = i;
 		// the shaders as Settings lists them (the card's included, as they are now), after "As in Settings"
 		std::vector<std::string> names, values;
 		shaderChoices(data, names, values);
@@ -7532,6 +7574,8 @@ namespace banana
 		put("nds-per-game-mic.conf", GAME_MIC_VALUES[pgMic]);
 		put("nds-per-game-timing.conf", GAME_TIMING_VALUES[pgTiming]);
 		put("nds-per-game-cpu.conf", GAME_CPU_VALUES[pgCpu]);
+		put("nds-per-game-dscore-2d.conf", GAME_DSCORE_2D_VALUES[pgDscore2d]);
+		put("nds-per-game-dscore-adaptive.conf", GAME_DSCORE_ADAPT_VALUES[pgDscoreAdapt]);
 	}
 
 	Settings::Result Settings::pressGame(Key k)
@@ -7560,7 +7604,7 @@ namespace banana
 				pgChanged = true;
 				return MOVED;
 			}
-			if (row == PG_EMU) pgEmu = (pgEmu + d + 3) % 3;
+			if (row == PG_EMU) pgEmu = (pgEmu + d + 4) % 4;
 			else if (row == PG_GBA)
 			{
 				pgGba = (pgGba + d + 3) % 3;
@@ -7586,6 +7630,8 @@ namespace banana
 			else if (row == PG_MIC) pgMic = (pgMic + d + 5) % 5;
 			else if (row == PG_TIMING) pgTiming = (pgTiming + d + 4) % 4;
 			else if (row == PG_CPU) pgCpu = (pgCpu + d + 7) % 7;
+			else if (row == PG_DSCORE_2D) pgDscore2d = (pgDscore2d + d + 5) % 5;
+			else if (row == PG_DSCORE_ADAPT) pgDscoreAdapt = (pgDscoreAdapt + d + 3) % 3;
 			else if (row == PG_DELETE) { pgDelAll = !pgDelAll; pgDelArmed = false; }
 			else if (row == PG_SYNC)
 			{
@@ -7683,7 +7729,9 @@ namespace banana
 				  "Advance list's own way; with GBA DS switched on there, a game a companion is for still gets BananaOS's."
 				: row == PG_EMU
 				? "SuperDrastic: DraStic onto both panels, the fastest. BananaDS: Banana's own emulator (melonDS's core), the most "
-				  "accurate. The choice is for this game only; the others follow Settings > Nintendo DS > Emulator."
+				  "accurate. DSCore: Vulkan 3D engine (up to 4x on RG DS Plus). The choice is for this game only; the others follow Settings > Nintendo DS > Emulator."
+				: row == PG_DSCORE_2D ? "DSCore only. Resamples 2D pixel art and sprites for this game while keeping 3D sharp. HD soft smooths jagged 2D/captured scenes. The others follow Settings > Nintendo DS > DSCore > 2D filter."
+				: row == PG_DSCORE_ADAPT ? "DSCore only. On temporarily drops heavy 3D stretches to 1x to hold 60 fps; Off stays at the chosen 3D resolution. The others follow Settings > Nintendo DS > DSCore > Adaptive 3D."
 				: row == PG_SHADER ? (plus ? joinTr(GAME_SHADER_HELP, PLUS_SHADER_NOTE) : std::string(GAME_SHADER_HELP))
 				: row == PG_3D ? "SuperDrastic (DraStic) only. On draws the DS's 3D beside the game, the faster way; Off draws it in step with "
 				  "the game, for a game whose 3D shows on the wrong screen or a frame late (the Dragon Quest games). The others follow "
@@ -7727,7 +7775,7 @@ namespace banana
 		SPal p = pal(light);
 		const std::string menu = data + "/settings.conf";
 		std::string global = getConfValue(menu, "nds_emulator", getConfValue("/etc/banana/settings.conf", "nds_emulator", "superdrastic"));
-		if (global != "bananads") global = "superdrastic";
+		if (global != "bananads" && global != "dscore") global = "superdrastic";
 		// the emulator this game runs in, and Settings' shader for that emulator (each keeps its own)
 		const std::string emu = pgEmu ? GAME_EMUS[pgEmu] : global;
 		std::string gsh = emu == "bananads" ? getConfValue("/data/bananads/bananads.conf", "kms.shader", "") : "";
@@ -7735,7 +7783,8 @@ namespace banana
 		std::string gshName = gsh;
 		for (size_t i = 1; i < pgShaderValues.size(); i++) if (pgShaderValues[i] == gsh) gshName = pgShaderNames[i];
 		const std::string gbaValue = pgGba ? std::string(GBA_EMU_NAMES[pgGba]) : std::string("As the list");
-		const std::string emuValue = pgEmu ? std::string(GAME_EMU_NAMES[pgEmu]) : std::string("As in Settings (") + (global == "bananads" ? "BananaDS" : "SuperDrastic") + ")";
+		const std::string globalLabel = global == "bananads" ? "BananaDS" : global == "dscore" ? "DSCore" : "SuperDrastic";
+		const std::string emuValue = pgEmu ? std::string(GAME_EMU_NAMES[pgEmu]) : std::string("As in Settings (") + globalLabel + ")";
 		const std::string shValue = pgShader ? pgShaderNames[pgShader] : "As in Settings: " + gshName;	// (names have brackets of their own)
 		// Settings' Threaded 3D (DraStic's drastic.cfg) and the microphone of the emulator this game runs in
 		const std::string g3d = getConfValue("/data/drastic/config/drastic.cfg", "threaded_3d", getConfValue("/usr/share/drastic/config/drastic.cfg", "threaded_3d", "0"));
@@ -7748,23 +7797,30 @@ namespace banana
 		if (emu == "bananads" && getConfValue("/data/bananads/bananads.conf", "mic.source", "device") == "none") gmicName = "Off";
 		else if (emu == "bananads" && atof(gmic.c_str()) == 0) gmicName = "Gate off";
 		const std::string v3d = pg3d ? std::string(GAME_3D_NAMES[pg3d]) : "As in Settings (" + std::string(g3d == "1" ? "On" : "Off") + ")";
-		std::string gres = getConfValue("/data/bananads/bananads.conf", "render.scale", "1");
-		const std::string gresName = gres == "4" ? "4x (experimental)" : gres == "3" ? "3x (experimental)" : gres == "2" ? "2x" : "1x";
+		std::string gres = emu == "dscore"
+			? getConfValue("/data/dscore/dscore.conf", "render.scale", board_() == "rgds-plus" ? "4" : "2")
+			: getConfValue("/data/bananads/bananads.conf", "render.scale", "1");
+		const std::string gresName = gres == "4" ? "4x" : gres == "3" ? "3x" : gres == "25" ? "2.5x" : gres == "2" ? "2x" : "1x";
 		const std::string vres = pgRes ? std::string(GAME_RES_NAMES[pgRes]) : "As in Settings (" + gresName + ")";
 		const std::string vmic = pgMic ? std::string(GAME_MIC_NAMES[pgMic]) : "As in Settings (" + gmicName + ")";
 		const std::string gslice = getConfValue("/data/bananads/bananads.conf", "core.slice", "64");
 		const std::string gcpu = getConfValue("/data/bananads/bananads.conf", "core.arm9_mhz", "67");
 		const std::string vcpu = pgCpu ? std::string(GAME_CPU_NAMES[pgCpu]) : "As in Settings (" + gcpu + " MHz)";
 		const std::string vtiming = pgTiming ? std::string(GAME_TIMING_NAMES[pgTiming]) : "As in Settings (" + std::string(gslice == "64" ? "Accurate" : "Fast") + ")";
+		const std::string gd2 = getConfValue("/data/dscore/dscore.conf", "render.filter2d", "0");
+		const std::string gd2Name = gd2 == "5" ? "HD soft" : gd2 == "4" ? "HD" : gd2 == "3" ? "Crisp" : "Off";
+		const std::string vd2 = pgDscore2d ? std::string(GAME_DSCORE_2D_NAMES[pgDscore2d]) : "As in Settings (" + gd2Name + ")";
+		const std::string gda = getConfValue("/data/dscore/dscore.conf", "render.adaptive", "on");
+		const std::string vda = pgDscoreAdapt ? std::string(GAME_DSCORE_ADAPT_NAMES[pgDscoreAdapt]) : "As in Settings (" + std::string(gda == "off" ? "Off" : "On") + ")";
 
 		const int n = (int)pgRows.size();
 		const PgRow row = n ? pgRows[std::min(pgRow, n - 1)] : PG_NAME;
 		const std::string nameValue = gameName.empty() ? "As scraped" : gameName, sortValue = gameSort.empty() ? "By its name" : gameSort;
-		auto label = [&](PgRow r) -> std::string { if (r >= PG_RA && r - PG_RA < (int)pgRa.size()) return pgRa[r - PG_RA].label; return r == PG_EMU || r == PG_GBA ? "Emulator" : r == PG_SHADER ? "Shader" : r == PG_3D ? "Threaded 3D" : r == PG_RES ? "3D resolution" : r == PG_MIC ? "Microphone" : r == PG_TIMING ? "Timing" : r == PG_CPU ? "DS CPU speed"
+		auto label = [&](PgRow r) -> std::string { if (r >= PG_RA && r - PG_RA < (int)pgRa.size()) return pgRa[r - PG_RA].label; return r == PG_EMU || r == PG_GBA ? "Emulator" : r == PG_SHADER ? "Shader" : r == PG_3D ? "Threaded 3D" : r == PG_RES ? "3D resolution" : r == PG_MIC ? "Microphone" : r == PG_TIMING ? "Timing" : r == PG_CPU ? "DS CPU speed" : r == PG_DSCORE_2D ? "2D filter" : r == PG_DSCORE_ADAPT ? "Adaptive 3D"
 			: r == PG_NAME ? "Name" : r == PG_SORT ? "Sort title" : r == PG_DELETE ? "Delete game..." : r == PG_SYNC ? "Save sync" : r == PG_ACH ? "Achievements" : r == PG_GUIDE ? "Guide"
 			: r == PG_ART_TOP ? "Box art, top screen" : r == PG_ART_BOTTOM ? "Box art, bottom screen" : "Box art"; };
 		auto artValue = [&](int at, const std::string& of) { return at ? lang::tr(GAME_ART_NAMES[at]) : lang::tr("System") + ": " + lang::tr(of); };
-		auto value = [&](PgRow r) -> std::string { if (r >= PG_RA && r - PG_RA < (int)pgRa.size()) return pgRa[r - PG_RA].names[pgRa[r - PG_RA].at]; return r == PG_GBA ? gbaValue : r == PG_EMU ? emuValue : r == PG_SHADER ? shValue : r == PG_3D ? v3d : r == PG_RES ? vres : r == PG_MIC ? vmic : r == PG_TIMING ? vtiming : r == PG_CPU ? vcpu
+		auto value = [&](PgRow r) -> std::string { if (r >= PG_RA && r - PG_RA < (int)pgRa.size()) return pgRa[r - PG_RA].names[pgRa[r - PG_RA].at]; return r == PG_GBA ? gbaValue : r == PG_EMU ? emuValue : r == PG_SHADER ? shValue : r == PG_3D ? v3d : r == PG_RES ? vres : r == PG_MIC ? vmic : r == PG_TIMING ? vtiming : r == PG_CPU ? vcpu : r == PG_DSCORE_2D ? vd2 : r == PG_DSCORE_ADAPT ? vda
 			: r == PG_NAME ? nameValue : r == PG_SORT ? sortValue : r == PG_SYNC ? std::string(pgLocal ? "Off: saves stay here" : "On") : r == PG_ACH ? pgAchValue : r == PG_GUIDE ? pgGuide.substr(pgGuide.rfind('/') + 1)
 			: r == PG_ART_TOP ? artValue(pgArtTop, pgArtTopOf) : r == PG_ART_BOTTOM ? artValue(pgArtBottom, pgArtBottomOf)
 			: r == PG_DELETE ? std::string(pgDelArmed ? (pgDelAll ? "A again: the game, saves and art" : "A again: the game (saves kept)") : pgDelAll ? "With its saves, states and art" : "Keep its saves and art")
@@ -7774,7 +7830,7 @@ namespace banana
 		box("screen", false, 0, 0, 640, 480);
 		box("hero", false, 18, 20, 604, 436);
 		icon(pgNds ? "nds" : "gamepad", 50, HEAD_ICON_Y, 3);
-		text(row >= PG_RA && row - PG_RA < (int)pgRa.size() ? pgRa[row - PG_RA].head : row == PG_EMU || row == PG_GBA ? "This game's emulator" : row == PG_SHADER ? "This game's shader" : row == PG_3D ? "This game's 3D" : row == PG_RES ? "This game's 3D resolution" : row == PG_MIC ? "This game's microphone" : row == PG_TIMING ? "This game's timing" : row == PG_CPU ? "This game's DS CPU speed" : row == PG_NAME ? "This game's name" : row == PG_SORT ? "This game's sort title" : row == PG_DELETE ? "Delete this game" : row == PG_SYNC ? "This game's saves" : row == PG_ACH ? "This game's achievements" : row == PG_GUIDE ? "This game's guide" : row == PG_ART_TOP ? "This game's top screen cover" : row == PG_ART_BOTTOM ? "This game's bottom screen cover" : "This game's box art",
+		text(row >= PG_RA && row - PG_RA < (int)pgRa.size() ? pgRa[row - PG_RA].head : row == PG_EMU || row == PG_GBA ? "This game's emulator" : row == PG_SHADER ? "This game's shader" : row == PG_3D ? "This game's 3D" : row == PG_RES ? "This game's 3D resolution" : row == PG_MIC ? "This game's microphone" : row == PG_TIMING ? "This game's timing" : row == PG_CPU ? "This game's DS CPU speed" : row == PG_DSCORE_2D ? "This game's 2D filter" : row == PG_DSCORE_ADAPT ? "This game's adaptive 3D" : row == PG_NAME ? "This game's name" : row == PG_SORT ? "This game's sort title" : row == PG_DELETE ? "Delete this game" : row == PG_SYNC ? "This game's saves" : row == PG_ACH ? "This game's achievements" : row == PG_GUIDE ? "This game's guide" : row == PG_ART_TOP ? "This game's top screen cover" : row == PG_ART_BOTTOM ? "This game's bottom screen cover" : "This game's box art",
 			true, 17, 170, HEAD_SECTION_Y, p.muted, true, 1.4f);
 		{ AsNamed named(*this); textFit(pgTitle, true, 30, 170, HEAD_LABEL_Y, 420, p.ink, true); }
 		textFit(value(row), true, 22, 170, HEAD_VALUE_Y, 420, row == PG_DELETE && pgDelArmed ? Color::hex(0xff8a96) : p.accent, true);

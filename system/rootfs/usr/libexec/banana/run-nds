@@ -30,10 +30,11 @@ if [ $dsi = 1 ] && [ "$want" != bananads ]; then
     echo "run-nds: ${1##*/} is a DSi game: BananaDS" >&2; want=bananads
 fi
 case $want in
-bananads|superdrastic) ;;
+bananads|superdrastic|dscore) ;;
 *) want=superdrastic ;;
 esac
 case $want in
 bananads) exec /usr/libexec/banana/run-bananads "$1" ;;
-*) exec /usr/libexec/banana/run-drastic "$1" ;;
+dscore)   exec /usr/libexec/banana/run-dscore "$1" ;;
+*)        exec /usr/libexec/banana/run-drastic "$1" ;;
 esac

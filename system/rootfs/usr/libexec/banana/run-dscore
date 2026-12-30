@@ -1,0 +1,230 @@
+#!/bin/sh
+# Nintendo DS: DSCore (rgds-core fork of DSperate) with private PanVK Vulkan 3D.
+# Settings live in /data/dscore/dscore.conf (managed by Settings > Nintendo DS > DSCore).
+# Per-game overrides come from /data/banana/nds-per-game-*.conf.
+#   run-dscore <rom>
+APP=/usr/lib/dscore
+D=/data/dscore
+C=$D/dscore.conf
+L=/data/banana/logs/dscore
+HOME_DIR=$D/home
+CFG_DIR=$HOME_DIR/.config/dsperate
+CFG=$CFG_DIR/dsperate.ini
+
+[ -x "$APP/rgds-experimental-vulkan" ] || { echo "run-dscore: DSCore binary not installed" >&2; exit 1; }
+
+mkdir -p "$D" "$L" "$CFG_DIR" /data/saves/nds /data/states/nds /data/bios
+[ -f "$L/dscore.log" ] && mv -f "$L/dscore.log" "$L/dscore.1.log"
+LOG=$L/dscore.log
+
+# Unpack .7z via BananaOS's shared helper (DSCore reads .nds and .zip natively)
+GAME=$1
+case $1 in
+*.7z|*.7Z) . /usr/libexec/banana/nds-unpack; GAME=$(unpacked "$1" run-dscore) || exit 1 ;;
+esac
+
+# Share battery saves seamlessly with SuperDrastic and BananaDS
+/usr/libexec/banana/nds-saves "$1" --prefer sav 2>/dev/null || true
+
+# Helper to read key = value from /data/dscore/dscore.conf
+get_conf() {
+    sed -n "/^ *$1 *= */{s///;s/[ \t\r]*$//;h};\${x;p}" "$C" 2>/dev/null
+}
+
+# Defaults: 4x on RG DS Plus (1024x768), 2x on RG DS (640x480)
+BOARD=$(/usr/libexec/banana/board 2>/dev/null)
+DEF_SCALE=2
+[ "$BOARD" = "rgds-plus" ] && DEF_SCALE=4
+
+SCALE=$(get_conf render.scale);       [ -n "$SCALE" ]    || SCALE=$DEF_SCALE
+SMOOTH=$(get_conf render.smooth);     [ -n "$SMOOTH" ]   || SMOOTH=on
+FILTER2D=$(get_conf render.filter2d); [ -n "$FILTER2D" ] || FILTER2D=0
+SCALING=$(get_conf render.scaling);   [ -n "$SCALING" ]  || SCALING=nearest
+ADAPTIVE=$(get_conf render.adaptive); [ -n "$ADAPTIVE" ] || ADAPTIVE=on
+COLOUR=$(get_conf render.colour);     [ -n "$COLOUR" ]   || COLOUR=off
+FSKIP=$(get_conf emu.frameskip);      [ -n "$FSKIP" ]    || FSKIP=0
+
+# Per-game overrides (from the "This game" page)
+PG_RES=$(/usr/libexec/banana/nds-game-option nds-per-game-res.conf "$1" 2>/dev/null)
+case $PG_RES in 1|2|3|4) SCALE=$PG_RES ;; esac
+
+PG_2D=$(/usr/libexec/banana/nds-game-option nds-per-game-dscore-2d.conf "$1" 2>/dev/null)
+case $PG_2D in 0|3|4|5) FILTER2D=$PG_2D ;; esac
+
+PG_ADAPT=$(/usr/libexec/banana/nds-game-option nds-per-game-dscore-adaptive.conf "$1" 2>/dev/null)
+case $PG_ADAPT in on|off) ADAPTIVE=$PG_ADAPT ;; esac
+
+# Sync DS language & nickname from BananaOS shared settings (bananads.conf fallback)
+DS_LANG=$(get_conf firmware.language)
+[ -n "$DS_LANG" ] || DS_LANG=$(sed -n '/^ *firmware\.language *= */{s///;s/[ \t\r]*$//;h};${x;p}' /data/bananads/bananads.conf 2>/dev/null)
+[ -n "$DS_LANG" ] || DS_LANG=1
+DS_NAME=$(get_conf firmware.nickname)
+[ -n "$DS_NAME" ] || DS_NAME=$(sed -n '/^ *firmware\.nickname *= */{s///;s/[ \t\r]*$//;h};${x;p}' /data/bananads/bananads.conf 2>/dev/null)
+[ -n "$DS_NAME" ] || DS_NAME=BananaOS
+
+# Normalize values
+case $SCALE in 1|2|25|3|4) ;; *) SCALE=$DEF_SCALE ;; esac
+SMOOTH_NUM=1; [ "$SMOOTH" = "off" ] && SMOOTH_NUM=0
+ADAPT_NUM=1;  [ "$ADAPTIVE" = "off" ] && ADAPT_NUM=0
+GPU3D_NUM=1;  [ "$SCALE" = "1" ] && GPU3D_NUM=0
+GPU3D_CFG=true; [ "$SCALE" = "1" ] && GPU3D_CFG=false
+
+EXTRA_ARGS=""
+case $SCALING in
+    linear) EXTRA_ARGS="--linear" ;;
+    lcd)    EXTRA_ARGS="--lcd-grid 0.35" ;;
+esac
+
+COLOUR_LINE=""
+case $COLOUR in
+    nds|nds_lite) COLOUR_LINE="colour = $COLOUR" ;;
+esac
+
+FSKIP_LINE=""
+case $FSKIP in
+    auto|1|2) FSKIP_LINE="frameskip = $FSKIP" ;;
+esac
+
+cat > "$CFG" << EOF
+[paths]
+games = /data/roms/nds
+saves = /data/saves/nds
+states = /data/states/nds
+bios = /data/bios
+
+[user]
+name = $DS_NAME
+language = $DS_LANG
+
+[emu]
+$FSKIP_LINE
+
+[video]
+sink = kms
+fullscreen = true
+dual_window = true
+layout = vertical
+vsync = true
+gpu3d = $GPU3D_CFG
+gpu_present = false
+aa = false
+$COLOUR_LINE
+
+[pad]
+stylus_axis = none
+stylus_button = none
+stylus_size = 0
+
+[padhotkeys]
+modifier = guide
+pause = mod
+layout_next = none
+quit = mod+start
+quit.alt = mod+back
+save_state = mod+rightshoulder
+load_state = mod+leftshoulder
+slot_next = mod+dpright
+slot_prev = mod+dpleft
+screen_swap = mod+y
+fast_forward = mod++righttrigger
+EOF
+
+export HOME="$HOME_DIR"
+export XDG_CONFIG_HOME="$HOME_DIR/.config"
+export XDG_DATA_HOME="$HOME_DIR/.local/share"
+export XDG_CACHE_HOME="$HOME_DIR/.cache"
+export XDG_RUNTIME_DIR=/run
+export TERM=linux
+export LANG=zh_CN.UTF-8
+export SDL_KMSDRM_REQUIRE_DRM_MASTER=0
+
+# Private PanVK Vulkan runtime (keeps system Mesa 25.0.7 untouched)
+export PAN_I_WANT_A_BROKEN_VULKAN_DRIVER=1
+export VK_ICD_FILENAMES="$APP/panvk_icd.json"
+export VK_DRIVER_FILES="$APP/panvk_icd.json"
+export LD_LIBRARY_PATH="$APP/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+# DSCore rendering parameters
+export DS_GPU3D="$GPU3D_NUM"
+export RGDS_VK_SCALE="$SCALE"
+export RGDS_ACTIVE_SCALE="$SCALE"
+export RGDS_3D_SMOOTH="$SMOOTH_NUM"
+export RGDS_2D_FILTER="$FILTER2D"
+export DS_ADAPTIVE="$ADAPT_NUM"
+
+# Native KMSDRM dual-window
+unset SDL_BANANA_PANELS SDL_BANANA_TOP
+export SDL_VIDEODRIVER=kmsdrm
+export DS_DUAL_SCREENS="upper=1,lower=0:goodix"
+export SDL_GAMECONTROLLERCONFIG="190000004b4800000111000000010000,retrogame_joypad,a:b0,b:b1,x:b3,y:b2,back:b8,guide:b10,start:b9,leftshoulder:b4,rightshoulder:b5,lefttrigger:b6,righttrigger:b7,leftstick:b11,rightstick:b12,dpup:b13,dpdown:b14,dpleft:b15,dpright:b16,leftx:a0,lefty:a1,rightx:a2,righty:a3,platform:Linux,"
+
+# In-game lower-screen pause menu bridge (if installed)
+CTRL=/run/banana/dscore-ctrl
+OVL=/run/banana/dscore-overlay
+rm -f "$CTRL" "$CTRL.blocked" "$CTRL.game-menu" "$CTRL.scale" "$OVL"
+if [ -f "$APP/libdscore-menu.so" ]; then
+    export RGDS_MENU_LIVE=1
+    export RGDS_CONTROL_FILE="$CTRL"
+    export RGDS_OVERLAY_FILE="$OVL"
+    export DSCORE_MENU_SCALE="$SCALE"
+    export DSCORE_MENU_SMOOTH="$SMOOTH_NUM"
+    export DSCORE_MENU_FILTER2D="$FILTER2D"
+    export DSCORE_MENU_ADAPTIVE="$ADAPT_NUM"
+    export DSCORE_MENU_CONF="$C"
+    export DSCORE_MENU_ROM="$1"
+    export LD_PRELOAD="$APP/libdscore-menu.so${LD_PRELOAD:+:$LD_PRELOAD}"
+fi
+
+# Lock CPU + GPU + all devfreq to max frequency
+/usr/bin/banana-perf performance 2>/dev/null || true
+DEVFREQ_SAVED=""
+for d in /sys/class/devfreq/*; do
+    [ -d "$d" ] || continue
+    if [ -w "$d/min_freq" ] && [ -r "$d/max_freq" ]; then
+        OLD_MIN=$(cat "$d/min_freq" 2>/dev/null)
+        MAX_F=$(cat "$d/max_freq" 2>/dev/null)
+        if [ -n "$MAX_F" ]; then
+            echo "$MAX_F" > "$d/min_freq" 2>/dev/null || true
+            DEVFREQ_SAVED="$DEVFREQ_SAVED $d:$OLD_MIN"
+        fi
+    fi
+done
+
+restore_clocks() {
+    rm -f "$CTRL" "$CTRL.blocked" "$CTRL.game-menu" "$CTRL.scale" "$OVL"
+    for entry in $DEVFREQ_SAVED; do
+        d=${entry%:*}
+        old=${entry#*:}
+        [ -n "$old" ] && echo "$old" > "$d/min_freq" 2>/dev/null || true
+    done
+    /usr/bin/banana-perf ui 2>/dev/null || true
+}
+
+echo "=== run-dscore $(date) ===" > "$LOG"
+echo "BOARD=$BOARD SCALE=${SCALE}x SMOOTH=$SMOOTH FILTER2D=$FILTER2D SCALING=$SCALING ADAPTIVE=$ADAPTIVE ROM=$GAME" >> "$LOG"
+
+cd "$D" || { restore_clocks; exit 1; }
+setsid "$APP/rgds-experimental-vulkan" "$GAME" --sink kms --no-gpu-present --fullscreen --dual-window $EXTRA_ARGS >> "$LOG" 2>&1 &
+PID=$!
+trap 'kill -TERM -$PID 2>/dev/null; restore_clocks' TERM INT HUP
+wait $PID
+S=$?
+while kill -0 $PID 2>/dev/null; do
+    wait $PID
+    W=$?
+    [ $W = 127 ] && break
+    S=$W
+done
+if kill -0 -$PID 2>/dev/null; then
+    kill -TERM -$PID 2>/dev/null
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+        kill -0 -$PID 2>/dev/null || break
+        sleep 0.2
+    done
+    kill -KILL -$PID 2>/dev/null
+fi
+restore_clocks
+# Sync battery save back for SuperDrastic/BananaDS interoperability
+/usr/libexec/banana/nds-saves "$1" --played sav 2>/dev/null || true
+echo "=== run-dscore exit $S ===" >> "$LOG"
+exit $S

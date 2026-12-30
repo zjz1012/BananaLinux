@@ -29,6 +29,9 @@ buttons|drastic)
 bananads)
     rm -f /data/bananads/bananads.conf && sync
     ;;
+dscore)
+    rm -f /data/dscore/dscore.conf && sync
+    ;;
 ds-buttons)
     S=${NDS_RESET_SETTINGS:-/data/banana/settings.conf}
     [ -f $S ] || exit 0

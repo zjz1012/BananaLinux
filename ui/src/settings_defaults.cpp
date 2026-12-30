@@ -40,7 +40,7 @@ namespace banana
 		const char* const SCALE[] = { "default", "fit", "integer", "full", nullptr };
 		const char* const GB_PALETTE[] = { "grey", "green", "pocket", "gbc", "sgb", nullptr };
 		const char* const FRONTEND[] = { "auto", "bananafront", "retroarch", nullptr };
-		const char* const NDS[] = { "superdrastic", "bananads", nullptr };
+		const char* const NDS[] = { "superdrastic", "bananads", "dscore", nullptr };
 		const char* const PANEL[] = { "panel", "off", nullptr };
 		const char* const PANEL_THEME[] = { "theme", "dark", nullptr };
 		const char* const TOP_BOTTOM[] = { "top", "bottom", nullptr };

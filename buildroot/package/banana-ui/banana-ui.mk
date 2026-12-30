@@ -27,6 +27,10 @@ define BANANA_UI_BUILD_CMDS
 	# Randomizer (store/apps/randomizer): the same, one C++ file with its font atlas and stb_image
 	$(TARGET_CXX) $(TARGET_CXXFLAGS) -O2 -std=c++17 $(TARGET_LDFLAGS) -o $(@D)/banana-randomizer \
 		$(BR2_EXTERNAL_BANANA_PATH)/../store/apps/randomizer/banana-randomizer.cpp
+	# DSCore lower-screen pause menu overlay (LD_PRELOAD bridge for rgds_present_canvas)
+	$(TARGET_CXX) $(TARGET_CXXFLAGS) -O2 -std=c++17 -shared -fPIC $$($(PKG_CONFIG_HOST_BINARY) --cflags freetype2) \
+		$(@D)/src/dscore_menu.cpp -o $(@D)/libdscore-menu.so \
+		$(TARGET_LDFLAGS) $$($(PKG_CONFIG_HOST_BINARY) --libs freetype2) -lpthread -ldl
 endef
 
 define BANANA_UI_INSTALL_TARGET_CMDS
@@ -37,6 +41,7 @@ define BANANA_UI_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/banana-randomizer $(TARGET_DIR)/usr/bin/banana-randomizer
 	mkdir -p $(TARGET_DIR)/usr/share/banana/apps/randomizer
 	touch $(TARGET_DIR)/usr/share/banana/apps/randomizer/Randomizer.app
+	$(INSTALL) -D -m 0755 $(@D)/libdscore-menu.so $(TARGET_DIR)/usr/lib/dscore/libdscore-menu.so
 endef
 
 $(eval $(generic-package))

@@ -1,0 +1,8 @@
+config BR2_PACKAGE_DSCORE
+	bool "dscore"
+	depends on BR2_aarch64
+	select BR2_PACKAGE_SDL2
+	help
+	  DSCore (rgds-core v0.9.4.3 fork of DSperate) with private Mesa PanVK
+	  Vulkan driver for 1x-4x hardware-accelerated Nintendo DS emulation on
+	  RK3568 / Mali-G52 without replacing system Mesa.

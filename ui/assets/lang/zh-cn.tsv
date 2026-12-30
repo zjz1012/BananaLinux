@@ -3522,3 +3522,54 @@ settings		None yet	暂无
 files		Replace	替换
 files		Empty	空
 settings		FXAA	FXAA 抗锯齿
+DSCore	DSCore
+DSCore's settings: Vulkan 3D resolution, 2D filter, scaling and speed.	DSCore 专属设置：Vulkan 3D 分辨率、2D 滤镜、画面缩放与性能。
+Vulkan 3D engine (up to 4x on RG DS Plus). Its own settings are in Emulator configurations.	Vulkan 3D 引擎（RG DS Plus 支持原生 4 倍）。详细设置见“模拟器配置”。
+How sharp DS games' 3D is drawn with Vulkan.	通过 Vulkan 渲染 DS 游戏 3D 画面的清晰度。
+The DS's own size: software rasteriser, the lightest.	DS 原生分辨率：软件光栅化，最轻量省电。
+Twice the DS's size: fast Vulkan 3D.	2 倍 DS 分辨率：高速 Vulkan 3D 渲染。
+2.5x: exact fit for the RG DS 640x480 panel.	2.5 倍：贴合 RG DS 的 640×480 屏幕。
+Three times the DS's size.	3 倍 DS 分辨率。
+Four times, exact 1024x768 fit for the RG DS Plus panel.	4 倍：完美点对点贴合 RG DS Plus 的 1024×768 屏幕。
+3D edge smoothing	3D 边缘平滑
+Smooths polygon edges at 2x and above without blurring 2D art.	2 倍及以上时平滑 3D 多边形边缘，不模糊 2D 画面。
+Coverage-weighted edge smoothing.	基于覆盖率加权的 3D 边缘平滑。
+Sharp point sampling.	锐利点采样（无边缘平滑）。
+2D filter	2D 滤镜
+Resamples 2D pixel art and sprites while keeping 3D sharp.	对 2D 像素图和精灵进行平滑重采样，同时保持 3D 清晰。
+Crisp	锐利
+HD	高清
+HD soft	柔和高清
+Nearest pixel, fastest (full 1024x768 on Plus at 4x).	最近邻像素，速度最快（Plus 开 4× 时保持完整 1024×768）。
+Scale2x diagonal edge smoothing.	Scale2x 斜边抗锯齿平滑。
+Reconstructs clean 2D outlines and gradients.	重建清晰的 2D 轮廓与渐变。
+Softer HD 2D smoothing (best for jagged 2D/captured scenes).	更柔和的高清 2D 平滑（最适合 2D/捕捉锯齿较重的画面）。
+Screen scaling	画面缩放
+How the composed picture is scaled to the panels.	合成后的画面如何缩放到双屏显示。
+Smooth (bilinear)	平滑（双线性）
+LCD grid	LCD 网格
+Crisp nearest-neighbour scaling.	锐利最近邻点对点缩放。
+Soft bilinear scaling, reduces pixel stepping.	柔和双线性缩放，减弱像素台阶感。
+Subtle DS LCD pixel grid overlay.	叠加细腻的 DS LCD 点阵网格。
+Adaptive 3D	重负载自适应
+Temporarily drops heavy 3D stretches to 1x to hold 60 fps.	高负载 3D 场景下临时降回 1× 以稳住 60 帧。
+Protects 60 fps during heavy 3D scenes.	高负载 3D 场景自动保 60 帧。
+Always stays at the chosen 3D resolution.	始终保持所选的 3D 分辨率。
+Colour correction	色彩校正
+Adjusts colours to match original DS screens.	调整色彩以还原实机 DS 屏幕观感。
+Raw game colours.	原始游戏色彩。
+Original DS LCD colour curve.	初代 DS 实机 LCD 色彩曲线。
+Brighter DS Lite colour tone.	更明亮的 DS Lite 屏幕色调。
+Frameskip	跳帧
+Skips drawing frames when a scene cannot hold 60 fps.	场景跑不满 60 帧时跳过部分画面绘制。
+Draws every frame.	绘制每一帧（不跳帧）。
+Skips only when behind.	仅在掉帧时自动跳帧。
+Fixed 1-frame skip.	固定跳 1 帧。
+Fixed 2-frame skip.	固定跳 2 帧。
+Reset DSCore	重置 DSCore
+Restores DSCore's settings. Saves and save states stay. Press A twice.	恢复 DSCore 默认设置。游戏存档与即时存档会保留。按两次 A 确认。
+This game's 2D filter	本游戏的 2D 滤镜
+This game's adaptive 3D	本游戏的重负载自适应
+SuperDrastic: DraStic onto both panels, the fastest. BananaDS: Banana's own emulator (melonDS's core), the most accurate. DSCore: Vulkan 3D engine (up to 4x on RG DS Plus). The choice is for this game only; the others follow Settings > Nintendo DS > Emulator.	SuperDrastic：双屏 DraStic，速度最快。BananaDS：基于 melonDS 内核，最精准。DSCore：Vulkan 3D 引擎（RG DS Plus 支持 4×）。仅对本游戏生效，其余跟随“设置 > Nintendo DS > 模拟器”。
+DSCore only. Resamples 2D pixel art and sprites for this game while keeping 3D sharp. HD soft smooths jagged 2D/captured scenes. The others follow Settings > Nintendo DS > DSCore > 2D filter.	仅 DSCore 生效。对本游戏的 2D 像素与精灵做平滑重采样，同时保持 3D 清晰。“柔和高清”可明显改善 2D/捕捉画面的锯齿。其余跟随“设置 > Nintendo DS > DSCore > 2D 滤镜”。
+DSCore only. On temporarily drops heavy 3D stretches to 1x to hold 60 fps; Off stays at the chosen 3D resolution. The others follow Settings > Nintendo DS > DSCore > Adaptive 3D.	仅 DSCore 生效。开启后在极重 3D 场景临时降至 1× 以稳住 60 帧；关闭则始终维持所选倍率。其余跟随“设置 > Nintendo DS > DSCore > 重负载自适应”。

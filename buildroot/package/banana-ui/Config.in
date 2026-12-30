@@ -17,6 +17,7 @@ config BR2_PACKAGE_BANANA_UI
 	select BR2_PACKAGE_SEVENZIP
 	select BR2_PACKAGE_LINKSAVE
 	select BR2_PACKAGE_BANANA_SYNCTHING
+	select BR2_PACKAGE_DSCORE
 	help
 	  Banana's frontend: ROCKNIXDS Pixel's engine drawn in software straight onto both panels, and its helpers
 	  (banana-fetch: Files' file servers, archives unpacked).
