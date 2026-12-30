@@ -55,7 +55,8 @@ jobs:
           if [ ! -x /tmp/ci-tools/bin/7zz ]; then
             mkdir -p /tmp/ci-tools/bin
             cd "$RUNNER_TEMP"
-            curl -fsSLO https://www.7-zip.org/a/7z2603-linux-x64.tar.xz
+            curl -fsSLO --retry 2 --retry-all-errors --connect-timeout 10 https://www.7-zip.org/a/7z2603-linux-x64.tar.xz ||
+              curl -fsSLO --retry 2 --retry-all-errors --connect-timeout 10 https://github.com/ip7z/7zip/releases/download/26.03/7z2603-linux-x64.tar.xz
             echo "dc99eff5008f1ab79bd7084c68513701547a808a89502bf4133683535ab3c695  7z2603-linux-x64.tar.xz" | sha256sum -c -
             tar -xJf 7z2603-linux-x64.tar.xz 7zz && install -m 755 7zz /tmp/ci-tools/bin/7zz
           fi
@@ -150,6 +151,7 @@ jobs:
           done
 
   image:
+    needs: checks
     if: github.event_name == 'workflow_dispatch' && inputs.image
     runs-on: ubuntu-24.04
     timeout-minutes: 360
@@ -190,7 +192,8 @@ jobs:
         run: |
           if [ ! -x /usr/local/bin/7zz ]; then
             cd "$RUNNER_TEMP"
-            curl -fsSLO https://www.7-zip.org/a/7z2603-linux-x64.tar.xz
+            curl -fsSLO --retry 2 --retry-all-errors --connect-timeout 10 https://www.7-zip.org/a/7z2603-linux-x64.tar.xz ||
+              curl -fsSLO --retry 2 --retry-all-errors --connect-timeout 10 https://github.com/ip7z/7zip/releases/download/26.03/7z2603-linux-x64.tar.xz
             echo "dc99eff5008f1ab79bd7084c68513701547a808a89502bf4133683535ab3c695  7z2603-linux-x64.tar.xz" | sha256sum -c -
             tar -xJf 7z2603-linux-x64.tar.xz 7zz && sudo install -m 755 7zz /usr/local/bin/7zz
           fi
