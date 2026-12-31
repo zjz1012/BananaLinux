@@ -71,9 +71,16 @@ v=$(game_option adaptive); case $v in on|off) ADAPTIVE=$v ;; esac
 v=$(game_option scaling); case $v in nearest|linear|lcd) SCALING=$v ;; esac
 v=$(game_option frameskip); case $v in 0|auto|1|2) FSKIP=$v ;; esac
 v=$(game_option mic mic); case $v in medium|low|high|off) MIC=$v ;; esac
-v=$(game_option shader shader)
+v=$(game_option shader)
+if [ -z "$v" ]; then
+    v=$(game_option shader shader)
+    case $v in
+        ""|none|4xlcd-subpixel-original|4xlcd-subpixel-warm) ;;
+        *) v="frag.$v" ;;
+    esac
+fi
 case $v in
-    off|none|nds|nds_lite|4xlcd-subpixel-original|4xlcd-subpixel-warm) COLOUR=$v ;;
+    off|none|nds|nds_lite|frag.*|4xlcd-subpixel-original|4xlcd-subpixel-warm) COLOUR=$v ;;
 esac
 
 # Sync DS language & nickname from BananaOS shared settings (bananads.conf fallback)
@@ -97,11 +104,24 @@ case $SCALING in
     lcd)    EXTRA_ARGS="--lcd-grid 0.35" ;;
 esac
 
-export RGDS_SHADER=0 DSCORE_LCD_MASK=off
+export RGDS_SHADER=0
+unset DSCORE_FRAG
 case $COLOUR in
     nds) export RGDS_SHADER=21 ;;
     nds_lite) export RGDS_SHADER=22 ;;
-    4xlcd-subpixel-*) export DSCORE_LCD_MASK="$COLOUR" ;;
+    frag.*|4xlcd-subpixel-original|4xlcd-subpixel-warm)
+        preset=${COLOUR#frag.}
+        case $preset in
+            ""|*[!A-Za-z0-9._+-]*) ;;
+            *)
+                for dir in /data/banana/shaders /usr/lib/superdrastic/shaders /usr/share/banana/shaders; do
+                    if [ -f "$dir/$preset.frag" ]; then
+                        export DSCORE_FRAG="$dir/$preset.frag"
+                        break
+                    fi
+                done ;;
+        esac ;;
+
 esac
 
 MODE=fixed

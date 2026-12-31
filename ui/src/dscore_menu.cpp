@@ -23,6 +23,7 @@
 #include <thread>
 #include <unistd.h>
 #include <vector>
+#include "dscore_shader.h"
 
 #include <ft2build.h>
 #include FT_FREETYPE_H
@@ -350,48 +351,12 @@ BridgeState& state() {
     return s;
 }
 
-// Direct KMS has no GLSL pass. Match the bundled 4xlcd-subpixel masks
-// on the final panel canvas, before drawing any menu text.
-struct LcdMask {
-    bool enabled = false;
-    uint32_t lut[10][3][256]{};
-    LcdMask() {
-        const char* name = std::getenv("DSCORE_LCD_MASK");
-        if (!name) return;
-        const bool warm = std::string(name) == "4xlcd-subpixel-warm";
-        if (!warm && std::string(name) != "4xlcd-subpixel-original") return;
-        enabled = true;
-        const double gains[] = {1., warm ? .96 : 1., warm ? .80 : 1.};
-        for (int m = 0; m < 10; ++m) for (int c = 0; c < 3; ++c) {
-            double v = m % 4 == 3 ? .45 : (m % 4 == c ? 1. : .72);
-            if (m >= 4) v *= .55;
-            if (m >= 8) v = m == 8 ? 1. : .75;
-            for (int k = 0; k < 256; ++k)
-                lut[m][c][k] = uint32_t(std::min(255., k * v * gains[c] * 1.08 + .5)) << (16 - c * 8);
-        }
-    }
-    void apply(uint32_t* px, int w, int h, int pitch) const {
-        if (!enabled || !px || pitch < w ||
-            !((w == 1024 && h == 768) || (w == 640 && h == 480))) return;
-        for (int y = 0; y < h; ++y, px += pitch) {
-            for (int x = 0; x < w; ++x) {
-                // At 2.5x the rounded three-cell grid repeats every five pixels.
-                int m = w == 1024 ? (x % 4 + (y % 4 == 3 ? 4 : 0))
-                                  : (x % 5 == 4 || y % 5 == 4 ? 9 : 8);
-                const auto& t = lut[m];
-                uint32_t p = px[x];
-                px[x] = (p & 0xff000000u) | t[0][(p >> 16) & 255] |
-                        t[1][(p >> 8) & 255] | t[2][p & 255];
-            }
-        }
-    }
-};
 
 } // namespace
 
 extern "C" __attribute__((visibility("default")))
 void rgds_present_canvas(int display, uint32_t* px, int w, int h, int pitch) {
-    static const LcdMask mask;
+    static dscore::Shader mask;
     mask.apply(px, w, h, pitch);
     BridgeState& st = state();
     if (!st.open.load(std::memory_order_relaxed)) return;

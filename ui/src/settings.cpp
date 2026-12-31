@@ -750,9 +750,7 @@ namespace banana
 		{
 			const char* DC = "DSCore";
 			const std::string dsc = "/data/dscore/dscore.conf";
-			add(DC, "nds", "Screen filter", "DSCore screen filters. The two 4xLCD presets reproduce the bundled masks. Custom .frag files are not loaded.",
-				dsc, "render.colour", { "Off", "DS Classic", "DS Lite", "4xLCD Original", "4xLCD Warm" },
-				{ "off", "nds", "nds_lite", "4xlcd-subpixel-original", "4xlcd-subpixel-warm" });
+			add(DC, "nds", "Screen filter", "DSCore reads .frag files from banana/shaders. Integer presets fill the touch screen. Missing or incompatible filters leave the picture unchanged.", dsc, "render.colour", { "Off" }, { "off" });
 			add(DC, "nds", "Microphone", "Sets the DSCore microphone noise gate. High picks up quieter sounds.",
 				dsc, "audio.mic_level", { "Medium", "Low", "High", "Off" }, { "medium", "low", "high", "off" });
 			add(DC, "nds", "3D resolution", "How sharp DS games' 3D is drawn with Vulkan.",
@@ -1361,6 +1359,23 @@ namespace banana
 		}
 		if (it.key == "DSFLIP_SHADER" || it.key == "kms.shader")
 			shaderChoices(data, it.names, it.values);
+		if (it.key == "render.colour" && it.file == "/data/dscore/dscore.conf")
+		{
+			std::vector<std::string> shaderNames, shaderValues;
+			shaderChoices(data, shaderNames, shaderValues);
+			it.names = { "Off", "DS Classic", "DS Lite" };
+			it.values = { "off", "nds", "nds_lite" };
+			for (size_t i = 1; i < shaderValues.size(); ++i)
+			{
+				const auto& id = shaderValues[i];
+				if (id == "4xlcd-subpixel-original" || id == "4xlcd-subpixel-warm") continue;
+				it.names.push_back(shaderNames[i]);
+				it.values.push_back("frag." + id);
+			}
+			// Keep existing 4xLCD saves and the two built-in engine modes.
+			it.names.insert(it.names.end(), { "4xLCD Original", "4xLCD Warm" });
+			it.values.insert(it.values.end(), { "4xlcd-subpixel-original", "4xlcd-subpixel-warm" });
+		}
 		if (it.key.rfind("core.", 0) == 0)
 			for (const auto& sys : RA_SYSTEMS)
 				if (it.key == std::string("core.") + sys.id) coreChoices(sys, it.names, it.values);	// the cores installed now	// the card's shaders as they are now (one copied in while the menu runs)
@@ -1423,6 +1438,7 @@ namespace banana
 		// (not the theme: a user theme whose file has gone shows Dark, which is what the menu draws then)
 		// (not a DS shader that is nowhere: a card shader whose file has gone shows None, which is what the emulators draw then)
 		bool goneShader = (it.key == "DSFLIP_SHADER" || it.key == "kms.shader") && access(("/usr/lib/superdrastic/shaders/" + v + ".frag").c_str(), F_OK) != 0;
+		if (it.key == "render.colour" && it.file == "/data/dscore/dscore.conf") goneShader = true;
 		if (it.at < 0 && !v.empty() && it.key != "led_brightness" && it.key != "theme" && !goneShader) { it.names.push_back(v); it.values.push_back(v); it.at = (int)it.values.size() - 1; }
 		if (it.at < 0) it.at = 0;
 		// a system's own: "Same as all" says what that is now (the general row's value)
@@ -7459,7 +7475,15 @@ namespace banana
 				auto old = perGame(std::string("nds-per-game-") + opt.legacy + ".conf", pgRom);
 				if (!old.empty())
 				{
-					if (saved.empty()) saved = old == "none" ? "off" : old;
+					if (saved.empty())
+					{
+						saved = old;
+						if (std::string(opt.file) == "shader")
+						{
+							if (old == "none") saved = "off";
+							else if (old != "4xlcd-subpixel-original" && old != "4xlcd-subpixel-warm") saved = "frag." + old;
+						}
+					}
 					r.values[0] = "global"; // ignore old overrides without changing other emulators
 				}
 			}

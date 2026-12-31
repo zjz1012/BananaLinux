@@ -509,6 +509,15 @@ EOF
         grep -Fxq 'Banana Kart DS.nds = 4xlcd-subpixel-warm' "$dsdata/nds-per-game-dscore-shader.conf" ||
         { echo "FAIL $size: DSCore emulator switching"; fail=1; }
 
+    # Card shaders added after installation appear before the two bundled masks.
+    mkdir -p "$dsdata/shaders"
+    touch "$dsdata/shaders/test.custom.frag"
+    dsrun "press down; press left; press left" &&
+        grep -Fxq 'Banana Kart DS.nds = frag.test.custom' "$dsdata/nds-per-game-dscore-shader.conf" &&
+        dsrun "press down; press right; press right; press right; press right" &&
+        grep -Fxq 'Banana Kart DS.nds = off' "$dsdata/nds-per-game-dscore-shader.conf" ||
+        { echo "FAIL $size: DSCore card shader selection"; fail=1; }
+
     plog3=$OUT/$size-pergame-opts.log; F3="$FX/data/nds-per-game-3d.conf"; FM="$FX/data/nds-per-game-mic.conf"; rm -f "$F3" "$FM"
     "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --systems "$HERE/../system/rootfs/etc/banana/systems.conf" \
         --roms "$FX/roms" --data "$FX/data" --script "lib nds 0; press x; press down; press down; press down; press right; press down; press right; shot pergame-opts; press a" 2> "$plog3" \

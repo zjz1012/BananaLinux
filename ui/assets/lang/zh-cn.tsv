@@ -3574,7 +3574,7 @@ settings		4xLCD Original	4xLCD 原色
 settings		4xLCD Warm	4xLCD 暖色
 settings		Sharp	锐利
 settings		Smooth	平滑
-settings		DSCore screen filters. The two 4xLCD presets reproduce the bundled masks. Custom .frag files are not loaded.	两款 4xLCD 预设模拟内置遮罩效果，不直接加载自定义 .frag 文件。
+settings		DSCore reads .frag files from banana/shaders. Integer presets fill the touch screen. Missing or incompatible filters leave the picture unchanged.	DSCore 从 banana/shaders 读取 .frag 文件。整数预设铺满触摸屏。滤镜缺失或不兼容时显示原画面。
 settings		Sets the DSCore microphone noise gate. High picks up quieter sounds.	调整麦克风噪声门限。高灵敏度可拾取更轻的声音。
 settings		CPU timing	CPU 时序
 settings		Auto keeps the engine default. Exact costs more CPU time. Fast and Turbo may affect compatibility.	自动沿用引擎默认值。精确模式更耗性能，快速和 Turbo 模式可能影响兼容性。
