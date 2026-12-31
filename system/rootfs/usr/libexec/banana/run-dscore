@@ -45,14 +45,36 @@ COLOUR=$(get_conf render.colour);     [ -n "$COLOUR" ]   || COLOUR=off
 FSKIP=$(get_conf emu.frameskip);      [ -n "$FSKIP" ]    || FSKIP=0
 
 # Per-game overrides (from the "This game" page)
-PG_RES=$(/usr/libexec/banana/nds-game-option nds-per-game-res.conf "$1" 2>/dev/null)
-case $PG_RES in 1|2|3|4) SCALE=$PG_RES ;; esac
+ROM=$1
+game_option() {
+    value=$(/usr/libexec/banana/nds-game-option "nds-per-game-dscore-$1.conf" "$ROM")
+    # A saved "global" explicitly suppresses legacy shared overrides.
+    if [ -z "$value" ] && [ -n "$2" ]; then
+        value=$(/usr/libexec/banana/nds-game-option "nds-per-game-$2.conf" "$ROM")
+    fi
+    printf '%s' "$value"
+}
 
-PG_2D=$(/usr/libexec/banana/nds-game-option nds-per-game-dscore-2d.conf "$1" 2>/dev/null)
-case $PG_2D in 0|3|4|5) FILTER2D=$PG_2D ;; esac
-
-PG_ADAPT=$(/usr/libexec/banana/nds-game-option nds-per-game-dscore-adaptive.conf "$1" 2>/dev/null)
-case $PG_ADAPT in on|off) ADAPTIVE=$PG_ADAPT ;; esac
+# Leave timing unset in Auto so the engine can choose a DSi-specific default.
+TIMING=$(get_conf emu.timing)
+v=$(game_option timing); case $v in auto|exact|fast|turbo) TIMING=$v ;; esac
+unset DS_TIMING
+case $TIMING in
+    exact|fast|turbo) TIMING_LINE="timing = $TIMING" ;;
+    *) TIMING=auto; TIMING_LINE="" ;;
+esac
+MIC=$(get_conf audio.mic_level)
+v=$(game_option scale res); case $v in 1|2|25|3|4) SCALE=$v ;; esac
+v=$(game_option smooth); case $v in on|off) SMOOTH=$v ;; esac
+v=$(game_option 2d); case $v in 0|1|2|3|4|5) FILTER2D=$v ;; esac
+v=$(game_option adaptive); case $v in on|off) ADAPTIVE=$v ;; esac
+v=$(game_option scaling); case $v in nearest|linear|lcd) SCALING=$v ;; esac
+v=$(game_option frameskip); case $v in 0|auto|1|2) FSKIP=$v ;; esac
+v=$(game_option mic mic); case $v in medium|low|high|off) MIC=$v ;; esac
+v=$(game_option shader shader)
+case $v in
+    off|none|nds|nds_lite|4xlcd-subpixel-original|4xlcd-subpixel-warm) COLOUR=$v ;;
+esac
 
 # Sync DS language & nickname from BananaOS shared settings (bananads.conf fallback)
 DS_LANG=$(get_conf firmware.language)
@@ -75,14 +97,26 @@ case $SCALING in
     lcd)    EXTRA_ARGS="--lcd-grid 0.35" ;;
 esac
 
-COLOUR_LINE=""
+export RGDS_SHADER=0 DSCORE_LCD_MASK=off
 case $COLOUR in
-    nds|nds_lite) COLOUR_LINE="colour = $COLOUR" ;;
+    nds) export RGDS_SHADER=21 ;;
+    nds_lite) export RGDS_SHADER=22 ;;
+    4xlcd-subpixel-*) export DSCORE_LCD_MASK="$COLOUR" ;;
 esac
 
-FSKIP_LINE=""
+MODE=fixed
 case $FSKIP in
-    auto|1|2) FSKIP_LINE="frameskip = $FSKIP" ;;
+    auto) FSKIP=1; MODE=adaptive ;;
+    1|2) ;;
+    *) FSKIP=0 ;;
+esac
+MIC_ON=true
+GATE=5
+case $MIC in
+    off) MIC_ON=false ;;
+    low) GATE=10 ;;
+    high) GATE=2 ;;
+    *) MIC=medium ;;
 esac
 
 cat > "$CFG" << EOF
@@ -97,7 +131,13 @@ name = $DS_NAME
 language = $DS_LANG
 
 [emu]
-$FSKIP_LINE
+$TIMING_LINE
+frameskip = $FSKIP
+frameskip_mode = $MODE
+
+[audio]
+mic = $MIC_ON
+mic_gate = $GATE
 
 [video]
 sink = kms
@@ -108,7 +148,6 @@ vsync = true
 gpu3d = $GPU3D_CFG
 gpu_present = false
 aa = false
-$COLOUR_LINE
 
 [pad]
 stylus_axis = none
@@ -201,7 +240,7 @@ restore_clocks() {
 }
 
 echo "=== run-dscore $(date) ===" > "$LOG"
-echo "BOARD=$BOARD SCALE=${SCALE}x SMOOTH=$SMOOTH FILTER2D=$FILTER2D SCALING=$SCALING ADAPTIVE=$ADAPTIVE ROM=$GAME" >> "$LOG"
+echo "BOARD=$BOARD SCALE=${SCALE}x SMOOTH=$SMOOTH FILTER2D=$FILTER2D SCALING=$SCALING ADAPTIVE=$ADAPTIVE TIMING=$TIMING FILTER=$COLOUR MIC=$MIC SKIP=$MODE/$FSKIP ROM=$GAME" >> "$LOG"
 
 cd "$D" || { restore_clocks; exit 1; }
 setsid "$APP/rgds-experimental-vulkan" "$GAME" --sink kms --no-gpu-present --fullscreen --dual-window $EXTRA_ARGS >> "$LOG" 2>&1 &

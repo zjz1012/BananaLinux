@@ -3441,54 +3441,59 @@ menu	Menu	run-retroarch: the {value}	RetroArch：{value}
 settings	Settings: updates (progress and errors)	the update repository changed since the check: Check for updates again	檢查更新後更新來源已變更，請重新檢查更新
 menu	Menu	{prog} cannot be started (no executable bit)	無法啟動 {prog}（缺少可執行權限）
 menu	Menu	{prog} is missing from this image	目前系統映像檔缺少 {prog}
-DSCore	DSCore
-DSCore's settings: Vulkan 3D resolution, 2D filter, scaling and speed.	DSCore 專屬設定：Vulkan 3D 解析度、2D 濾鏡、畫面縮放與效能。
-Vulkan 3D engine (up to 4x on RG DS Plus). Its own settings are in Emulator configurations.	Vulkan 3D 引擎（RG DS Plus 支援原生 4 倍）。詳細設定見「模擬器設定」。
-How sharp DS games' 3D is drawn with Vulkan.	透過 Vulkan 渲染 DS 遊戲 3D 畫面的清晰度。
-The DS's own size: software rasteriser, the lightest.	DS 原生解析度：軟體光柵化，最輕量省電。
-Twice the DS's size: fast Vulkan 3D.	2 倍 DS 解析度：高速 Vulkan 3D 渲染。
-2.5x: exact fit for the RG DS 640x480 panel.	2.5 倍：貼合 RG DS 的 640×480 螢幕。
-Three times the DS's size.	3 倍 DS 解析度。
-Four times, exact 1024x768 fit for the RG DS Plus panel.	4 倍：完美點對點貼合 RG DS Plus 的 1024×768 螢幕。
-3D edge smoothing	3D 邊緣平滑
-Smooths polygon edges at 2x and above without blurring 2D art.	2 倍及以上時平滑 3D 多邊形邊緣，不模糊 2D 畫面。
-Coverage-weighted edge smoothing.	基於覆蓋率加權的 3D 邊緣平滑。
-Sharp point sampling.	銳利點取樣（無邊緣平滑）。
-2D filter	2D 濾鏡
-Resamples 2D pixel art and sprites while keeping 3D sharp.	對 2D 像素圖和精靈進行平滑重取樣，同時保持 3D 清晰。
-Crisp	銳利
-HD	高清
-HD soft	柔和高清
-Nearest pixel, fastest (full 1024x768 on Plus at 4x).	最近鄰像素，速度最快（Plus 開 4× 時保持完整 1024×768）。
-Scale2x diagonal edge smoothing.	Scale2x 斜邊抗鋸齒平滑。
-Reconstructs clean 2D outlines and gradients.	重建清晰的 2D 輪廓與漸層。
-Softer HD 2D smoothing (best for jagged 2D/captured scenes).	更柔和的高清 2D 平滑（最適合 2D/捕捉鋸齒較重的畫面）。
-Screen scaling	畫面縮放
-How the composed picture is scaled to the panels.	合成後的畫面如何縮放到雙螢幕顯示。
-Smooth (bilinear)	平滑（雙線性）
-LCD grid	LCD 網格
-Crisp nearest-neighbour scaling.	銳利最近鄰點對點縮放。
-Soft bilinear scaling, reduces pixel stepping.	柔和雙線性縮放，減弱像素階梯感。
-Subtle DS LCD pixel grid overlay.	疊加細膩的 DS LCD 點陣網格。
-Adaptive 3D	重負載自適應
-Temporarily drops heavy 3D stretches to 1x to hold 60 fps.	高負載 3D 場景下臨時降回 1× 以穩住 60 幀。
-Protects 60 fps during heavy 3D scenes.	高負載 3D 場景自動保 60 幀。
-Always stays at the chosen 3D resolution.	始終保持所選的 3D 解析度。
-Colour correction	色彩校正
-Adjusts colours to match original DS screens.	調整色彩以還原實機 DS 螢幕觀感。
-Raw game colours.	原始遊戲色彩。
-Original DS LCD colour curve.	初代 DS 實機 LCD 色彩曲線。
-Brighter DS Lite colour tone.	更明亮的 DS Lite 螢幕色調。
-Frameskip	跳幀
-Skips drawing frames when a scene cannot hold 60 fps.	場景跑不滿 60 幀時跳過部分畫面繪製。
-Draws every frame.	繪製每一幀（不跳幀）。
-Skips only when behind.	僅在掉幀時自動跳幀。
-Fixed 1-frame skip.	固定跳 1 幀。
-Fixed 2-frame skip.	固定跳 2 幀。
-Reset DSCore	重置 DSCore
-Restores DSCore's settings. Saves and save states stay. Press A twice.	恢復 DSCore 預設設定。遊戲存檔與即時存檔會保留。按兩次 A 確認。
-This game's 2D filter	本遊戲的 2D 濾鏡
-This game's adaptive 3D	本遊戲的重負載自適應
-SuperDrastic: DraStic onto both panels, the fastest. BananaDS: Banana's own emulator (melonDS's core), the most accurate. DSCore: Vulkan 3D engine (up to 4x on RG DS Plus). The choice is for this game only; the others follow Settings > Nintendo DS > Emulator.	SuperDrastic：雙螢幕 DraStic，速度最快。BananaDS：基於 melonDS 核心，最精準。DSCore：Vulkan 3D 引擎（RG DS Plus 支援 4×）。僅對本遊戲生效，其餘跟隨「設定 > Nintendo DS > 模擬器」。
-DSCore only. Resamples 2D pixel art and sprites for this game while keeping 3D sharp. HD soft smooths jagged 2D/captured scenes. The others follow Settings > Nintendo DS > DSCore > 2D filter.	僅 DSCore 生效。對本遊戲的 2D 像素與精靈做平滑重取樣，同時保持 3D 清晰。「柔和高清」可明顯改善 2D/捕捉畫面的鋸齒。其餘跟隨「設定 > Nintendo DS > DSCore > 2D 濾鏡」。
-DSCore only. On temporarily drops heavy 3D stretches to 1x to hold 60 fps; Off stays at the chosen 3D resolution. The others follow Settings > Nintendo DS > DSCore > Adaptive 3D.	僅 DSCore 生效。開啟後在極重 3D 場景臨時降至 1× 以穩住 60 幀；關閉則始終維持所選倍率。其餘跟隨「設定 > Nintendo DS > DSCore > 重負載自適應」。
+settings		DSCore's settings: Vulkan 3D resolution, 2D filter, scaling and speed.	DSCore 專屬設定：Vulkan 3D 解析度、2D 濾鏡、畫面縮放與效能。
+settings		Vulkan 3D engine (up to 4x on RG DS Plus). Its own settings are in Emulator configurations.	Vulkan 3D 引擎（RG DS Plus 支援原生 4 倍）。詳細設定見「模擬器設定」。
+settings		How sharp DS games' 3D is drawn with Vulkan.	透過 Vulkan 渲染 DS 遊戲 3D 畫面的清晰度。
+settings		The DS's own size: software rasteriser, the lightest.	DS 原生解析度：軟體光柵化，最輕量省電。
+settings		Twice the DS's size: fast Vulkan 3D.	2 倍 DS 解析度：高速 Vulkan 3D 渲染。
+settings		2.5x: exact fit for the RG DS 640x480 panel.	2.5 倍：貼合 RG DS 的 640×480 螢幕。
+settings		Three times the DS's size.	3 倍 DS 解析度。
+settings		Four times, exact 1024x768 fit for the RG DS Plus panel.	4 倍：完美點對點貼合 RG DS Plus 的 1024×768 螢幕。
+settings		3D edge smoothing	3D 邊緣平滑
+settings		Smooths polygon edges at 2x and above without blurring 2D art.	2 倍及以上時平滑 3D 多邊形邊緣，不模糊 2D 畫面。
+settings		Coverage-weighted edge smoothing.	基於覆蓋率加權的 3D 邊緣平滑。
+settings		Sharp point sampling.	銳利點取樣（無邊緣平滑）。
+settings		2D filter	2D 濾鏡
+settings		Resamples 2D pixel art and sprites while keeping 3D sharp.	對 2D 像素圖和精靈進行平滑重取樣，同時保持 3D 清晰。
+settings		HD	高清
+settings		HD soft	柔和高清
+settings		Nearest pixel, fastest (full 1024x768 on Plus at 4x).	最近鄰像素，速度最快（Plus 開 4× 時保持完整 1024×768）。
+settings		Scale2x diagonal edge smoothing.	Scale2x 斜邊抗鋸齒平滑。
+settings		Reconstructs clean 2D outlines and gradients.	重建清晰的 2D 輪廓與漸層。
+settings		Softer HD 2D smoothing (best for jagged 2D/captured scenes).	更柔和的高清 2D 平滑（最適合 2D/捕捉鋸齒較重的畫面）。
+settings		Screen scaling	畫面縮放
+settings		How the composed picture is scaled to the panels.	合成後的畫面如何縮放到雙螢幕顯示。
+settings		Smooth (bilinear)	平滑（雙線性）
+settings		Crisp nearest-neighbour scaling.	銳利最近鄰點對點縮放。
+settings		Soft bilinear scaling, reduces pixel stepping.	柔和雙線性縮放，減弱像素階梯感。
+settings		Subtle DS LCD pixel grid overlay.	疊加細膩的 DS LCD 點陣網格。
+settings		Adaptive 3D	重負載自適應
+settings		Temporarily drops heavy 3D stretches to 1x to hold 60 fps.	高負載 3D 場景下臨時降回 1× 以穩住 60 幀。
+settings		Protects 60 fps during heavy 3D scenes.	高負載 3D 場景自動保 60 幀。
+settings		Always stays at the chosen 3D resolution.	始終保持所選的 3D 解析度。
+settings		Adjusts colours to match original DS screens.	調整色彩以還原實機 DS 螢幕觀感。
+settings		Raw game colours.	原始遊戲色彩。
+settings		Original DS LCD colour curve.	初代 DS 實機 LCD 色彩曲線。
+settings		Brighter DS Lite colour tone.	更明亮的 DS Lite 螢幕色調。
+settings		Frameskip	跳幀
+settings		Skips drawing frames when a scene cannot hold 60 fps.	場景跑不滿 60 幀時跳過部分畫面繪製。
+settings		Draws every frame.	繪製每一幀（不跳幀）。
+settings		Skips only when behind.	僅在掉幀時自動跳幀。
+settings		Fixed 1-frame skip.	固定跳 1 幀。
+settings		Fixed 2-frame skip.	固定跳 2 幀。
+settings		Reset DSCore	重置 DSCore
+settings		Restores DSCore's settings. Saves and save states stay. Press A twice.	恢復 DSCore 預設設定。遊戲存檔與即時存檔會保留。按兩次 A 確認。
+settings		This game's 2D filter	本遊戲的 2D 濾鏡
+settings		This game's adaptive 3D	本遊戲的重負載自適應
+settings		SuperDrastic: DraStic onto both panels, the fastest. BananaDS: Banana's own emulator (melonDS's core), the most accurate. DSCore: Vulkan 3D engine (up to 4x on RG DS Plus). The choice is for this game only; the others follow Settings > Nintendo DS > Emulator.	SuperDrastic：雙螢幕 DraStic，速度最快。BananaDS：基於 melonDS 核心，最精準。DSCore：Vulkan 3D 引擎（RG DS Plus 支援 4×）。僅對本遊戲生效，其餘跟隨「設定 > Nintendo DS > 模擬器」。
+settings		DSCore only. Resamples 2D pixel art and sprites for this game while keeping 3D sharp. HD soft smooths jagged 2D/captured scenes. The others follow Settings > Nintendo DS > DSCore > 2D filter.	僅 DSCore 生效。對本遊戲的 2D 像素與精靈做平滑重取樣，同時保持 3D 清晰。「柔和高清」可明顯改善 2D/捕捉畫面的鋸齒。其餘跟隨「設定 > Nintendo DS > DSCore > 2D 濾鏡」。
+settings		DSCore only. On temporarily drops heavy 3D stretches to 1x to hold 60 fps; Off stays at the chosen 3D resolution. The others follow Settings > Nintendo DS > DSCore > Adaptive 3D.	僅 DSCore 生效。開啟後在極重 3D 場景臨時降至 1× 以穩住 60 幀；關閉則始終維持所選倍率。其餘跟隨「設定 > Nintendo DS > DSCore > 重負載自適應」。
+settings		Screen filter	螢幕濾鏡
+settings		4xLCD Original	4xLCD 原色
+settings		4xLCD Warm	4xLCD 暖色
+settings		Sharp	銳利
+settings		Smooth	平滑
+settings		DSCore screen filters. The two 4xLCD presets reproduce the bundled masks. Custom .frag files are not loaded.	兩款 4xLCD 預設模擬內建遮罩效果，不直接載入自訂 .frag 檔案。
+settings		Sets the DSCore microphone noise gate. High picks up quieter sounds.	調整麥克風雜訊門檻。高靈敏度可拾取更輕的聲音。
+settings		CPU timing	CPU 時序
+settings		Auto keeps the engine default. Exact costs more CPU time. Fast and Turbo may affect compatibility.	自動沿用引擎預設值。精確模式更耗效能，快速和 Turbo 模式可能影響相容性。

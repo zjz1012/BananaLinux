@@ -750,6 +750,11 @@ namespace banana
 		{
 			const char* DC = "DSCore";
 			const std::string dsc = "/data/dscore/dscore.conf";
+			add(DC, "nds", "Screen filter", "DSCore screen filters. The two 4xLCD presets reproduce the bundled masks. Custom .frag files are not loaded.",
+				dsc, "render.colour", { "Off", "DS Classic", "DS Lite", "4xLCD Original", "4xLCD Warm" },
+				{ "off", "nds", "nds_lite", "4xlcd-subpixel-original", "4xlcd-subpixel-warm" });
+			add(DC, "nds", "Microphone", "Sets the DSCore microphone noise gate. High picks up quieter sounds.",
+				dsc, "audio.mic_level", { "Medium", "Low", "High", "Off" }, { "medium", "low", "high", "off" });
 			add(DC, "nds", "3D resolution", "How sharp DS games' 3D is drawn with Vulkan.",
 				dsc, "render.scale", { "1x", "2x", "2.5x", "3x", "4x" }, { "1", "2", "25", "3", "4" });
 			items.back().def = board_() == "rgds-plus" ? "4" : "2";
@@ -758,17 +763,16 @@ namespace banana
 				dsc, "render.smooth", { "On", "Off" }, { "on", "off" });
 			items.back().hints = { "Coverage-weighted edge smoothing.", "Sharp point sampling." };
 			add(DC, "nds", "2D filter", "Resamples 2D pixel art and sprites while keeping 3D sharp.",
-				dsc, "render.filter2d", { "Off", "Crisp", "HD", "HD soft" }, { "0", "3", "4", "5" });
-			items.back().hints = { "Nearest pixel, fastest (full 1024x768 on Plus at 4x).", "Scale2x diagonal edge smoothing.", "Reconstructs clean 2D outlines and gradients.", "Softer HD 2D smoothing (best for jagged 2D/captured scenes)." };
+				dsc, "render.filter2d", { "Off", "Sharp", "Smooth", "Crisp", "HD", "HD soft" }, { "0", "1", "2", "3", "4", "5" });
+			items.back().hints = { "Nearest pixel, fastest (full 1024x768 on Plus at 4x).", "Sharp pixels", "Smooth (bilinear)", "Scale2x diagonal edge smoothing.", "Reconstructs clean 2D outlines and gradients.", "Softer HD 2D smoothing (best for jagged 2D/captured scenes)." };
 			add(DC, "nds", "Screen scaling", "How the composed picture is scaled to the panels.",
 				dsc, "render.scaling", { "Sharp pixels", "Smooth (bilinear)", "LCD grid" }, { "nearest", "linear", "lcd" });
 			items.back().hints = { "Crisp nearest-neighbour scaling.", "Soft bilinear scaling, reduces pixel stepping.", "Subtle DS LCD pixel grid overlay." };
 			add(DC, "nds", "Adaptive 3D", "Temporarily drops heavy 3D stretches to 1x to hold 60 fps.",
 				dsc, "render.adaptive", { "On", "Off" }, { "on", "off" });
 			items.back().hints = { "Protects 60 fps during heavy 3D scenes.", "Always stays at the chosen 3D resolution." };
-			add(DC, "nds", "Colour correction", "Adjusts colours to match original DS screens.",
-				dsc, "render.colour", { "Off", "DS", "DS Lite" }, { "off", "nds", "nds_lite" });
-			items.back().hints = { "Raw game colours.", "Original DS LCD colour curve.", "Brighter DS Lite colour tone." };
+			add(DC, "nds", "CPU timing", "Auto keeps the engine default. Exact costs more CPU time. Fast and Turbo may affect compatibility.",
+				dsc, "emu.timing", { "Auto", "Accurate", "Fast", "Turbo" }, { "auto", "exact", "fast", "turbo" });
 			add(DC, "nds", "Frameskip", "Skips drawing frames when a scene cannot hold 60 fps.",
 				dsc, "emu.frameskip", { "Off", "Auto", "1", "2" }, { "0", "auto", "1", "2" });
 			items.back().hints = { "Draws every frame.", "Skips only when behind.", "Fixed 1-frame skip.", "Fixed 2-frame skip." };
@@ -1974,7 +1978,7 @@ namespace banana
 		if (it.key == "render.scale" && it.values[at] == "4" && (it.at < 0 || it.values[it.at] != "4"))
 		{
 			// to 4x: asked first (it runs hot), nothing saved until "Use 4x"
-			hotAsk = 1; hotAt = at; hotYes = false;
+			hotFile = it.file; hotAsk = 1; hotAt = at; hotYes = false;
 			hotOld = it.at >= 0 ? it.names[it.at] : "2x";
 			if (hotOld.find(' ') != std::string::npos) hotOld.resize(hotOld.find(' '));	// ("3x (experimental)")
 			armed = -1;
@@ -7073,9 +7077,17 @@ namespace banana
 			int which = hotAsk;
 			hotAsk = 0;
 			if (!hotYes) return MOVED;	// (the value as it was: nothing saved)
+			if (which == 2 && pgNds && pgRows[pgRow] >= PG_RA)
+			{
+				PgRa& r = pgRa[pgRows[pgRow] - PG_RA];
+				r.at = hotAt;
+				setPerGame(r.file, pgRaKey, r.values[r.at]);
+				pgChanged = true;
+				return MOVED;
+			}
 			if (which == 2) { pgRes = hotAt; saveGameRows(); return MOVED; }
 			for (auto& it : items)
-				if (it.key == "render.scale" && hotAt < (int)it.values.size()) { it.at = hotAt; save(it); return CHANGED; }
+				if (it.file == hotFile && it.key == "render.scale" && hotAt < (int)it.values.size()) { it.at = hotAt; save(it); return CHANGED; }
 			return MOVED;
 		}
 		case Key::B: hotAsk = 0; return MOVED;
@@ -7162,10 +7174,6 @@ namespace banana
 	// ---- the game page: a DS game's own emulator and shader ------------------------------------------------------
 	static const char* GAME_EMUS[] = { "", "superdrastic", "bananads", "dscore" };
 	static const char* GAME_EMU_NAMES[] = { "", "SuperDrastic", "BananaDS", "DSCore" };
-	static const char* const GAME_DSCORE_2D_VALUES[] = { "", "0", "3", "4", "5" };
-	static const char* const GAME_DSCORE_2D_NAMES[] = { "", "Off", "Crisp", "HD", "HD soft" };
-	static const char* const GAME_DSCORE_ADAPT_VALUES[] = { "", "on", "off" };
-	static const char* const GAME_DSCORE_ADAPT_NAMES[] = { "", "On", "Off" };
 	// a Game Boy Advance game's own emulator (banana/gba-per-game.conf, read by banana-ui as it starts the game: gbarun.h,
 	// #322): the list's line, Banana's own (RetroArch, the game panel and its companions), or GBA DS (kyannon/gba-ds)
 	static const char* GBA_EMUS[] = { "", "banana", "gbads" };
@@ -7401,6 +7409,66 @@ namespace banana
 	std::string Settings::gameEmulator(const std::string& rom) { return perGame("nds-per-game.conf", rom); }
 	void Settings::setGameEmulator(const std::string& rom, const std::string& emu) { setPerGame("nds-per-game.conf", rom, emu); }
 
+	void Settings::updateNdsRows()
+	{
+		auto it = std::find(pgRows.begin(), pgRows.end(), PG_EMU);
+		if (it == pgRows.end()) return;
+		// Shared library actions follow the emulator-specific group.
+		auto end = it + 1;
+		while (end != pgRows.end() && (*end >= PG_RA || *end == PG_SHADER || *end == PG_RES ||
+			*end == PG_3D || *end == PG_MIC || *end == PG_TIMING || *end == PG_CPU)) ++end;
+		auto pos = pgRows.erase(it + 1, end);
+		pgRa.clear();
+		const std::string emu = pgEmu ? GAME_EMUS[pgEmu] : getConfValue(data + "/settings.conf",
+			"nds_emulator", getConfValue("/etc/banana/settings.conf", "nds_emulator", "superdrastic"));
+		if (emu != "dscore")
+		{
+			pgRows.insert(pos, { PG_SHADER, PG_RES, PG_3D, PG_MIC, PG_TIMING, PG_CPU });
+			return;
+		}
+		// Reuse the global DSCore choices, and the game's existing choice-row handler.
+		pgRaKey = pgRom;
+		struct Option { const char* key; const char* file; const char* legacy; };
+		const Option options[] = {
+			{ "render.colour", "shader", "shader" }, { "render.scale", "scale", "res" },
+			{ "render.smooth", "smooth", "" }, { "render.filter2d", "2d", "" },
+			{ "render.adaptive", "adaptive", "" }, { "render.scaling", "scaling", "" },
+			{ "emu.timing", "timing", "" }, { "emu.frameskip", "frameskip", "" },
+			{ "audio.mic_level", "mic", "mic" }
+		};
+		for (const auto& opt : options)
+		{
+			auto src = std::find_if(items.begin(), items.end(), [&](const Item& i) {
+				return i.file == "/data/dscore/dscore.conf" && i.key == opt.key;
+			});
+			if (src == items.end()) continue;
+			Item item = *src;
+			load(item);
+			PgRa r;
+			r.label = r.head = item.label;
+			r.help = item.help;
+			r.file = std::string("nds-per-game-dscore-") + opt.file + ".conf";
+			const std::string now = item.names.at(item.at < 0 ? 0 : item.at);
+			r.names = { "As in Settings (" + lang::tr(now) + ")" };
+			r.values = { "" };
+			r.names.insert(r.names.end(), item.names.begin(), item.names.end());
+			r.values.insert(r.values.end(), item.values.begin(), item.values.end());
+			std::string saved = perGame(r.file, pgRom);
+			if (*opt.legacy)
+			{
+				auto old = perGame(std::string("nds-per-game-") + opt.legacy + ".conf", pgRom);
+				if (!old.empty())
+				{
+					if (saved.empty()) saved = old == "none" ? "off" : old;
+					r.values[0] = "global"; // ignore old overrides without changing other emulators
+				}
+			}
+			for (size_t i = 1; i < r.values.size(); ++i) if (r.values[i] == saved) r.at = (int)i;
+			pos = pgRows.insert(pos, (PgRow)(PG_RA + (int)pgRa.size())) + 1;
+			pgRa.push_back(r);
+		}
+	}
+
 	void Settings::openGame(const std::string& title, const std::string& romName, bool nds, const std::string& key,
 		const std::string& name, const std::string& sort, const std::string& path, const std::string& scraped, const std::string& system,
 		const std::string& folder)
@@ -7411,18 +7479,14 @@ namespace banana
 		pgSystem = system;
 		gameKey = key; gameName = name; gameSort = sort;
 		pgRows.clear();
-		if (nds) pgRows = { PG_EMU, PG_SHADER, PG_RES, PG_3D, PG_MIC, PG_TIMING, PG_CPU };
-		pg3d = pgMic = pgRes = pgTiming = pgCpu = pgDscore2d = pgDscoreAdapt = 0;
+		if (nds) pgRows = { PG_EMU };
+		pg3d = pgMic = pgRes = pgTiming = pgCpu = 0;
 		{
 			std::string v = perGame("nds-per-game-3d.conf", romName), m = perGame("nds-per-game-mic.conf", romName);
 			std::string r = perGame("nds-per-game-res.conf", romName), t = perGame("nds-per-game-timing.conf", romName);
 			for (int i = 1; i < 4; i++) if (t == GAME_TIMING_VALUES[i]) pgTiming = i;
 			const std::string c = perGame("nds-per-game-cpu.conf", romName);
 			for (int i = 1; i < 7; i++) if (c == GAME_CPU_VALUES[i]) pgCpu = i;
-			const std::string d2 = perGame("nds-per-game-dscore-2d.conf", romName);
-			for (int i = 1; i < 5; i++) if (d2 == GAME_DSCORE_2D_VALUES[i]) pgDscore2d = i;
-			const std::string da = perGame("nds-per-game-dscore-adaptive.conf", romName);
-			for (int i = 1; i < 3; i++) if (da == GAME_DSCORE_ADAPT_VALUES[i]) pgDscoreAdapt = i;
 			for (int i = 1; i < 3; i++) if (v == GAME_3D_VALUES[i]) pg3d = i;
 			for (int i = 1; i < 5; i++) if (r == GAME_RES_VALUES[i]) pgRes = i;
 			for (int i = 1; i < 5; i++) if (m == GAME_MIC_VALUES[i]) pgMic = i;
@@ -7532,16 +7596,7 @@ namespace banana
 		std::string cur = gameEmulator(romName);
 		pgEmu = 0;
 		for (int i = 1; i < 4; i++) if (cur == GAME_EMUS[i]) pgEmu = i;
-		if (nds)
-		{
-			std::string g = getConfValue(data + "/settings.conf", "nds_emulator", getConfValue("/etc/banana/settings.conf", "nds_emulator", "superdrastic"));
-			std::string eff = pgEmu ? GAME_EMUS[pgEmu] : g;
-			if (eff == "dscore")
-			{
-				auto it = std::find(pgRows.begin(), pgRows.end(), PG_CPU);
-				if (it != pgRows.end()) pgRows.insert(it + 1, { PG_DSCORE_2D, PG_DSCORE_ADAPT });
-			}
-		}
+		if (nds) updateNdsRows();
 		// the shaders as Settings lists them (the card's included, as they are now), after "As in Settings"
 		std::vector<std::string> names, values;
 		shaderChoices(data, names, values);
@@ -7577,6 +7632,7 @@ namespace banana
 		if (!pgNds) return;
 		pgChanged = true;
 		if (gameEmulator(pgRom) != GAME_EMUS[pgEmu]) setGameEmulator(pgRom, GAME_EMUS[pgEmu]);
+		if (!pgRa.empty()) return; // DSCore choices are saved directly in their own files.
 		auto put = [&](const char* file, const std::string& v) { if (perGame(file, pgRom) != v) setPerGame(file, pgRom, v); };
 		put("nds-per-game-shader.conf", pgShaderValues[pgShader]);
 		put("nds-per-game-3d.conf", GAME_3D_VALUES[pg3d]);
@@ -7584,8 +7640,6 @@ namespace banana
 		put("nds-per-game-mic.conf", GAME_MIC_VALUES[pgMic]);
 		put("nds-per-game-timing.conf", GAME_TIMING_VALUES[pgTiming]);
 		put("nds-per-game-cpu.conf", GAME_CPU_VALUES[pgCpu]);
-		put("nds-per-game-dscore-2d.conf", GAME_DSCORE_2D_VALUES[pgDscore2d]);
-		put("nds-per-game-dscore-adaptive.conf", GAME_DSCORE_ADAPT_VALUES[pgDscoreAdapt]);
 	}
 
 	Settings::Result Settings::pressGame(Key k)
@@ -7609,7 +7663,15 @@ namespace banana
 				// kept at once, in the game's line of its row's file
 				PgRa& r = pgRa[row - PG_RA];
 				const int nv = (int)r.values.size();
-				r.at = (r.at + d + nv) % nv;
+				int next = (r.at + d + nv) % nv;
+				if (pgNds && r.file == "nds-per-game-dscore-scale.conf" && r.values[next] == "4")
+				{
+					hotAsk = 2; hotAt = next; hotYes = false;
+					hotOld = r.at ? r.names[r.at] : r.names[0].substr(r.names[0].find('(') + 1);
+					if (!r.at && !hotOld.empty()) hotOld.pop_back();
+					return MOVED;
+				}
+				r.at = next;
 				setPerGame(r.file, pgRaKey, r.values[r.at]);
 				pgChanged = true;
 				return MOVED;
@@ -7617,14 +7679,7 @@ namespace banana
 			if (row == PG_EMU)
 			{
 				pgEmu = (pgEmu + d + 4) % 4;
-				std::string g = getConfValue(data + "/settings.conf", "nds_emulator", getConfValue("/etc/banana/settings.conf", "nds_emulator", "superdrastic"));
-				std::string eff = pgEmu ? GAME_EMUS[pgEmu] : g;
-				pgRows.erase(std::remove_if(pgRows.begin(), pgRows.end(), [](PgRow r) { return r == PG_DSCORE_2D || r == PG_DSCORE_ADAPT; }), pgRows.end());
-				if (eff == "dscore")
-				{
-					auto it = std::find(pgRows.begin(), pgRows.end(), PG_CPU);
-					if (it != pgRows.end()) pgRows.insert(it + 1, { PG_DSCORE_2D, PG_DSCORE_ADAPT });
-				}
+				updateNdsRows();
 			}
 			else if (row == PG_GBA)
 			{
@@ -7651,8 +7706,6 @@ namespace banana
 			else if (row == PG_MIC) pgMic = (pgMic + d + 5) % 5;
 			else if (row == PG_TIMING) pgTiming = (pgTiming + d + 4) % 4;
 			else if (row == PG_CPU) pgCpu = (pgCpu + d + 7) % 7;
-			else if (row == PG_DSCORE_2D) pgDscore2d = (pgDscore2d + d + 5) % 5;
-			else if (row == PG_DSCORE_ADAPT) pgDscoreAdapt = (pgDscoreAdapt + d + 3) % 3;
 			else if (row == PG_DELETE) { pgDelAll = !pgDelAll; pgDelArmed = false; }
 			else if (row == PG_SYNC)
 			{
@@ -7751,8 +7804,6 @@ namespace banana
 				: row == PG_EMU
 				? "SuperDrastic: DraStic onto both panels, the fastest. BananaDS: Banana's own emulator (melonDS's core), the most "
 				  "accurate. DSCore: Vulkan 3D engine (up to 4x on RG DS Plus). The choice is for this game only; the others follow Settings > Nintendo DS > Emulator."
-				: row == PG_DSCORE_2D ? "DSCore only. Resamples 2D pixel art and sprites for this game while keeping 3D sharp. HD soft smooths jagged 2D/captured scenes. The others follow Settings > Nintendo DS > DSCore > 2D filter."
-				: row == PG_DSCORE_ADAPT ? "DSCore only. On temporarily drops heavy 3D stretches to 1x to hold 60 fps; Off stays at the chosen 3D resolution. The others follow Settings > Nintendo DS > DSCore > Adaptive 3D."
 				: row == PG_SHADER ? (plus ? joinTr(GAME_SHADER_HELP, PLUS_SHADER_NOTE) : std::string(GAME_SHADER_HELP))
 				: row == PG_3D ? "SuperDrastic (DraStic) only. On draws the DS's 3D beside the game, the faster way; Off draws it in step with "
 				  "the game, for a game whose 3D shows on the wrong screen or a frame late (the Dragon Quest games). The others follow "
@@ -7800,7 +7851,7 @@ namespace banana
 		// the emulator this game runs in, and Settings' shader for that emulator (each keeps its own)
 		const std::string emu = pgEmu ? GAME_EMUS[pgEmu] : global;
 		std::string gsh = emu == "bananads" ? getConfValue("/data/bananads/bananads.conf", "kms.shader", "") : "";
-		if (gsh.empty()) gsh = getConfValue(data + "/superdrastic.conf", "DSFLIP_SHADER", "none");
+		if (emu != "dscore" && gsh.empty()) gsh = getConfValue(data + "/superdrastic.conf", "DSFLIP_SHADER", "none");
 		std::string gshName = gsh;
 		for (size_t i = 1; i < pgShaderValues.size(); i++) if (pgShaderValues[i] == gsh) gshName = pgShaderNames[i];
 		const std::string gbaValue = pgGba ? std::string(GBA_EMU_NAMES[pgGba]) : std::string("As the list");
@@ -7828,20 +7879,16 @@ namespace banana
 		const std::string gcpu = getConfValue("/data/bananads/bananads.conf", "core.arm9_mhz", "67");
 		const std::string vcpu = pgCpu ? std::string(GAME_CPU_NAMES[pgCpu]) : "As in Settings (" + gcpu + " MHz)";
 		const std::string vtiming = pgTiming ? std::string(GAME_TIMING_NAMES[pgTiming]) : "As in Settings (" + std::string(gslice == "64" ? "Accurate" : "Fast") + ")";
-		const std::string gd2 = getConfValue("/data/dscore/dscore.conf", "render.filter2d", "0");
-		const std::string gd2Name = gd2 == "5" ? "HD soft" : gd2 == "4" ? "HD" : gd2 == "3" ? "Crisp" : "Off";
-		const std::string vd2 = pgDscore2d ? std::string(GAME_DSCORE_2D_NAMES[pgDscore2d]) : "As in Settings (" + gd2Name + ")";
-		const std::string gda = getConfValue("/data/dscore/dscore.conf", "render.adaptive", "on");
-		const std::string vda = pgDscoreAdapt ? std::string(GAME_DSCORE_ADAPT_NAMES[pgDscoreAdapt]) : "As in Settings (" + std::string(gda == "off" ? "Off" : "On") + ")";
+
 
 		const int n = (int)pgRows.size();
 		const PgRow row = n ? pgRows[std::min(pgRow, n - 1)] : PG_NAME;
 		const std::string nameValue = gameName.empty() ? "As scraped" : gameName, sortValue = gameSort.empty() ? "By its name" : gameSort;
-		auto label = [&](PgRow r) -> std::string { if (r >= PG_RA && r - PG_RA < (int)pgRa.size()) return pgRa[r - PG_RA].label; return r == PG_EMU || r == PG_GBA ? "Emulator" : r == PG_SHADER ? "Shader" : r == PG_3D ? "Threaded 3D" : r == PG_RES ? "3D resolution" : r == PG_MIC ? "Microphone" : r == PG_TIMING ? "Timing" : r == PG_CPU ? "DS CPU speed" : r == PG_DSCORE_2D ? "2D filter" : r == PG_DSCORE_ADAPT ? "Adaptive 3D"
+		auto label = [&](PgRow r) -> std::string { if (r >= PG_RA && r - PG_RA < (int)pgRa.size()) return pgRa[r - PG_RA].label; return r == PG_EMU || r == PG_GBA ? "Emulator" : r == PG_SHADER ? "Shader" : r == PG_3D ? "Threaded 3D" : r == PG_RES ? "3D resolution" : r == PG_MIC ? "Microphone" : r == PG_TIMING ? "Timing" : r == PG_CPU ? "DS CPU speed"
 			: r == PG_NAME ? "Name" : r == PG_SORT ? "Sort title" : r == PG_DELETE ? "Delete game..." : r == PG_SYNC ? "Save sync" : r == PG_ACH ? "Achievements" : r == PG_GUIDE ? "Guide"
 			: r == PG_ART_TOP ? "Box art, top screen" : r == PG_ART_BOTTOM ? "Box art, bottom screen" : "Box art"; };
 		auto artValue = [&](int at, const std::string& of) { return at ? lang::tr(GAME_ART_NAMES[at]) : lang::tr("System") + ": " + lang::tr(of); };
-		auto value = [&](PgRow r) -> std::string { if (r >= PG_RA && r - PG_RA < (int)pgRa.size()) return pgRa[r - PG_RA].names[pgRa[r - PG_RA].at]; return r == PG_GBA ? gbaValue : r == PG_EMU ? emuValue : r == PG_SHADER ? shValue : r == PG_3D ? v3d : r == PG_RES ? vres : r == PG_MIC ? vmic : r == PG_TIMING ? vtiming : r == PG_CPU ? vcpu : r == PG_DSCORE_2D ? vd2 : r == PG_DSCORE_ADAPT ? vda
+		auto value = [&](PgRow r) -> std::string { if (r >= PG_RA && r - PG_RA < (int)pgRa.size()) return pgRa[r - PG_RA].names[pgRa[r - PG_RA].at]; return r == PG_GBA ? gbaValue : r == PG_EMU ? emuValue : r == PG_SHADER ? shValue : r == PG_3D ? v3d : r == PG_RES ? vres : r == PG_MIC ? vmic : r == PG_TIMING ? vtiming : r == PG_CPU ? vcpu
 			: r == PG_NAME ? nameValue : r == PG_SORT ? sortValue : r == PG_SYNC ? std::string(pgLocal ? "Off: saves stay here" : "On") : r == PG_ACH ? pgAchValue : r == PG_GUIDE ? pgGuide.substr(pgGuide.rfind('/') + 1)
 			: r == PG_ART_TOP ? artValue(pgArtTop, pgArtTopOf) : r == PG_ART_BOTTOM ? artValue(pgArtBottom, pgArtBottomOf)
 			: r == PG_DELETE ? std::string(pgDelArmed ? (pgDelAll ? "A again: the game, saves and art" : "A again: the game (saves kept)") : pgDelAll ? "With its saves, states and art" : "Keep its saves and art")
@@ -7851,7 +7898,7 @@ namespace banana
 		box("screen", false, 0, 0, 640, 480);
 		box("hero", false, 18, 20, 604, 436);
 		icon(pgNds ? "nds" : "gamepad", 50, HEAD_ICON_Y, 3);
-		text(row >= PG_RA && row - PG_RA < (int)pgRa.size() ? pgRa[row - PG_RA].head : row == PG_EMU || row == PG_GBA ? "This game's emulator" : row == PG_SHADER ? "This game's shader" : row == PG_3D ? "This game's 3D" : row == PG_RES ? "This game's 3D resolution" : row == PG_MIC ? "This game's microphone" : row == PG_TIMING ? "This game's timing" : row == PG_CPU ? "This game's DS CPU speed" : row == PG_DSCORE_2D ? "This game's 2D filter" : row == PG_DSCORE_ADAPT ? "This game's adaptive 3D" : row == PG_NAME ? "This game's name" : row == PG_SORT ? "This game's sort title" : row == PG_DELETE ? "Delete this game" : row == PG_SYNC ? "This game's saves" : row == PG_ACH ? "This game's achievements" : row == PG_GUIDE ? "This game's guide" : row == PG_ART_TOP ? "This game's top screen cover" : row == PG_ART_BOTTOM ? "This game's bottom screen cover" : "This game's box art",
+		text(row >= PG_RA && row - PG_RA < (int)pgRa.size() ? pgRa[row - PG_RA].head : row == PG_EMU || row == PG_GBA ? "This game's emulator" : row == PG_SHADER ? "This game's shader" : row == PG_3D ? "This game's 3D" : row == PG_RES ? "This game's 3D resolution" : row == PG_MIC ? "This game's microphone" : row == PG_TIMING ? "This game's timing" : row == PG_CPU ? "This game's DS CPU speed" : row == PG_NAME ? "This game's name" : row == PG_SORT ? "This game's sort title" : row == PG_DELETE ? "Delete this game" : row == PG_SYNC ? "This game's saves" : row == PG_ACH ? "This game's achievements" : row == PG_GUIDE ? "This game's guide" : row == PG_ART_TOP ? "This game's top screen cover" : row == PG_ART_BOTTOM ? "This game's bottom screen cover" : "This game's box art",
 			true, 17, 170, HEAD_SECTION_Y, p.muted, true, 1.4f);
 		{ AsNamed named(*this); textFit(pgTitle, true, 30, 170, HEAD_LABEL_Y, 420, p.ink, true); }
 		textFit(value(row), true, 22, 170, HEAD_VALUE_Y, 420, row == PG_DELETE && pgDelArmed ? Color::hex(0xff8a96) : p.accent, true);

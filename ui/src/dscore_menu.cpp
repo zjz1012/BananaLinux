@@ -31,8 +31,8 @@ namespace {
 
 constexpr int kScales[] = { 1, 2, 25, 3, 4 };
 constexpr const char* kScaleNames[] = { "1x", "2x", "2.5x", "3x", "4x" };
-constexpr int kFilter2dVals[] = { 0, 3, 4, 5 };
-constexpr const char* kFilter2dNames[] = { "关 (原生)", "锐利 (Crisp)", "高清 (HD)", "柔和高清 (HD soft)" };
+constexpr int kFilter2dVals[] = { 0, 1, 2, 3, 4, 5 };
+constexpr const char* kFilter2dNames[] = { "关 (原生)", "锐利", "平滑", "清晰 (Crisp)", "高清 (HD)", "柔和高清 (HD soft)" };
 
 struct MenuFont {
     FT_Library lib = nullptr;
@@ -282,13 +282,13 @@ struct BridgeState {
                                 int dir = (ev.code == KEY_LEFT || ev.code == BTN_DPAD_LEFT) ? -1 : 1;
                                 if (sel == 1) { scaleIdx = (scaleIdx + dir + 5) % 5; liveCall = 1; changed = true; }
                                 else if (sel == 2) { smooth = !smooth; liveCall = 1; changed = true; }
-                                else if (sel == 3) { filter2dIdx = (filter2dIdx + dir + 4) % 4; liveCall = 2; changed = true; }
+                                else if (sel == 3) { filter2dIdx = (filter2dIdx + dir + 6) % 6; liveCall = 2; changed = true; }
                                 else if (sel == 4) { adaptive = !adaptive; liveCall = 3; changed = true; }
                             } else if (ev.code == BTN_EAST || ev.code == KEY_ENTER) {
                                 if (sel == 0) doClose = true;
                                 else if (sel == 1) { scaleIdx = (scaleIdx + 1) % 5; liveCall = 1; changed = true; }
                                 else if (sel == 2) { smooth = !smooth; liveCall = 1; changed = true; }
-                                else if (sel == 3) { filter2dIdx = (filter2dIdx + 1) % 4; liveCall = 2; changed = true; }
+                                else if (sel == 3) { filter2dIdx = (filter2dIdx + 1) % 6; liveCall = 2; changed = true; }
                                 else if (sel == 4) { adaptive = !adaptive; liveCall = 3; changed = true; }
                                 else if (sel == 5) doQuit = true;
                             } else if (ev.code == BTN_SOUTH || ev.code == KEY_ESC || ev.code == BTN_MODE || ev.code == KEY_HOME) {
@@ -328,7 +328,7 @@ struct BridgeState {
         if (const char* s = std::getenv("DSCORE_MENU_SMOOTH")) smooth = std::atoi(s) != 0 ? 1 : 0;
         if (const char* s = std::getenv("DSCORE_MENU_FILTER2D")) {
             int v = std::atoi(s);
-            for (int i = 0; i < 4; ++i) if (kFilter2dVals[i] == v) filter2dIdx = i;
+            for (int i = 0; i < 6; ++i) if (kFilter2dVals[i] == v) filter2dIdx = i;
         }
         if (const char* s = std::getenv("DSCORE_MENU_ADAPTIVE")) adaptive = std::atoi(s) != 0 ? 1 : 0;
         if (!ctrlBase.empty()) {
@@ -350,10 +350,49 @@ BridgeState& state() {
     return s;
 }
 
+// Direct KMS has no GLSL pass. Match the bundled 4xlcd-subpixel masks
+// on the final panel canvas, before drawing any menu text.
+struct LcdMask {
+    bool enabled = false;
+    uint32_t lut[10][3][256]{};
+    LcdMask() {
+        const char* name = std::getenv("DSCORE_LCD_MASK");
+        if (!name) return;
+        const bool warm = std::string(name) == "4xlcd-subpixel-warm";
+        if (!warm && std::string(name) != "4xlcd-subpixel-original") return;
+        enabled = true;
+        const double gains[] = {1., warm ? .96 : 1., warm ? .80 : 1.};
+        for (int m = 0; m < 10; ++m) for (int c = 0; c < 3; ++c) {
+            double v = m % 4 == 3 ? .45 : (m % 4 == c ? 1. : .72);
+            if (m >= 4) v *= .55;
+            if (m >= 8) v = m == 8 ? 1. : .75;
+            for (int k = 0; k < 256; ++k)
+                lut[m][c][k] = uint32_t(std::min(255., k * v * gains[c] * 1.08 + .5)) << (16 - c * 8);
+        }
+    }
+    void apply(uint32_t* px, int w, int h, int pitch) const {
+        if (!enabled || !px || pitch < w ||
+            !((w == 1024 && h == 768) || (w == 640 && h == 480))) return;
+        for (int y = 0; y < h; ++y, px += pitch) {
+            for (int x = 0; x < w; ++x) {
+                // At 2.5x the rounded three-cell grid repeats every five pixels.
+                int m = w == 1024 ? (x % 4 + (y % 4 == 3 ? 4 : 0))
+                                  : (x % 5 == 4 || y % 5 == 4 ? 9 : 8);
+                const auto& t = lut[m];
+                uint32_t p = px[x];
+                px[x] = (p & 0xff000000u) | t[0][(p >> 16) & 255] |
+                        t[1][(p >> 8) & 255] | t[2][p & 255];
+            }
+        }
+    }
+};
+
 } // namespace
 
 extern "C" __attribute__((visibility("default")))
 void rgds_present_canvas(int display, uint32_t* px, int w, int h, int pitch) {
+    static const LcdMask mask;
+    mask.apply(px, w, h, pitch);
     BridgeState& st = state();
     if (!st.open.load(std::memory_order_relaxed)) return;
     if (display != 0 || !px || w <= 0 || h <= 0) return;

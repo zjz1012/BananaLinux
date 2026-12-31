@@ -477,15 +477,16 @@ EOF
     rm -rf "$FX/data/speaker-eq" "$EQF"; sed -i '/^speaker_eq/d' "$S"
     # a DS game's own Threaded 3D and microphone (#27): X on the first DS game, down to Threaded 3D, right (On), down to
     # Microphone, right (Low), A: both kept per game; then both back to "As in Settings": no lines (and no files) left
-    # Switch to DSCore on the game page, change both extra rows, then reopen and reset.
+    # Switch to DSCore on the game page, change the screen filter, 2D filter and adaptive 3D, then reopen and reset.
     dsdata="$OUT/$size-dscore-data"
     mkdir -p "$dsdata"
-    dsrows="press down; press down; press down; press down; press down; press down; press down"
+    dsrows="press down; press down; press down; press down"
     dsrun() {
         "$HERE/banana-ui" --headless "$OUT/$size-" --size "$size" --assets "$HERE/assets/rnds" --systems "$HERE/../system/rootfs/etc/banana/systems.conf" \
             --roms "$FX/roms" --data "$dsdata" --script "lib nds 0; press x; $1; press a" 2>> "$OUT/$size-dscore.log"
     }
-    dsrun "press left; $dsrows; press right; press down; press right" &&
+    dsrun "press left; press down; press left; press up; $dsrows; press right; press down; press right" &&
+        grep -Fxq 'Banana Kart DS.nds = 4xlcd-subpixel-warm' "$dsdata/nds-per-game-dscore-shader.conf" &&
         grep -Fxq 'Banana Kart DS.nds = dscore' "$dsdata/nds-per-game.conf" &&
         grep -Fxq 'Banana Kart DS.nds = 0' "$dsdata/nds-per-game-dscore-2d.conf" &&
         grep -Fxq 'Banana Kart DS.nds = on' "$dsdata/nds-per-game-dscore-adaptive.conf" ||
@@ -494,6 +495,19 @@ EOF
         [ ! -e "$dsdata/nds-per-game-dscore-2d.conf" ] &&
         [ ! -e "$dsdata/nds-per-game-dscore-adaptive.conf" ] ||
         { echo "FAIL $size: DSCore game rows reset"; fail=1; }
+
+    # DSCore timing has its own file. Both upstream menus keep Threaded 3D at row 3.
+    dsrun "$dsrows; press down; press down; press down; press right; press right" &&
+        grep -Fxq 'Banana Kart DS.nds = exact' "$dsdata/nds-per-game-dscore-timing.conf" &&
+        dsrun "press left; press down; press down; press down; press right" &&
+        grep -Fxq 'Banana Kart DS.nds = 1' "$dsdata/nds-per-game-3d.conf" &&
+        dsrun "press left; press down; press down; press down; press right" &&
+        grep -Fxq 'Banana Kart DS.nds = 0' "$dsdata/nds-per-game-3d.conf" &&
+        dsrun "press left; press left" &&
+        grep -Fxq 'Banana Kart DS.nds = dscore' "$dsdata/nds-per-game.conf" &&
+        grep -Fxq 'Banana Kart DS.nds = exact' "$dsdata/nds-per-game-dscore-timing.conf" &&
+        grep -Fxq 'Banana Kart DS.nds = 4xlcd-subpixel-warm' "$dsdata/nds-per-game-dscore-shader.conf" ||
+        { echo "FAIL $size: DSCore emulator switching"; fail=1; }
 
     plog3=$OUT/$size-pergame-opts.log; F3="$FX/data/nds-per-game-3d.conf"; FM="$FX/data/nds-per-game-mic.conf"; rm -f "$F3" "$FM"
     "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --systems "$HERE/../system/rootfs/etc/banana/systems.conf" \
