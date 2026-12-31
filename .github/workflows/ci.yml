@@ -77,6 +77,12 @@ jobs:
           fi
           sudo cp -a /tmp/ci-tools/libsmb2-prefix/. /usr/local/ && sudo ldconfig
           pkg-config --modversion libsmb2
+      - name: DSCore Back button and lower-screen menu
+        run: |
+          tmp=$(mktemp -d)
+          g++ -std=c++17 -O2 -DDSCORE_MENU_TEST ui/src/dscore_menu.cpp ui/tests/dscore-menu.cpp \
+            -Wl,--wrap=ioctl $(pkg-config --cflags --libs freetype2) -pthread -ldl -o "$tmp/test"
+          (cd "$tmp" && ./test)
       - name: banana-ui and its helpers (headless test, both panel sizes; Files' servers; archives, the session, the runner)
         run: make test
       # the runner's Chrome and Firefox load the page; the wasm engine is the committed one (no Emscripten here):

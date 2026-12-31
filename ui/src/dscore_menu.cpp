@@ -19,6 +19,7 @@
 #include <signal.h>
 #include <string>
 #include <sys/stat.h>
+#include <sys/ioctl.h>
 #include <thread>
 #include <unistd.h>
 #include <vector>
@@ -187,53 +188,83 @@ struct BridgeState {
         if (fn) fn(adaptive);
     }
 
+    void showMenu() {
+        std::lock_guard<std::mutex> lk(mu);
+        sel = 0;
+        setBlocked(true);
+        open.store(true);
+        bumpOverlay();
+    }
+
+    void hideMenu() {
+        open.store(false);
+        setBlocked(false);
+        bumpOverlay();
+    }
+
     void runLoop() {
         std::string reqPath = ctrlBase + ".game-menu";
+        // Back is BTN_Z on a separate adc-keys device, outside SDL's gamepad.
+        // Keep a non-grabbing reader alive during gameplay as well as in the menu.
         while (!stop.load()) {
-            if (!open.load()) {
-                if (!ctrlBase.empty() && ::access(reqPath.c_str(), F_OK) == 0) {
-                    ::unlink(reqPath.c_str());
-                    {
-                        std::lock_guard<std::mutex> lk(mu);
-                        sel = 0;
-                    }
-                    setBlocked(true);
-                    open.store(true);
-                    bumpOverlay();
-                } else {
-                    usleep(25000);
-                    continue;
-                }
-            }
-
-            // Menu is open: poll evdev input devices until closed
+            bool haveBack = false;
             std::vector<pollfd> fds;
-            if (DIR* d = ::opendir("/dev/input")) {
+#ifdef DSCORE_MENU_TEST
+            constexpr const char* inputDir = "inputs";
+#else
+            constexpr const char* inputDir = "/dev/input";
+#endif
+            if (DIR* d = ::opendir(inputDir)) {
                 while (dirent* e = ::readdir(d)) {
                     if (std::strncmp(e->d_name, "event", 5) == 0) {
-                        std::string p = std::string("/dev/input/") + e->d_name;
+                        std::string p = std::string(inputDir) + "/" + e->d_name;
                         int fd = ::open(p.c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
-                        if (fd >= 0) fds.push_back({ fd, POLLIN, 0 });
+                        if (fd < 0) continue;
+                        unsigned char keys[KEY_MAX / 8 + 1] = {};
+                        auto has = [&](int k) { return keys[k / 8] & (1u << (k % 8)); };
+                        if (::ioctl(fd, EVIOCGBIT(EV_KEY, sizeof keys), keys) >= 0 &&
+                            (has(BTN_Z) || has(BTN_MODE) || has(BTN_SOUTH) || has(KEY_ENTER) || has(KEY_HOME))) {
+                            haveBack |= has(BTN_Z);
+                            fds.push_back({ fd, POLLIN, 0 });
+                        } else
+                            ::close(fd);
                     }
                 }
                 ::closedir(d);
             }
 
-            // Brief settle so the triggering Menu press release doesn't immediately close
-            usleep(120000);
-            for (auto& pf : fds) {
-                input_event drain;
-                while (::read(pf.fd, &drain, sizeof(drain)) == (ssize_t)sizeof(drain)) {}
-            }
-
-            while (open.load() && !stop.load()) {
-                int n = ::poll(fds.data(), fds.size(), 50);
+            int backFd = -1;
+            int ticks = 0;
+            bool rescan = false;
+            while (!stop.load() && !rescan) {
+                if (::unlink(reqPath.c_str()) == 0 && !open.load()) {
+                    backFd = -1;
+                    showMenu();
+                }
+                int n = ::poll(fds.data(), fds.size(), 25);
+                if (!haveBack && ++ticks >= 40) break;
                 if (n <= 0) continue;
                 for (auto& pf : fds) {
+                    if (pf.revents & (POLLHUP | POLLERR | POLLNVAL)) {
+                        rescan = true;
+                        break;
+                    }
                     if (!(pf.revents & POLLIN)) continue;
                     input_event ev;
                     while (::read(pf.fd, &ev, sizeof(ev)) == (ssize_t)sizeof(ev)) {
-                        if (ev.type != EV_KEY || ev.value != 1) continue;
+                        if (ev.type != EV_KEY || ev.value == 2) continue;
+                        if (ev.code == BTN_Z) {
+                            if (ev.value == 1) backFd = pf.fd;
+                            else if (ev.value == 0 && backFd == pf.fd) {
+                                backFd = -1;
+                                if (open.load()) hideMenu();
+                                else showMenu();
+                            }
+                            continue;
+                        }
+                        if (ev.value != 1) continue;
+                        backFd = -1; // Back + another button is not a tap.
+                        if (!open.load()) continue;
                         bool changed = false;
                         bool doQuit = false;
                         bool doClose = false;
@@ -274,9 +305,7 @@ struct BridgeState {
                             break;
                         }
                         if (doClose) {
-                            open.store(false);
-                            setBlocked(false);
-                            bumpOverlay();
+                            hideMenu();
                             break;
                         }
                         if (changed) bumpOverlay();
