@@ -67,6 +67,27 @@ class Card(unittest.TestCase):
         (self.share / "easypsp/VERSION").write_text("invalid")
         self.assertEqual(json.loads(api()[2])["apps"][0]["have"], "0.0.4")
 
+    def test_cfm_catalog_builtin_needs_the_image_folder(self):
+        api = runpy.run_path(str(LIB.parents[1] / "share/banana/filemanager/store.py"))["api_list"]
+        g = api.__globals__
+        missing = str(self.share / "no-easypsp")
+        present = self.share / "easypsp"
+        rows = [dict(id="easypsp", name="EasyPSP", have="0.0.4", new="0.0.5", state="update")]
+        g.update(_IMAGE_ROOT=str(self.share), _find_cli=lambda: "store",
+                 _catalog_map=lambda: {"easypsp": {"builtin": {"system": "easypsp", "dir": missing}}},
+                 _cli_list=lambda: (rows, {}, {}, 0, ""), _extras=lambda ids: [], _ports_list=list)
+        app = json.loads(api()[2])["apps"][0]
+        self.assertFalse(app["builtin"])
+        self.assertEqual((app["have"], app["new"], app["state"]), ("0.0.4", "0.0.5", "update"))
+        present.mkdir()
+        (present / "run.py").touch()
+        (present / "VERSION").write_text("0.0.5\n")
+        g["_catalog_map"] = lambda: {"easypsp": {"builtin": {"system": "easypsp", "dir": str(present)}}}
+        app = json.loads(api()[2])["apps"][0]
+        self.assertTrue(app["builtin"])
+        self.assertTrue(app["image_managed"])
+        self.assertEqual((app["have"], app["state"]), ("0.0.5", "installed"))
+
     def test_cfm_display_revision(self):
         self.main("add", "filemanager")
         (self.conf / ".cn-cfm-version").write_text("1.1.9")

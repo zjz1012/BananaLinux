@@ -480,6 +480,18 @@ def _cache_write(path, data):
 _IMAGE_ROOT = "/usr/share"
 
 
+def _catalog_builtin(entry):
+    # A catalog builtin counts only while this system still has the app's folder.
+    # Older firmware keeps the same catalog and must still install or update the Store copy.
+    builtin = entry.get("builtin") if isinstance(entry, dict) else None
+    if not isinstance(builtin, dict):
+        return False
+    folder = builtin.get("dir")
+    if not folder:
+        return True
+    return os.path.isdir(folder)
+
+
 def _image_version(ident):
     # run-store-app delegates these two launchers to run-easy when run.py exists.
     if ident not in ("easypsp", "easycast"):
@@ -2709,7 +2721,7 @@ def api_list():
                 "size": size, "size_text": _human(size),
                 "summary": a.get("summary", ""), "desc": descs.get(a["id"], c.get("description", "")),
                 "notes": notes.get(a["id"], ""), "accent": a.get("accent", ""),
-                "builtin": bool(c.get("builtin")),
+                "builtin": _catalog_builtin(c),
                 "devices": c.get("devices") or [],
                 "requires_os": req.get("bananaos", ""),
                 "shots": len(c.get("screenshots") or []),

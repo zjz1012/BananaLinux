@@ -380,6 +380,10 @@
       "requires": {
         "bananaos": "0.6.0"
       },
+      "builtin": {
+        "system": "easycast",
+        "dir": "/usr/share/easycast"
+      },
       "release": {
         "github": "artmanul7/easycast",
         "tag_prefix": "v",
@@ -433,6 +437,10 @@
       ],
       "requires": {
         "bananaos": "0.6.0"
+      },
+      "builtin": {
+        "system": "easypsp",
+        "dir": "/usr/share/easypsp"
       },
       "release": {
         "github": "artmanul7/easypsp",

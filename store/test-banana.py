@@ -515,6 +515,30 @@ print("RESULT installed " + ver)
         for f in ("EasyCast.sh", "EasyPSP.sh"):
             if os.path.exists(root + "/data/store/tiles/" + f):
                 os.remove(root + "/data/store/tiles/" + f)
+        # 0.8.3 keeps EasyPSP and EasyCast in the image. The catalog still names their Store releases, so a
+        # system without those folders can install 0.0.5; a system that has them must not offer that update.
+        for ident, version in (("easypsp", "0.0.5"), ("easycast", "0.3.3")):
+            image = root + "/usr/share/" + ident
+            os.makedirs(image)
+            with open(image + "/VERSION", "w") as f:
+                f.write(version + "\n")
+            card = root + "/data/banana/" + ident
+            os.makedirs(card, exist_ok=True)
+            with open(card + "/current", "w") as f:
+                f.write("0.0.4\n" if ident == "easypsp" else "0.3.2\n")
+        release("artmanul7/easypsp", "v0.0.5", [easy_tgz("easypsp", "EasyPSP", "0.0.5")])
+        release("artmanul7/easycast", "v0.3.3", [easy_tgz("easycast", "EasyCast", "0.3.3")])
+        run("refresh")
+        check(row("easypsp")[5:8] == ["0.0.5", "0.0.5", "installed"],
+              "image EasyPSP 0.0.5 is installed, the card's 0.0.4 is not an update: %s" % row("easypsp")[5:8])
+        check(row("easycast")[5:8] == ["0.3.3", "0.3.3", "installed"],
+              "image EasyCast 0.3.3 is installed, the card's older copy is not an update: %s" % row("easycast")[5:8])
+        o = run("update", "easypsp")
+        check(o.strip().splitlines()[-1] == "DONE 0.0.5" and open(root + "/data/banana/easypsp/current").read() == "0.0.4\n",
+              "updating image EasyPSP leaves the card copy alone: " + o.strip().splitlines()[-1])
+        for ident in ("easypsp", "easycast"):
+            shutil.rmtree(root + "/usr/share/" + ident)
+            shutil.rmtree(root + "/data/banana/" + ident, ignore_errors=True)
         with open(root + "/etc/banana/version", "w") as f:
             f.write("0.4.2\n")
         env["RNDS_STORE_DEVICE"] = "rgds-plus"
