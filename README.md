@@ -8,7 +8,7 @@
 
 本仓库 Fork 自 [Bananalinux/BananaLinux](https://github.com/Bananalinux/BananaLinux)，面向中文玩家持续维护 **BananaOS**（适用于 Anbernic RG DS / RG DS Plus 的轻量级双屏 Linux 系统）的 **简体中文（`zh-cn`）** 与 **繁體中文（`zh-hant`）** 界面翻译，并提供 **中国区特供版** 与 **可选增强外挂包**。
 
-## 0.8.1 下载与版本选择
+## 下载与版本选择
 
 > [!WARNING]
 > **旧卡即使升级到 0.8.1，也不会自动修复 GPT 分区表。** Windows 刷新旧卡分区表可能导致掌机无法启动。若弹出初始化、格式化或修复提示，请取消并保留原卡。建议备份游戏、存档和配置后，将 0.8.1 完整镜像写入备用卡，确认能启动和读档后再迁移数据。详见 [分区修复与离线恢复说明](docs/0.8.1.md)。
@@ -16,7 +16,7 @@
 | 版本 | 适合谁 | 下载与进度 |
 |---|---|---|
 | **中文特供版** · [china-edition](https://github.com/zjz1012/BananaLinux/tree/china-edition) | 需要国内镜像、中文封面、拼音输入和可选应用管理的玩家 | [下载 0.8.1 正式版](https://github.com/zjz1012/BananaLinux/releases/tag/v0.8.1-bananaosCN) |
-| **纯净汉化版** · [main](https://github.com/zjz1012/BananaLinux/tree/main) | 想沿用上游系统体验，使用简体或繁体中文界面的玩家 | 0.8.1 待发布 · [查看构建进度](https://github.com/zjz1012/BananaLinux/actions/runs/50449729752) |
+| **纯净汉化版** · [main](https://github.com/zjz1012/BananaLinux/tree/main) | 想沿用上游系统体验，使用简体或繁体中文界面的玩家 | 源码已同步 [0.8.3](docs/0.8.3.md)，对应中文镜像尚未发布 · [查看发布页](https://github.com/zjz1012/BananaLinux/releases) |
 | **社区外挂包** | 想在现有系统上单独加装工具、着色器或补丁的玩家 | [下载 extras-v1](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1) · [安装说明](extras/README.md) |
 
 **请先核对版本名称，再选机型。** 当前特供版的更新包包含中国区功能。希望保留纯净版的玩家，请等待[发布页](https://github.com/zjz1012/BananaLinux/releases)出现标有「纯净汉化」的 0.8.1。旧版固件已下架，请勿使用旧镜像重新刷卡。

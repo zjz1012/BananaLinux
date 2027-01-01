@@ -31,7 +31,15 @@ def main(argv):
         catalog = json.load(f)
     bad = []
     checked = 0
+    seen = set()
     for app in catalog.get("apps", []):
+        app_id = app.get("id")
+        if not isinstance(app_id, str) or not app_id.strip():
+            bad.append("missing or invalid app id")
+        elif app_id in seen:
+            bad.append("%s: duplicate app id" % app_id)
+        else:
+            seen.add(app_id)
         package = app.get("package") or {}
         pattern, version_file = package.get("version_match"), package.get("version_file")
         if not pattern or not version_file or os.path.basename(version_file) not in PLAIN:
