@@ -140,6 +140,8 @@ jobs:
       # package ("Wrong version inside", #531): the catalog's patterns must read a whole version
       - name: The Store's catalogue (every version_match reads a whole version)
         run: python3 -I store/check-catalog.py
+      - name: China Edition store translations and CFM fallback
+        run: python3 -I store/test-cfm-zh.py
       # docs/COMPANIONS.md asks for this of every new definition; the image's own are held to it here
       - name: Game companions (every definition the image ships, against its schema)
         run: python3 -I tools/companions/validate.py -q

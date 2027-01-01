@@ -15,6 +15,39 @@ spec.loader.exec_module(cfm)
 
 
 class StoreChinese(unittest.TestCase):
+    def test_coverage(self):
+        apps = json.loads((HERE / "catalog.json").read_text(encoding="utf8"))["apps"]
+        zh = json.loads((HERE / "catalog.zh-CN.json").read_text(encoding="utf8"))
+        self.assertEqual(zh, json.loads(Path(cfm.CN_CATALOG_ZH_LOCAL).read_text(encoding="utf8")))
+        for app in apps:
+            for field in ("summary", "description", "genre"):
+                with self.subTest(app=app["id"], field=field):
+                    self.assertRegex(zh.get(app["id"], {}).get(field, ""), "[一-龥]")
+
+    def test_translation_mirror_offline(self):
+        row = dict(id="balatrobanana", name="Balatro Native", genre="Game",
+                   summary="English", description="English", have="", new="1.0.3", state="install")
+        with tempfile.TemporaryDirectory() as tmp, patch.multiple(
+                cfm, CN_WORK_DIR=tmp, CN_WORK_CATALOG=str(Path(tmp) / "catalog.json"),
+                _find_cli=lambda: "store", _extras=lambda ids: [], _ports_list=list,
+                _cli_list=lambda: ([row], {row["id"]: "English"}, {}, 0, "")):
+            def refresh(zh):
+                def fetch(url, **kwargs):
+                    if "catalog.zh-CN.json" in url:
+                        return json.dumps(zh).encode() if zh else None
+                    return json.dumps({"apps": [row]}).encode()
+                with patch.object(cfm, "_fetch", side_effect=fetch):
+                    self.assertTrue(cfm._fetch_cn_catalog()[0])
+                return json.loads(cfm.api_list()[2])["apps"][0]
+            app = refresh(None)
+            self.assertIn("小丑牌", app["summary"])
+            self.assertIn("正版", app["summary"])
+            self.assertIn("掌机", app["desc"])
+            self.assertEqual(app["genre"], "卡牌游戏")
+            self.assertEqual(app["new"], "1.0.3")
+            refresh({row["id"]: {"summary": "新译文", "new": "9"}})
+            self.assertEqual(refresh(None)["summary"], "新译文")
+
     def test_list(self):
         apps = json.loads((HERE / "catalog.json").read_text(encoding="utf8"))["apps"]
         strings = json.loads((HERE / "catalog.zh-CN.json").read_text(encoding="utf8"))

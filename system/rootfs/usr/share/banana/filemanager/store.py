@@ -233,18 +233,40 @@ def _mirror_raw(url):
     return url
 
 
+def _zh_fields():
+    # Keep cached translations when a mirror returns only the base catalogue.
+    fields = {}
+    try:
+        with open(CN_CATALOG_ZH_LOCAL, encoding="utf-8") as src:
+            local = json.load(src)
+        if isinstance(local, dict):
+            fields = {i: dict(t) for i, t in local.items() if isinstance(t, dict)}
+    except (OSError, ValueError):
+        pass
+    cached = _load_catalog()
+    for app in cached.get("apps", []) if cached.get("_zh") else []:
+        if not isinstance(app, dict) or not isinstance(app.get("id"), str):
+            continue
+        for key in ("summary", "description", "genre"):
+            value = app.get(key)
+            if isinstance(value, str) and re.search("[一-龥]", value):
+                fields.setdefault(app["id"], {})[key] = value
+    return fields
+
+
 def _merge_zh(catalog, zh):
     """把中文汉化目录（按 id 索引的 summary/description）叠加到应用条目，并把绝对 raw URL 改走镜像。"""
     if not isinstance(catalog, dict):
         return catalog
+    fallback = _zh_fields()
     for a in catalog.get("apps", []):
         if not isinstance(a, dict):
             continue
-        if isinstance(zh, dict):
-            t = zh.get(a.get("id"))
+        ident = a.get("id")
+        for t in (fallback.get(ident), zh.get(ident) if isinstance(zh, dict) else None):
             if isinstance(t, dict):
-                for k in ("summary", "description", "name"):
-                    if t.get(k):
+                for k in ("summary", "description", "genre", "name"):
+                    if isinstance(t.get(k), str) and t[k].strip():
                         a[k] = t[k]
         if a.get("icon"):
             a["icon"] = _mirror_raw(a["icon"])
@@ -308,7 +330,7 @@ def _fetch_cn_catalog(timeout=8):
         return False, "", "国区目录所有下载源均不可用"
     zh, _ = get_one(CN_CATALOG_ZH_URL)
     merged = _merge_zh(cat, zh)
-    merged["_zh"] = bool(zh)
+    merged["_zh"] = True  # Also includes local and previously cached translations.
     if not _write_cn_catalog(merged, src):
         return False, "", "无法写入本地目录副本"
     # 目录来自镜像时，绝对路径图标/截图走国区 raw base；镜像地址只用于拉目录 JSON。
@@ -324,14 +346,9 @@ def _ensure_cn_catalog(background=True):
     try:
         with open(CN_CATALOG_LOCAL, encoding="utf-8") as f:
             cat = json.load(f)
-        try:
-            with open(CN_CATALOG_ZH_LOCAL, encoding="utf-8") as f:
-                zh = json.load(f)
-        except Exception:
-            zh = None
         if _valid_catalog(cat):
-            merged = _merge_zh(cat, zh)
-            merged["_zh"] = bool(zh)
+            merged = _merge_zh(cat, None)
+            merged["_zh"] = True
             if _write_cn_catalog(merged, "随包国区目录副本"):
                 return True, "随包国区目录副本"
     except Exception:
@@ -2702,10 +2719,17 @@ def api_list():
     cli = _find_cli()
     cmap = _catalog_map()
     apps, descs, notes, stamp, err = _cli_list()
+    fallback = _zh_fields()
     out_apps = []
     if apps is not None:
         for a in apps:
             c = cmap.get(a["id"], {})
+            # A cached CLI row can still be English after the CN catalog refresh.
+            def localized(key, original):
+                for text in (c.get(key), fallback.get(a["id"], {}).get(key)):
+                    if isinstance(text, str) and re.search("[一-龥]", text):
+                        return text
+                return original
             image = _image_version(a["id"])
             if image:
                 a = dict(a, have=image, new="", state="installed", size=0)
@@ -2713,13 +2737,14 @@ def api_list():
             size = a.get("size") or 0
             out_apps.append({
                 "id": a["id"], "name": a["name"], "kind": a.get("kind", "app"),
-                "developer": a.get("developer", ""), "genre": a.get("genre", ""),
+                "developer": a.get("developer", ""), "genre": localized("genre", a.get("genre", "")),
                 "players": a.get("players", ""),
                 "have": a.get("have", ""), "new": a.get("new", ""),
                 "state": a.get("state", ""), "state_zh": "系统内置" if image else _state_zh(a),
                 "image_managed": bool(image),
                 "size": size, "size_text": _human(size),
-                "summary": a.get("summary", ""), "desc": descs.get(a["id"], c.get("description", "")),
+                "summary": localized("summary", a.get("summary", "")),
+                "desc": localized("description", descs.get(a["id"], c.get("description", ""))),
                 "notes": notes.get(a["id"], ""), "accent": a.get("accent", ""),
                 "builtin": _catalog_builtin(c),
                 "devices": c.get("devices") or [],
