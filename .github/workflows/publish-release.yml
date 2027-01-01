@@ -1,155 +1,41 @@
-name: Publish Chinese Release
+name: Prepare CN release draft
 on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: "CI run ID containing banana-rgds and banana-rgds-plus artifacts"
+        description: CI image run ID
         required: true
         type: string
       tag:
-        description: "Release tag (e.g. v0.6.0.1-zh.1)"
+        description: CN tag (v0.8.3-bananaosCN)
         required: true
         type: string
       title:
-        description: "Release title"
+        description: Draft title
         required: true
         type: string
-      update_only:
-        description: "Publish only .update.tar packages (no .img.gz full images)"
-        required: false
-        default: false
-        type: boolean
-      replace_updates:
-        description: "Replace .update.tar and their checksum lines on an existing tag; leave .img.gz"
-        required: false
-        default: false
-        type: boolean
-
+concurrency:
+  group: cn-release-draft
+  cancel-in-progress: false
 permissions:
-  contents: write
   actions: read
-
+  contents: write
 jobs:
-  publish:
+  prepare:
+    if: github.ref == 'refs/heads/china-edition' && github.repository == 'zjz1012/BananaLinux'
     runs-on: ubuntu-24.04
     steps:
-      - name: Download artifacts from CI run
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs/releases
+            .github/scripts
+      - name: Verify tested images and upload private draft
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p release-files
-          gh run download "${{ inputs.run_id }}" -R "${{ github.repository }}" -n banana-rgds -n banana-rgds-plus -D release-files
-          ls -lh release-files/*
-
-      - name: Prepare assets and SHA256SUMS
-        if: ${{ !inputs.replace_updates }}
-        run: |
-          mkdir -p out
-          if [ "${{ inputs.update_only }}" = "true" ]; then
-            cp release-files/banana-rgds/*.update.tar out/
-            cp release-files/banana-rgds-plus/*.update.tar out/
-            cd out
-            sha256sum banana-rgds-[0-9]*.update.tar > SHA256SUMS-rgds.txt
-            sha256sum banana-rgds-plus-*.update.tar > SHA256SUMS-rgds-plus.txt
-          else
-            cp release-files/banana-rgds/* out/
-            cp release-files/banana-rgds-plus/* out/
-            cd out
-            sha256sum banana-rgds-[0-9]*.update.tar banana-rgds.img.gz > SHA256SUMS-rgds.txt
-            sha256sum banana-rgds-plus-*.update.tar banana-rgds-plus.img.gz > SHA256SUMS-rgds-plus.txt
-          fi
-          ls -lh
-
-      - name: Replace update packages on an existing release
-        if: ${{ inputs.replace_updates }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+          GH_REPO: ${{ github.repository }}
           RUN_ID: ${{ inputs.run_id }}
-        run: |
-          set -eu
-          mkdir -p out old
-          cp release-files/banana-rgds/banana-rgds-[0-9]*.update.tar out/
-          cp release-files/banana-rgds-plus/banana-rgds-plus-[0-9]*.update.tar out/
-          cp release-files/banana-rgds/banana-rgds.img.gz out/
-          cp release-files/banana-rgds-plus/banana-rgds-plus.img.gz out/
-          rgds=$(basename out/banana-rgds-[0-9]*.update.tar)
-          plus=$(basename out/banana-rgds-plus-[0-9]*.update.tar)
-          (cd out && sha256sum "$rgds") > /tmp/rgds.line
-          (cd out && sha256sum "$plus") > /tmp/plus.line
-          (cd out && sha256sum banana-rgds.img.gz) > /tmp/rgds-img.line
-          (cd out && sha256sum banana-rgds-plus.img.gz) > /tmp/plus-img.line
-          python3 - << 'PY'
-          from pathlib import Path
-          def rewrite(update_line, img_line, dest):
-              text = update_line.strip() + "\n" + img_line.strip() + "\n"
-              Path(dest).write_text(text)
-              print(text)
-          rewrite(Path("/tmp/rgds.line").read_text(), Path("/tmp/rgds-img.line").read_text(), "out/SHA256SUMS-rgds.txt")
-          rewrite(Path("/tmp/plus.line").read_text(), Path("/tmp/plus-img.line").read_text(), "out/SHA256SUMS-rgds-plus.txt")
-          PY
-          gh release upload "$TAG" -R "${{ github.repository }}" --clobber \
-            "out/$rgds" "out/$plus" out/banana-rgds.img.gz out/banana-rgds-plus.img.gz \
-            out/SHA256SUMS-rgds.txt out/SHA256SUMS-rgds-plus.txt
-          gh release view "$TAG" -R "${{ github.repository }}" --json body -q .body > notes.md
-          python3 - << 'PY'
-          import os
-          from pathlib import Path
-          p = Path("notes.md")
-          extra = "\n".join([
-              "",
-              "### 完整镜像已替换（2026-12-11）",
-              "",
-              "升级包和完整镜像都已换成同一次编译（CI %s，版本号仍是 0.7.0）。商店查版本号会走镜像，4xLCD 暖色着色器也在这份系统里。已经刷过旧 0.7.0 完整包、或已经升到 0.7.0 的机器不会自动再刷；新下载完整包的人拿到的是这份。" % os.environ["RUN_ID"],
-              "",
-          ])
-          p.write_text(p.read_text().rstrip() + "\n" + extra)
-          PY
-          gh release edit "$TAG" -R "${{ github.repository }}" --notes-file notes.md
-
-      - name: Create GitHub Release
-        if: ${{ !inputs.replace_updates }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ "${{ inputs.update_only }}" = "true" ]; then
-            cat <<'EOF' > notes.md
-          ## BananaOS v0.6.0.1 简体 / 繁體中文增量升级包（按需更新）
-
-          本版本基于上游官方 **v0.6.0.1** 构建（零源码改动），内置完整 **简体中文（`zh-cn`）** 与 **繁體中文（`zh-hant`）**（各 2,844 条）。
-
-          ### 本轮更新原因（用户可按需更新）
-          - **适配上游组织迁移（HTTP 301 重定向）**：官方仓库即将从 `JorreFog/BananaLinux` 迁移至 **`Bananalinux`** 组织。`0.6.0` 及更早版本的在线更新器无法跟随迁移后的 `HTTP 301` 重定向；`0.6.0.1` 仅修复了此问题，使系统在线检查更新在迁移后仍能正常工作。
-          - **其他功能与汉化内容与 `v0.6.0-zh.2` 完全一致**，无需重复全量刷机，按需升级即可。
-
-          ### 更新方法（本页仅提供 `.update.tar` 升级包）
-          - **已有 BananaOS 系统**：下载对应机型的 `.update.tar` 文件，复制到存储卡的 **`banana/updates/`** 目录，在掌机中进入 **设置 → 系统 → 更新** 即可无损升级（游戏、存档与设置全部保留）；
-          - **全新刷机**：请先前往 [v0.6.0-zh.2](https://github.com/zjz1012/BananaLinux/releases/tag/v0.6.0-zh.2) 下载对应机型的 `.img.gz` 完整镜像写入 TF 卡，再按需刷入本页升级包。
-
-          ### 机型说明
-          - `banana-rgds-*`：适用于 **Anbernic RG DS**
-          - `banana-rgds-plus-*`：适用于 **Anbernic RG DS Plus**
-
-          - **汉化、补充与维护**：Majirefy、Zhimiao。
-          EOF
-          else
-            cat <<'EOF' > notes.md
-          ## BananaOS 简体 / 繁體中文维护版
-
-          本版本基于 [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux) 官方主分支构建（零源码改动），单镜像同时内置完整 **简体中文（`zh-cn`）** 与 **繁體中文（`zh-hant`）**（各 2,844 条）。
-
-          - **汉化、补充与维护**：Majirefy、Zhimiao。
-
-          ### 更新方法
-          - **已有 BananaOS 系统**：下载对应机型的 `.update.tar` 文件，复制到存储卡的 `banana/updates/` 目录，在掌机中进入 **设置 > 系统 > 更新** 即可一键刷入；
-          - **全新刷机**：下载对应机型的 `.img.gz` 完整镜像，使用 Rufus / balenaEtcher 写入 TF 卡即可。
-
-          ### 机型说明
-          - `banana-rgds-*`：适用于 **Anbernic RG DS**
-          - `banana-rgds-plus-*`：适用于 **Anbernic RG DS Plus**
-          EOF
-          fi
-          gh release create "${{ inputs.tag }}" out/* \
-            -R "${{ github.repository }}" \
-            --title "${{ inputs.title }}" \
-            --notes-file notes.md
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+        run: bash .github/scripts/cn-draft.sh
