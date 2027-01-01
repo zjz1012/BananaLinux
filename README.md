@@ -10,8 +10,10 @@
 
 ## 下载与版本选择
 
-> [!WARNING]
-> **离线或在线升级到 0.8.3 都不会修复旧卡的 GPT 分区表。** 如果 Windows 提示初始化、格式化或修复，请取消。建议先备份游戏、存档和配置，待新版发布后将完整镜像写入备用卡，确认能启动和读档后再迁移数据。详见[分区修复与离线恢复说明](docs/0.8.1.md)。
+> [!TIP]
+> **已刷入中文特供版 0.8.1 的玩家，待 0.8.3 发布后可直接 OTA 升级，无需重新刷卡。** 进入「设置 → 系统 → 更新 → 检查更新」即可。没有网络时，也可使用对应机型的离线升级包。
+>
+> 重新刷卡的提示针对 0.8.1 的旧卡 GPT 分区表修复。OTA 会更新系统，保留原有分区布局。仍在使用旧分区表的玩家请参考[分区修复与离线恢复说明](docs/0.8.1.md)，遇到 Windows 初始化或格式化提示请取消。
 
 | 版本 | 适合谁 | 下载与进度 |
 |---|---|---|
@@ -44,36 +46,50 @@
 
 ## 中国区应用管理
 
-### 内置 CananaFileManager（CFM 1.2.1）
+### 国区常驻内置应用 · CananaFileManager（CFM 1.2.1）
 
-中文特供版首次启动或 OTA 升级后会自动安装或迁移 CFM，保留已安装的更高版本。无需在向导中勾选。进入「应用 → CananaFileManager」，按 **A** 启动服务，用同一 Wi-Fi 下的手机扫码，或在电脑浏览器打开 `http://掌机IP:8081/`。
+**从 0.8.3 起，中文特供版将持续内置 [CananaFileManager](https://github.com/acggxx/CananaFileManager)。** 首次启动或 OTA 升级后，系统自动安装或迁移 CFM，保留已安装的更高版本。网页服务由你按需开启。
 
-| 功能 | 使用提示 |
+在掌机上打开「应用 → CananaFileManager」，按 **A** 启动服务。手机连接同一 Wi-Fi 后扫描下屏二维码，电脑也可直接访问 `http://掌机IP:8081/`。
+
+| 功能 | 使用方法 |
 |---|---|
-| 双卡传文件 | 支持断点续传、文件夹打包下载，下屏可查看传输进度 |
-| 游戏封面 | 可匹配本地封面，也可用 LinkRom 在线刮削双卡缺失的封面，跳过已有封面并写回游戏所在卡 |
-| 国区商店 | 在浏览器中安装、更新或卸载应用，查看掌机上的安装状态 |
-| 主题管理 | 在线浏览 BananaThemes，也可从本地 ZIP 安装主题 |
+| **文件管理** | 在浏览器中管理两张卡上的游戏和存档，支持断点续传、文件夹打包下载和在线编辑文本。传输进度可在下屏查看。 |
+| **USB 直连** | 用 USB 数据线连接掌机和电脑，在 CFM 开启 USB 有线模式（RNDIS）。电脑识别 USB 网卡后，按掌机显示的地址打开网页，无需 Wi-Fi 即可传文件。 |
+| **网页版商店** | 读取国区商店目录，查看安装状态，安装、更新或卸载应用。也可导入本地应用和 Ports 压缩包。 |
+| **主题管理** | 在线浏览 [BananaThemes](https://github.com/zjz1012/BananaThemes) 或批量导入本地 ZIP，在本地主题库预览上下屏效果并应用主题。 |
+| **LinkRom 在线封面刮削（试用）** | 扫描双卡游戏，跳过已有封面，在线补齐缺失封面并写回游戏所在卡。也可直接匹配本地封面。 |
 
 > [!NOTE]
-> CFM 网页默认无需登录，请只在可信局域网使用，用完再按 **A** 关闭服务。首次绑定 LinkRom 在线服务会上传芯片序列号和 Wi-Fi MAC 地址，刮削额度以服务页面显示为准。
+> CFM 网页默认无需登录，请只在可信局域网使用，用完再按 **A** 关闭服务。**LinkRom 在线刮削目前为试用服务**，首次绑定时会上传芯片序列号和 Wi-Fi MAC 地址，刮削额度以服务页面显示为准。
 
-### 首次安装向导
+### 首次安装向导与中国区应用管理
 
-两款机型均提供 3 款可离线安装的工具，默认勾选 NetBoost。模拟器和影音应用可通过国区商店单独更新。
+两款机型都随系统提供以下 **4 款工具**。CFM 在向导启动前自动安装，因此首次开机只需选择另外 3 款。进入「应用 → 中国区应用管理」可查看全部 4 款。
 
-| 用途 | 应用 | 获取方式 |
+| 软件 | 用途 | 首次安装方式 |
 |---|---|---|
-| 网络自检与代理 | NetBoost | 安装向导，默认勾选 |
-| 存档同步 | Syncthing、LinkSave | 安装向导，按需选择跨设备同步或 WebDAV |
-| 视觉小说与 RPG | ONScripter Yuri、EasyRPG | 国区商店 |
-| 双屏 DOS | [BananOS-DOS](https://github.com/zjz1012/bananos-dos) | 国区商店，自备游戏 ZIP 放入 `roms/dos/` |
-| 双屏影音与阅读 | Qmunana、Bilinana、Manganana | 国区商店 |
+| CananaFileManager（CFM） | 文件、应用、主题与游戏封面管理 | 自动安装，无需勾选 |
+| NetBoost | 网络自检与代理接入 | 默认勾选 |
+| Syncthing | 跨设备同步存档 | 按需勾选 |
+| LinkSave | 通过 WebDAV 同步游戏内存档 | 按需勾选 |
 
 首次进入向导时，按 **A** 勾选，按 **X 或 START** 应用更改。按 **B** 或闲置 60 秒可跳过，之后在「应用 → 中国区应用管理」重新打开。
 
 > [!IMPORTANT]
 > **取消已安装项目的勾选并确认，会卸载该项目。** 只想加装新应用时，请保留原有勾选。标为「外部安装」的应用由商店或用户自行维护。
+
+### 国区商店软件列表（37 款）
+
+以下为 0.8.3 整理时的[国区商店目录](https://github.com/zjz1012/BananaLinux/blob/china-edition/store/catalog.json)，包含部分系统内置应用。可在掌机商店或 CFM 网页版商店查看，具体以当前机型刷新后的清单为准。
+
+| 分类 | 软件名称 |
+|---|---|
+| 模拟器与游戏运行工具（13） | GBA DS、EasyCast、EasyPSP、Peel 3DS、Pocket Native、PokeDaisy、Neroli、PocketMZ、EasyRPG、BananOS-DOS、BananOS-PC98、PocketRM、ONScripter Yuri |
+| 影音、直播与阅读（8） | Qmunana、eReaderDS、Banana Player、Bilinana、Manganana、Banana Air、Twinana、CMP |
+| 文件、存档与系统工具（6） | SaveDeck、Poketool、Bshare、PortMaster、CananaFileManager、RG DS SSH |
+| 浏览、通信与串流（4） | BananaBrowser、BananaDeck、Moonlight、BananaChat |
+| 游戏与学习（6） | Pixelado Party、Banana Kana、Döda Kvarter、TOUGE Pocket、仙剑奇侠传四 · OpenPAL4、Balatro Native |
 
 ## 汉化维护
 
@@ -96,7 +112,7 @@ Majirefy、Zhimiao 共同维护[简体中文](ui/assets/lang/zh-cn.tsv)和[繁�
 - **GBAds 遮罩切换器（轻量化优化版）**（原开发者：**香香猛男**，实现与优化：**Zhimiao**，适用 RG DS Plus）：[bezelswitch-addon.zip](https://github.com/zjz1012/BananaLinux/releases/download/extras-v1/bezelswitch-addon.zip)（内置 8 套 1024×768 GBA DS 边框遮罩与实时预览界面，瘦身至 4.1 MB，解压至 TF 卡根目录后在「应用」栏打开）；
 - **DraStic / SuperDrastic 中文补丁包**（作者：**xboo1985**，适用 BananaOS 0.7.0）：[xboo1985/DraStic_CN_BananaOS](https://github.com/xboo1985/DraStic_CN_BananaOS)（菜单、选项、按键页与金手指名称全中文，带六档倍速，支持一键安装与一键还原）；
 - **Banana Player 简体中文汉化补丁**（作者：**xboo1985**）：[xboo1985/banana-player-zh](https://github.com/xboo1985/banana-player-zh)（双屏媒体播放器 Banana Player 的简体中文汉化，含 576 条词条表与预编译 aarch64 二进制）；
-- **CananaFileManager 文件管理器**（作者：**LQ / acggxx**）：[acggxx/CananaFileManager](https://github.com/acggxx/CananaFileManager)（中文特供版已内置，支持无线传文件、封面刮削、商店与主题管理）。
+- **CananaFileManager 文件管理器**（作者：**LQ / acggxx**）：[acggxx/CananaFileManager](https://github.com/acggxx/CananaFileManager)（中文特供版已内置，支持文件管理、USB 直连、网页版商店、主题管理和 LinkRom 在线封面刮削（试用））。
 
 ## 社区贡献者与致谢
 
