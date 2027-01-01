@@ -287,7 +287,28 @@ def done():
         change(CONF / ".cn-apps-rev", rev + b"\n")
 
 
+def provision_cfm():
+    # Once per bundled version, independently of the optional wizard.
+    stamp = CONF / ".cn-cfm-version"
+    previous = read(stamp)
+    version = (SHARE / "filemanager/VERSION").read_bytes().strip()
+    if not re.fullmatch(rb"\d+(\.\d+)*", version):
+        raise ValueError("invalid bundled CFM version")
+    if previous and previous.strip() == version:
+        return
+    old = read(TILES / "CananaFileManager.sh")
+    if old is not None and not managed_tile("filemanager", old):
+        return  # Never claim a custom launcher.
+    if previous and old is None and not any(legacy_tiles()):
+        return  # Respect uninstall after initial provisioning.
+    main("add", "filemanager")
+    with transaction() as change:
+        change(stamp, version + b"\n")
+
+
 def main(action, app=None):
+    if action == "provision-cfm":
+        return provision_cfm()
     if action == "migrate-catalog":
         return migrate_catalog()
     if action == "status":

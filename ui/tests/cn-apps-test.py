@@ -43,6 +43,36 @@ class Card(unittest.TestCase):
 
         (self.share / "filemanager/VERSION").write_text("1.1.9\n")
 
+    def test_boot_cfm(self):
+        self.main("provision-cfm")
+        tile = self.tiles / "CananaFileManager.sh"
+        self.assertTrue(tile.exists())
+        self.main("del", "filemanager")
+        self.main("provision-cfm")
+        (self.share / "filemanager/VERSION").write_text("1.2.0")
+        self.main("provision-cfm")
+        self.assertFalse(tile.exists())
+
+    def test_boot_cfm_migration_retry(self):
+        legacy = self.tiles / "FileManager.sh"
+        legacy.write_bytes(self.g["LEGACY_FILE"])
+        self.xml.write_text("<broken>")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.main("provision-cfm")
+        self.assertTrue(legacy.exists())
+        self.assertFalse((self.conf / ".cn-cfm-version").exists())
+        self.xml.unlink()
+        self.main("provision-cfm")
+        self.assertFalse(legacy.exists())
+        self.assertTrue((self.tiles / "CananaFileManager.sh").exists())
+
+    def test_boot_cfm_preserves_store_upgrade(self):
+        self.main("add", "filemanager")
+        version = self.g["CFM"] / "VERSION"
+        version.write_text("1.10.0")
+        self.main("provision-cfm")
+        self.assertEqual(version.read_text(), "1.10.0")
+
     def test_legacy_cfm_after_ota(self):
         app = self.data / "store/apps/cananafilemanager"
         script = (LIB / "run-filemanager").read_text().replace("/data/", f"{self.data}/")

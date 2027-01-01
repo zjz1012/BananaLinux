@@ -133,6 +133,9 @@ mount_data || {
     echo "${DISK}p4 could not be mounted" > /run/banana/data-failed
 }
 /usr/libexec/banana/data-layout
+if [ ! -e /run/banana/data-failed ]; then
+    /usr/libexec/banana/cn-app provision-cfm || echo "CFM installation failed; retrying next boot" >&2
+fi
 if [ -x /usr/bin/cn-apps-ui ]; then
     touch /run/banana/cn-wizard
     /usr/bin/cn-apps-ui --wizard </dev/null >/dev/null 2>&1 || true

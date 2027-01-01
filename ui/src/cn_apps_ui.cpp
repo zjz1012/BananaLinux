@@ -300,12 +300,17 @@ int main(int argc, char **argv) {
         { "linksave",    "LinkSave WebDAV 存档同步",  "同步游戏内存档，与家庭服务器自动互斥防冲突",     "",         false, false },
     };
 
+    // CFM is provisioned before the wizard. Keep it in manual management.
+    if (wizard) {
+        apps.erase(std::remove_if(apps.begin(), apps.end(), [](const AppEntry &a) {
+            return !strcmp(a.id, "filemanager");
+        }), apps.end());
+    }
     if (!loadState(apps)) return 1;
     bool anyInstalled = std::any_of(apps.begin(), apps.end(), [](const AppEntry &a) { return a.installed; });
-    // Fresh install default: pre-check NetBoost & CananaFileManager
+    // Fresh install default: pre-check NetBoost
     if (!anyInstalled && readFileTrim("/data/banana/.cn-apps-rev").empty()) {
         apps[0].checked = true;
-        apps[1].checked = true;
     }
 
 #ifndef PREVIEW_ONLY
