@@ -125,14 +125,17 @@ def managed_tile(app, script):
 
 
 def filemanager(change):
+    src = SHARE / "filemanager"
+    bundled = (src / "VERSION").read_bytes().strip()
+    if not re.fullmatch(rb"\d+(\.\d+)*", bundled):
+        raise ValueError("invalid bundled CFM version")
     version = (read(CFM / "VERSION") or b"").strip()
     if version and (not re.fullmatch(rb"\d+(\.\d+)*", version)
-                    or tuple(map(int, version.split(b"."))) > (1, 0, 26)):
+                    or tuple(map(int, version.split(b"."))) > tuple(map(int, bundled.split(b".")))):
         if not (CFM / "menu.py").is_file():
             raise ValueError("incomplete Store installation")
         return launcher("filemanager") if (CFM / "launch.sh").is_file() else old_file_tile()
-    src = SHARE / "filemanager"
-    for name in ("VERSION", "launch.sh", "menu.py", "CananaFileManager.py", "start.sh", "stop.sh"):
+    for name in ("launch.sh", "menu.py", "CananaFileManager.py", "start.sh", "stop.sh"):
         if not (src / name).is_file():
             raise FileNotFoundError(name)
     for path in src.rglob("*"):

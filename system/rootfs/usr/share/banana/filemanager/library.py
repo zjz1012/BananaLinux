@@ -20,53 +20,127 @@ import urllib.parse
 
 # ---------- 平台表（与 core/platforms.py 一致；dict 顺序即扩展名兜底优先级） ----------
 BANANA_SYSTEMS = {
-    "nds": {"name": "Nintendo DS", "ext": ("nds", "dsi", "cia", "zip", "7z")},
-    "gba": {"name": "Game Boy Advance", "ext": ("gba", "zip", "7z")},
-    "gbc": {"name": "Game Boy Color", "ext": ("gbc", "gb", "zip", "7z")},
-    "gb": {"name": "Game Boy", "ext": ("gb", "zip", "7z")},
-    "nes": {"name": "NES", "ext": ("nes", "zip", "7z")},
-    "snes": {"name": "Super Nintendo", "ext": ("sfc", "smc", "zip", "7z")},
-    "megadrive": {"name": "Mega Drive", "ext": ("md", "gen", "bin", "smd", "zip", "7z")},
-    "c64": {"name": "Commodore 64", "ext": ("d64", "d71", "d81", "tap", "t64", "prg", "crt", "zip", "7z")},
-    "zxspectrum": {"name": "ZX Spectrum", "ext": ("tap", "tzx", "z80", "sna", "szx", "dsk", "trd", "zip", "7z")},
-    "psx": {"name": "PlayStation", "ext": ("chd", "cue", "pbp", "m3u")},
-    "n64": {"name": "Nintendo 64", "ext": ("n64", "z64", "v64", "zip", "7z")},
-    "3ds": {"name": "Nintendo 3DS", "ext": ("3ds", "cci", "cxi", "app", "cia", "3dsx", "zip", "7z")},
-    "gameandwatch": {"name": "Game & Watch", "ext": ("zip",)},
-    "pico-8": {"name": "PICO-8", "ext": ("p8", "p8.png")},
-    "psp": {"name": "PSP", "ext": ("iso", "cso", "chd", "pbp")},
-    "ps2": {"name": "PlayStation 2", "ext": ("iso", "chd", "cso", "bin", "cue", "m3u", "zip", "7z")},
-    "arcade": {"name": "Arcade (FBNEO)", "ext": ("zip", "7z")},
-    "neogeo": {"name": "Neo Geo", "ext": ("zip", "7z")},
-    "cps1": {"name": "CPS-1", "ext": ("zip", "7z")},
-    "cps2": {"name": "CPS-2", "ext": ("zip", "7z")},
-    "cps3": {"name": "CPS-3", "ext": ("zip", "7z")},
+    'nds': {"name": 'Nintendo DS', "ext": ('nds', 'dsi', 'cia', 'zip', '7z')},
+    'gba': {"name": 'Game Boy Advance', "ext": ('gba', 'zip', '7z')},
+    'gbc': {"name": 'Game Boy Color', "ext": ('gbc', 'gb', 'zip', '7z')},
+    'gb': {"name": 'Game Boy', "ext": ('gb', 'zip', '7z')},
+    'nes': {"name": 'Nintendo Entertainment System', "ext": ('nes', 'zip', '7z')},
+    'snes': {"name": 'Super Nintendo', "ext": ('sfc', 'smc', 'zip', '7z')},
+    'megadrive': {"name": 'Mega Drive', "ext": ('md', 'gen', 'bin', 'smd', 'zip', '7z')},
+    'c64': {"name": 'Commodore 64', "ext": ('d64', 'd71', 'd81', 'tap', 't64', 'prg', 'crt', 'zip', '7z')},
+    'zxspectrum': {"name": 'ZX Spectrum', "ext": ('tap', 'tzx', 'z80', 'sna', 'szx', 'dsk', 'trd', 'zip', '7z')},
+    'psx': {"name": 'PlayStation', "ext": ('chd', 'cue', 'pbp', 'm3u')},
+    'n64': {"name": 'Nintendo 64', "ext": ('n64', 'z64', 'v64', 'zip', '7z')},
+    '3ds': {"name": 'Nintendo 3DS', "ext": ('3ds', 'cci', 'cxi', 'app', 'cia', '3dsx', 'zip', '7z', 'sh')},
+    'gameandwatch': {"name": 'Game & Watch', "ext": ('zip', 'mgw', '7z')},
+    'pico-8': {"name": 'PICO-8', "ext": ('p8', 'p8.png')},
+    'psp': {"name": 'PSP', "ext": ('iso', 'cso', 'chd', 'pbp')},
+    'ps2': {"name": 'PlayStation 2', "ext": ('iso', 'chd', 'cso', 'bin', 'cue', 'm3u', 'zip', '7z')},
+    'arcade': {"name": 'Arcade', "ext": ('zip', '7z')},
+    'neogeo': {"name": 'Neo Geo', "ext": ('zip', '7z')},
+    'cps1': {"name": 'CPS-1', "ext": ('zip', '7z')},
+    'cps2': {"name": 'CPS-2', "ext": ('zip', '7z')},
+    'cps3': {"name": 'CPS-3', "ext": ('zip', '7z')},
+    'fds': {"name": 'Famicom Disk System', "ext": ('fds', 'zip', '7z')},
+    'mastersystem': {"name": 'Master System', "ext": ('sms', 'bin', 'zip', '7z')},
+    'gamegear': {"name": 'Game Gear', "ext": ('gg', 'bin', 'zip', '7z')},
+    'sg-1000': {"name": 'SG-1000', "ext": ('sg', 'bin', 'zip', '7z')},
+    'megacd': {"name": 'Mega CD', "ext": ('chd', 'cue', 'm3u')},
+    'sega32x': {"name": '32X', "ext": ('32x', 'zip', '7z')},
+    'amstradcpc': {"name": 'Amstrad CPC', "ext": ('dsk', 'sna', 'tap', 'cdt', 'voc', 'cpr', 'm3u', 'zip')},
+    'dreamcast': {"name": 'Dreamcast', "ext": ('chd', 'cdi', 'gdi', 'cue', 'm3u')},
+    'atari800': {"name": 'Atari 800', "ext": ('atr', 'atx', 'xfd', 'dcm', 'xex', 'com', 'cas', 'car', 'rom', 'bin', 'm3u', 'zip')},
+    'atari5200': {"name": 'Atari 5200', "ext": ('a52', 'bin', 'rom', 'zip')},
+    'dos': {"name": 'DOS', "ext": ('zip', 'dosz', 'iso', 'chd', 'cue', 'ins', 'img', 'ima', 'vhd', 'm3u', 'm3u8', 'conf')},
+    'ngp': {"name": 'Neo Geo Pocket', "ext": ('ngp', 'ngc', 'zip', '7z')},
+    'ngpc': {"name": 'Neo Geo Pocket Color', "ext": ('ngc', 'ngp', 'zip', '7z')},
+    'wonderswan': {"name": 'WonderSwan', "ext": ('ws', 'zip', '7z')},
+    'wonderswancolor': {"name": 'WonderSwan Color', "ext": ('wsc', 'ws', 'zip', '7z')},
+    'atarilynx': {"name": 'Lynx', "ext": ('lnx', 'lyx', 'o', 'zip', '7z')},
+    'virtualboy': {"name": 'Virtual Boy', "ext": ('vb', 'vboy', 'zip', '7z')},
+    'pokemini': {"name": 'Pokémon mini', "ext": ('min', 'zip', '7z')},
+    'pcengine': {"name": 'PC Engine', "ext": ('pce', 'zip', '7z')},
+    'pcenginecd': {"name": 'PC Engine CD', "ext": ('chd', 'cue', 'ccd', 'm3u')},
+    'atari2600': {"name": 'Atari 2600', "ext": ('a26', 'bin', 'zip', '7z')},
+    'atari7800': {"name": 'Atari 7800', "ext": ('a78', 'bin', 'zip', '7z')},
+    'colecovision': {"name": 'ColecoVision', "ext": ('col', 'cv', 'rom', 'bin', 'zip', '7z')},
+    'intellivision': {"name": 'Intellivision', "ext": ('int', 'rom', 'bin', 'zip', '7z')},
+    'vectrex': {"name": 'Vectrex', "ext": ('vec', 'gam', 'bin', 'zip', '7z')},
+    'odyssey2': {"name": 'Odyssey 2', "ext": ('bin', 'zip', '7z')},
+    'tic-80': {"name": 'TIC-80', "ext": ('tic', 'png')},
+    'arduboy': {"name": 'Arduboy', "ext": ('hex', 'arduboy')},
+    'saturn': {"name": 'Sega Saturn', "ext": ('chd', 'cue', 'iso', 'm3u')},
+    'naomi': {"name": 'Sega NAOMI', "ext": ('zip', '7z', 'lst')},
+    'atomiswave': {"name": 'Atomiswave', "ext": ('zip', '7z')},
+    'msx': {"name": 'MSX', "ext": ('rom', 'dsk', 'm3u', 'cas', 'zip', '7z')},
+    'neocd': {"name": 'Neo Geo CD', "ext": ('chd', 'cue', 'iso')},
+    'amiga': {"name": 'Amiga', "ext": ('adf', 'adz', 'dms', 'ipf', 'hdf', 'zip')},
+    'atarist': {"name": 'Atari ST', "ext": ('st', 'msa', 'stx', 'dim', 'zip')},
+    'vic20': {"name": 'Commodore VIC-20', "ext": ('prg', 'd64', 't64', 'tap', 'zip')},
+    'easyrpg': {"name": 'EasyRPG', "ext": ('zip', 'ldb')},
+    'openbor': {"name": 'OpenBOR', "ext": ('pak', 'sh', 'zip')},
 }
+
 
 SOURCE_ALIASES = {
-    "GBA": "gba", "GBA hack": "gba", "GBA vib": "gba", "GB": "gb", "GBC": "gbc",
-    "NES": "nes", "MD": "megadrive", "Megadrive": "megadrive", "Mega Drive": "megadrive",
-    "NDS": "nds", "N64": "n64", "PS1": "psx", "PSX": "psx", "SFC": "snes", "SNES": "snes",
-    "C64": "c64", "ZX": "zxspectrum", "PICO-8": "pico-8", "PSP": "psp", "ARCADE": "arcade",
-    "FBNEO": "arcade", "FBNeo": "arcade", "NeoGeo": "neogeo", "NEOGEO": "neogeo",
-    "CPS1": "cps1", "CPS2": "cps2", "CPS3": "cps3",
-    "PS2": "ps2", "PlayStation 2": "ps2", "PCSX2": "ps2",
-    "3DS": "3ds", "N3DS": "3ds", "Nintendo 3DS": "3ds",
-    # SaveDeck / 整合包平台目录名（官方 / 非官方 / hack 变体）
-    "FC": "nes", "FC官方": "nes", "FC非官方": "nes", "FC hack": "nes", "FC Hack": "nes",
-    "SFC hack": "snes", "SFC Hack": "snes", "SFC hack版": "snes",
-    "MD hack": "megadrive", "MD Hack": "megadrive",
-    "GBC官方": "gbc", "GBC非官方": "gbc", "GBC hack": "gbc",
-    "GB官方": "gb", "GB非官方": "gb", "GB hack": "gb",
-    "GBA官方": "gba", "GBA非官方": "gba",
-    # ES-DE（EmulationStation Desktop Edition）的默认系统目录名
-    "famicom": "nes", "genesis": "megadrive", "megadrivejp": "megadrive",
-    "megadrive-japan": "megadrive", "pico8": "pico-8", "fba": "arcade", "fbneo": "arcade",
-    "mame": "arcade", "snesna": "snes",
+    '3DS': '3ds', 'N3DS': '3ds', 'nintendo 3ds': '3ds', 'Nintendo 3DS': '3ds',
+    'pocket native': '3ds', 'amstrad': 'amstradcpc', 'amstrad cpc': 'amstradcpc',
+    'cpc': 'amstradcpc', 'cpc 464': 'amstradcpc', 'cpc 6128': 'amstradcpc',
+    'cpc464': 'amstradcpc', 'cpc6128': 'amstradcpc', 'ARCADE': 'arcade', 'fba': 'arcade',
+    'fbn': 'arcade', 'fbneo': 'arcade', 'FBNEO': 'arcade', 'FBNeo': 'arcade',
+    'finalburn neo': 'arcade', 'HBMAME': 'arcade', 'mame': 'arcade', 'PGM2': 'arcade',
+    'VARCADE': 'arcade', 'arduboy fx': 'arduboy', '2600': 'atari2600', 'A2600': 'atari2600',
+    'atari': 'atari2600', 'atari vcs': 'atari2600', 'vcs': 'atari2600', '5200': 'atari5200',
+    'a5200': 'atari5200', 'A5200': 'atari5200', 'atari 5200': 'atari5200', '7800': 'atari7800',
+    'A7800': 'atari7800', 'a800': 'atari800', 'A800': 'atari800', 'atari 130xe': 'atari800',
+    'atari 8-bit': 'atari800', 'atari 800': 'atari800', 'atari xe': 'atari800',
+    'atari xl': 'atari800', 'atari800xl': 'atari800', 'xegs': 'atari800',
+    'atari lynx': 'atarilynx', 'lynx': 'atarilynx', 'LYNX': 'atarilynx', 'C64': 'c64',
+    'cbm64': 'c64', 'commodore 64': 'c64', 'vic64': 'c64', 'coleco': 'colecovision',
+    'coleco vision': 'colecovision', 'capcom cps1': 'cps1', 'cps 1': 'cps1', 'cps-i': 'cps1',
+    'CPS1': 'cps1', 'capcom cps2': 'cps2', 'cps 2': 'cps2', 'cps-ii': 'cps2', 'CPS2': 'cps2',
+    'capcom cps3': 'cps3', 'cps 3': 'cps3', 'cps-iii': 'cps3', 'CPS3': 'cps3', 'DOS': 'dos',
+    'dosbox': 'dos', 'ms-dos': 'dos', 'msdos': 'dos', 'pc': 'dos', 'pc dos': 'dos',
+    'dc': 'dreamcast', 'DC': 'dreamcast', 'DREAMCAST': 'dreamcast',
+    'sega dreamcast': 'dreamcast', 'disk system': 'fds', 'famicom disk system': 'fds',
+    'FDS': 'fds', 'game & watch': 'gameandwatch', 'game and watch': 'gameandwatch',
+    'gw': 'gameandwatch', 'GW': 'gameandwatch', 'gg': 'gamegear', 'GG': 'gamegear',
+    'sega game gear': 'gamegear', 'GB': 'gb', 'GB hack': 'gb', 'GB官方': 'gb', 'GB非官方': 'gb',
+    'GBA': 'gba', 'GBA hack': 'gba', 'GBA vib': 'gba', 'GBA官方': 'gba', 'GBA非官方': 'gba',
+    'GBC': 'gbc', 'GBC hack': 'gbc', 'GBC官方': 'gbc', 'GBC非官方': 'gbc', 'intv': 'intellivision',
+    'mattel intellivision': 'intellivision', 'mark iii': 'mastersystem',
+    'sega master system': 'mastersystem', 'sms': 'mastersystem', 'SMS': 'mastersystem',
+    'MDCD': 'megacd', 'mega-cd': 'megacd', 'sega cd': 'megacd', 'sega mega cd': 'megacd',
+    'segacd': 'megacd', 'SEGACD': 'megacd', 'genesis': 'megadrive', 'MD': 'megadrive',
+    'MD hack': 'megadrive', 'MD Hack': 'megadrive', 'Mega Drive': 'megadrive',
+    'Megadrive': 'megadrive', 'megadrive-japan': 'megadrive', 'megadrivejp': 'megadrive',
+    'N64': 'n64', 'NDS': 'nds', 'aes': 'neogeo', 'mvs': 'neogeo', 'neo geo': 'neogeo',
+    'neo-geo': 'neogeo', 'NeoGeo': 'neogeo', 'NEOGEO': 'neogeo', 'famicom': 'nes', 'FC': 'nes',
+    'FC hack': 'nes', 'FC Hack': 'nes', 'FC官方': 'nes', 'FC非官方': 'nes', 'NES': 'nes',
+    'neo geo pocket': 'ngp', 'neogeo pocket': 'ngp', 'neo geo pocket color': 'ngpc',
+    'neogeo pocket color': 'ngpc', 'odyssey': 'odyssey2', 'odyssey 2': 'odyssey2',
+    'philips videopac': 'odyssey2', 'videopac': 'odyssey2', 'pce': 'pcengine',
+    'PCE': 'pcengine', 'tg16': 'pcengine', 'TG16': 'pcengine', 'turbografx': 'pcengine',
+    'turbografx 16': 'pcengine', 'turbografx-16': 'pcengine', 'pce-cd': 'pcenginecd',
+    'pcecd': 'pcenginecd', 'PCECD': 'pcenginecd', 'tg16cd': 'pcenginecd',
+    'turbografx cd': 'pcenginecd', 'turbografx-cd': 'pcenginecd', 'PICO': 'pico-8',
+    'PICO-8': 'pico-8', 'pico8': 'pico-8', 'POKE': 'pokemini', 'pokemon mini': 'pokemini',
+    'pokémon mini': 'pokemini', 'PCSX2': 'ps2', 'PlayStation 2': 'ps2', 'PS2': 'ps2',
+    'playstation portable': 'psp', 'PSP': 'psp', 'sony psp': 'psp', 'PS': 'psx', 'PS1': 'psx',
+    'PSX': 'psx', '32x': 'sega32x', '32X': 'sega32x', 'sega 32x': 'sega32x',
+    'sega sg-1000': 'sg-1000', 'sg1000': 'sg-1000', 'SFC': 'snes', 'SFC hack': 'snes',
+    'SFC Hack': 'snes', 'SFC hack版': 'snes', 'SNES': 'snes', 'snesna': 'snes', 'tic': 'tic-80',
+    'tic80': 'tic-80', 'gce vectrex': 'vectrex', 'vb': 'virtualboy', 'VB': 'virtualboy',
+    'virtual boy': 'virtualboy', 'wonder swan': 'wonderswan', 'WONDERSWAN': 'wonderswan',
+    'ws': 'wonderswan', 'WS': 'wonderswan', 'wonder swan color': 'wonderswancolor',
+    'wsc': 'wonderswancolor', 'WSC': 'wonderswancolor', 'spectrum': 'zxspectrum',
+    'spectrum 128k': 'zxspectrum', 'spectrum 48k': 'zxspectrum', 'zx': 'zxspectrum',
+    'ZX': 'zxspectrum', 'zx spectrum': 'zxspectrum'
 }
+
 _ALIAS_LOWER = {k.lower(): v for k, v in SOURCE_ALIASES.items()}
 
-UNSUPPORTED_HINTS = ("DC", "NGC", "PSVITA", "SS", "WII", "NAOMI")
+UNSUPPORTED_HINTS = ('NGC', 'PSVITA', 'WII')
 
 MEDIA_SLOTS = ("box", "cart", "label")
 ES_MEDIA_TYPES = (
@@ -202,7 +276,7 @@ def scan_target(root):
                 depth = os.path.relpath(cur, base).count(os.sep)
                 if depth >= 2:
                     dirs[:] = []
-                dirs[:] = [d for d in dirs if d.lower() != "media"]
+                dirs[:] = [d for d in dirs if d.lower() not in ("media", "imgs") and not d.startswith(".")]
                 for f in files:
                     stem, ext = split_rom_name(f, exts)
                     if ext in exts and stem:
@@ -293,7 +367,7 @@ _TEXTS = {
     "intro_t": "游戏管理",
     "intro_b": "选电脑上的 ROM 文件夹和素材 / 封面文件夹，页面里识别平台、匹配封面，再和掌机 roms 对比；"
         "选 ROM 文件夹时会自动寻找并匹配其中的封面素材，也可另选素材文件夹；"
-        "素材支持天马 media、ES-DE downloaded_media、SaveDeck（savedeck.toml + media/<游戏>/cover）。"
+        "素材支持 Imgs 同名封面（<平台>/Imgs）、天马 media、ES-DE downloaded_media、SaveDeck（savedeck.toml + media/<游戏>/cover）。"
         "支持列表 / 封面墙、搜索与平台筛选、多选 / 反选、手动封面、WebP 转 PNG、失败重试；"
         "缺的项目勾上后传输（复用 4MB 分片上传，掌机下屏看进度，可暂停 / 取消）；"
         "勾选已有游戏后点「删除所选」可从掌机删 ROM 或仅删封面；"
@@ -312,7 +386,7 @@ _TEXTS = {
     "pickmedia": "🖼 选择素材 / 封面文件夹（可选）",
     "clearmedia": "清除素材",
     "romnone": "未选择 ROM 文件夹",
-    "mednone": "未选择素材（天马 media / ES-DE downloaded_media / SaveDeck）",
+    "mednone": "未选择素材（Imgs / 天马 media / ES-DE downloaded_media / SaveDeck）",
     "s2": "2. 掌机目标",
     "refresh": "🔄 刷新掌机现状",
     "s3": "3. 游戏列表与操作",
@@ -346,7 +420,7 @@ _TEXTS = {
     "footnote": "封面目标路径：roms/<平台>/media/box/<名字>.<png|jpg>（字标在 media/label）。"
         "掌机上已有同名 ROM 时跳过 ROM，只补缺的封面 / 字标；WebP 会在浏览器里转成 PNG。"
         "右上角「⚡ 自动刮削」会先弹出二次菜单选择平台 / 游戏 / 刮削阶段，依次执行："
-        "① 卡1/卡2 内部天马 · ES-DE · Imgs 素材匹配 → ② 在线刮削，只补缺失的封面；"
+        "① 卡1/卡2 内部天马 · ES-DE · Imgs 素材匹配 → ② 机内刮削，只补缺失的封面；"
         "两卡 roms/<平台>/Imgs 也是封面。"
         "手动封面只影响本次上传；要从掌机清理，先勾选游戏再点「删除所选」（可选仅删封面或删 ROM 与封面）。"
         "切到「掌机已有 ROM」可不选本地目录，直接列出卡上已有游戏与封面并清理；"
@@ -631,7 +705,7 @@ html.dark .dlgwarn{background:#3a1d1d;border-color:#5c2d2d;color:#f0a3a3}
   <button class="btn" id="mLib" onclick="setMode('local')">[[tab_local]]</button>
   <button class="btn" id="mCard" onclick="setMode('card')">[[tab_card]]</button>
   <span style="flex:1"></span>
-  <button class="btn pri" id="asBtn" onclick="openAutoScrapeDlg()" title="弹出二次菜单选择平台 / 游戏 / 刮削阶段；顺序：① 卡1/卡2 天马·ES·Imgs 素材匹配 → ② 在线刮削，只补封面，已有图不覆盖">⚡ 自动刮削</button>
+  <button class="btn pri" id="asBtn" onclick="openAutoScrapeDlg()" title="弹出二次菜单选择平台 / 游戏 / 刮削阶段；顺序：① 卡1/卡2 天马·ES·Imgs 素材匹配 → ② 机内刮削，只补封面，已有图不覆盖">⚡ 自动刮削</button>
  </div>
  <div id="asPanel" style="display:none;margin:-4px 0 10px">
   <div class="asbar"><i id="asBar"></i></div>
@@ -847,7 +921,7 @@ function baseStemOf(rel){
 /* 素材索引：{legacy:{gdirLower:{display,box,label}}, es:{type:{sysKey:{relLower:{stemLower:{rank,stem,file}}}}},
               save:{sys:{keyLower:{display,file}}}} */
 async function buildMediaIndex(files){
- const legacy={},legacyRank={},es={},save={};let count=0,savePlatforms=0,saveGames=0,saveSkipped=0;
+ const legacy={},legacyRank={},es={},save={},imgs={};let count=0,savePlatforms=0,saveGames=0,saveSkipped=0;
  const recs=[];
  for(const f of files){
   const rp=String(f.webkitRelativePath||f.name||'').replace(/\\/g,'/');
@@ -938,6 +1012,19 @@ async function buildMediaIndex(files){
   const f=r.f,fname=r.fname,dirs=r.dirs;
   let ext='';for(const x of IMG_EXT){if(r.low.length>x.length&&r.low.slice(-x.length)===x){ext=x;break;}}
   if(!ext)continue;
+  /* 平台封面包扁平目录：<平台>/Imgs/<同名>.(png|jpg|jpeg|webp)（兼容 Imgs 内子文件夹） */
+  let ik=-1;
+  for(let i=dirs.length-1;i>=0;i--){if(dirs[i].toLowerCase()==='imgs'){ik=i;break;}}
+  if(ik>=0){
+   const isys=idForFolder(dirs[ik-1])||'*';
+   const relId=dirs.slice(ik+1).join('/').toLowerCase();
+   const stem=fname.replace(/\.[^.]+$/,'');
+   const rank=IMG_EXT.indexOf(ext);
+   const bySys=imgs[isys]=imgs[isys]||{},byRel=bySys[relId]=bySys[relId]||{};
+   const key=String(stem).toLowerCase(),cur=byRel[key];
+   if(!cur||rank<cur.rank)byRel[key]={rank:rank,stem:stem,file:f};
+   count++;continue;
+  }
   /* ES-DE：路径里有 covers / marquees 等媒体类型目录 */
   let k=-1;
   for(let i=dirs.length-1;i>=0;i--){if(ES_TYPES.indexOf(dirs[i].toLowerCase())>=0){k=i;break;}}
@@ -972,7 +1059,7 @@ async function buildMediaIndex(files){
   if(!legacyRank[rk]||rank>legacyRank[rk]){cur[slot]={file:f};legacyRank[rk]=rank;}
   count++;
  }
- return {legacy:legacy,es:es,save:save,count:count,savePlatforms:savePlatforms,saveGames:saveGames,saveSkipped:saveSkipped};
+ return {legacy:legacy,es:es,save:save,imgs:imgs,count:count,savePlatforms:savePlatforms,saveGames:saveGames,saveSkipped:saveSkipped};
 }
 /* 给一个游戏找图：先 ES-DE（covers→box / marquees→label），再用 legacy 补空槽 */
 function matchMedia(g,idx){
@@ -1005,6 +1092,30 @@ function matchMedia(g,idx){
    if(found)break;
   }
   if(found)art[slot]=found;
+ }
+ /* Imgs 扁平封面：先按当前平台目录桶（根目录优先），再查未归平台的 '*' 桶；支持同名与去括号/模糊兜底 */
+ if(!art.box&&idx.imgs){
+  const ikeys=[];
+  if(g.sys&&idx.imgs[g.sys])ikeys.push(g.sys);
+  if(idx.imgs['*'])ikeys.push('*');
+  for(const sk of ikeys){
+   const byRel=idx.imgs[sk]||{};
+   const rks=Object.keys(byRel).sort(function(a,b){return (a===''?0:1)-(b===''?0:1);});
+   for(const rk of rks){
+    const bucket=byRel[rk]||{},m=new Map();
+    for(const k in bucket){const val=bucket[k];m.set(k,{display:val.stem,value:val});}
+    let res=matchNames(m,g.stem);
+    if(res[0]==='none'&&g.esStem&&g.esStem.toLowerCase()!==String(g.stem).toLowerCase())res=matchNames(m,g.esStem);
+    const v=res[1]&&res[1].value;
+    if(res[0]!=='none'&&v&&v.file){
+     art.box=v.file;
+     if(res[0]==='exact')hitExact=true;else hitFuzzy=true;
+     if(!mediaName)mediaName='Imgs:'+v.stem;
+     break;
+    }
+   }
+   if(art.box)break;
+  }
  }
  /* SaveDeck：cover / boxFront 填 box 槽，logo 填 label 槽（按游戏 name / file 名 / 封面目录名匹配） */
  if((!art.box||!art.label)&&idx.save&&idx.save[g.sys]){
@@ -1072,7 +1183,7 @@ function scanRomFiles(files){
   const fname=segs[segs.length-1],dirs=segs.slice(0,-1);
   const full=dirs.concat([fname]).join('/');const src=full.toLowerCase();
   let skip=false;
-  for(const d of dirs){const l=d.toLowerCase();if(l==='media'||l==='images'||l==='videos'||l==='manuals'||l==='downloaded_images'){skip=true;break;}}
+  for(const d of dirs){const l=d.toLowerCase();if(l==='media'||l==='imgs'||l==='images'||l==='videos'||l==='manuals'||l==='downloaded_images'){skip=true;break;}}
   if(skip)continue;
   let sys=null,cut=-1,blocked=false;
   for(let i=dirs.length-1;i>=0;i--){const sid=idForFolder(dirs[i]);if(sid){sys=sid;cut=i;break;}
@@ -1125,7 +1236,7 @@ async function clearRomPicks(){
  ROM_PICKS=[];
  clearGames();ROMSTAT={files:0,unknown:0};
  if(MEDIA_AUTO){MEDIA=null;MEDIA_AUTO=false;
-  $('mediaInfo').textContent=L('未选择素材（天马 media / ES-DE downloaded_media / SaveDeck）');}
+  $('mediaInfo').textContent=L('未选择素材（Imgs / 天马 media / ES-DE downloaded_media / SaveDeck）');}
  $('romInfo').textContent=L('未选择 ROM 文件夹');
  renderRomPicks();
  buildStatusFilter();buildSysFilter();renderAll();
@@ -1298,7 +1409,7 @@ async function applyRomFiles(files){
   toast(L('已从 ROM 文件夹找到 ')+MEDIA.count+L(' 张封面素材，匹配到 ')+matched+L(' 个游戏'));
  }else if((!found||!found.count)&&MEDIA_AUTO){
   MEDIA=null;MEDIA_AUTO=false;
-  $('mediaInfo').textContent=L('未选择素材（天马 media / ES-DE downloaded_media / SaveDeck）');
+  $('mediaInfo').textContent=L('未选择素材（Imgs / 天马 media / ES-DE downloaded_media / SaveDeck）');
   matchAllMedia();compareAll();initSelDefault();renderAll();
  }
 }
@@ -1308,7 +1419,7 @@ function fmRomInfo(){
   +(ROMSTAT.unknown?(L('，未识别 ')+ROMSTAT.unknown+L(' 个文件')):'');
 }
 function mediaInfoText(M){
- if(!M||!M.count)return L('没有发现可用的封面图（天马 boxfront / logo、ES-DE covers / marquees 或 SaveDeck savedeck.toml + cover）');
+ if(!M||!M.count)return L('没有发现可用的封面图（Imgs 同名图、天马 boxfront / logo、ES-DE covers / marquees 或 SaveDeck savedeck.toml + cover）');
  let s=L('已索引 ')+M.count+L(' 张素材图');
  if(M.saveGames)s+=' · SaveDeck '+M.savePlatforms+L(' 个平台 / ')+M.saveGames+L(' 个游戏');
  if(M.saveSkipped)s+='（'+M.saveSkipped+L(' 个不支持的平台已跳过')+'）';
@@ -1324,7 +1435,7 @@ async function onMediaPick(inp){
 }
 function clearMedia(){
  MEDIA=null;MEDIA_AUTO=false;$('mediadir').value='';if($('cmediadir'))$('cmediadir').value='';
- $('mediaInfo').textContent=L('未选择素材（天马 media / ES-DE downloaded_media / SaveDeck）');
+ $('mediaInfo').textContent=L('未选择素材（Imgs / 天马 media / ES-DE downloaded_media / SaveDeck）');
  if(GAMES.length){matchAllMedia();compareAll();initSelDefault();renderAll();}
 }
 /* ===== 掌机已有 ROM：不选本地目录，直接浏览 / 清理卡上 ROM 与封面 ===== */
@@ -1440,7 +1551,7 @@ async function onCardMediaPick(inp){
  let M=null;try{M=await buildMediaIndex(files);}catch(err){M=null;}
  if(!M||!M.count){
   $('mediaInfo').textContent=mediaInfoText(M);
-  toast(L('这个文件夹里没找到可用的封面素材（天马 media / ES-DE downloaded_media / SaveDeck）'));
+  toast(L('这个文件夹里没找到可用的封面素材（Imgs / 天马 media / ES-DE downloaded_media / SaveDeck）'));
   if(res)res(false);return;
  }
  MEDIA=M;MEDIA_AUTO=false;
@@ -1521,7 +1632,7 @@ function updateTargetInfo(){
  if(TARGET.free!=null)s+=L(' · 可用 ')+fmt(TARGET.free);
  $('tgtInfo').textContent=s;
 }
-/* ===== 自动刮削：① 卡1/卡2 天马·ES 素材匹配 → ② 在线刮削（仅封面） ===== */
+/* ===== 自动刮削：① 卡1/卡2 天马·ES 素材匹配 → ② 机内刮削（仅封面） ===== */
 let AS_POLL=null,AS_RUN=false,AS_PREV=false,AS_ST=null;
 function jpost(u,body){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(function(r){return r.json();});}
 function asRender(st){
@@ -1549,9 +1660,9 @@ function asRender(st){
 }
 function asSummary(job){
  const r=(job&&job.result)||{},parts=[];
- if(r.local)parts.push(L('本地天马/ES ')+(r.local.written||0)+L(' 张'));
+ if(r.local)parts.push(L('本地素材 ')+(r.local.written||0)+L(' 张'));
  if(r.online)parts.push(L('服务器 ')+((r.online.box||0)+(r.online.cart||0))+L(' 张'));
- if(r.device&&r.device.ran)parts.push(L('在线刮削已执行'));
+ if(r.device&&r.device.ran)parts.push(L('机内刮削新增 ')+(r.device.written||0)+L(' 张'));
  return parts.length?('：'+parts.join('，')):'';
 }
 function asPoll(silent){
@@ -1644,14 +1755,14 @@ function asDlgOptsHtml(){
  }
  let h='<div class="asd-t">'+L('刮削阶段')+'</div><div class="asd-opt">';
  h+=ck('local',L('① 本地素材匹配（卡1/卡2 天马 · ES · Imgs）'),ASD.stages.local,false,'按卡上素材匹配封面','asDlgSetStage');
- h+=ck('device',L('② 在线刮削'),ASD.stages.device,!ASD.devAvail,L('掌机没有 /usr/bin/banana-scrape'),'asDlgSetStage');
+ h+=ck('device',L('② 机内刮削'),ASD.stages.device,!ASD.devAvail,(ASD.devAvail?L('机内 banana-scrape 联网刮封面：已合并 SFC/PS 等别名目录，只刮所选范围并跳过已有封面'):L('掌机没有 /usr/bin/banana-scrape')),'asDlgSetStage');
  h+='</div>';
  h+='<div class="asd-t">'+L('刮削类型')+'</div><div class="asd-opt">';
  h+=ck('box',L('封面（box）'),ASD.slots.box,false,'本地/掌机/服务器都可补','asDlgSetSlot');
  h+='</div>';
  let note='';
  if(!ASD.devAvail)note+=(note?' ':'')+L('在线刮削不可用，已自动跳过。');
- if(ASD.stages.device)note+=(note?' ':'')+L('提示：在线刮削只能整卡运行，选部分平台/游戏时只保留所选范围的封面。');
+ if(ASD.stages.device)note+=(note?' ':'')+L('提示：机内刮削只处理所选平台/游戏（自动合并 SFC、PS 等别名目录），跳过已有封面且不碰另一张卡；本地 Imgs 扁平封面由①匹配。');
  if(note)h+='<div class="hint" style="margin-top:6px">'+esc(note)+'</div>';
  return h;
 }
@@ -2404,10 +2515,9 @@ function renderAwake(){
   txt='☕ 防休眠 '+(AW.limit===0?'不限时':awmmss(awLeft()));
   if(!AW.lock&&!AW.host)txt+='（受限）';
  }
- b.textContent=txt;
- b.classList.remove('on');b.classList.remove('onwarn');
- if(AW.on)b.classList.add((AW.lock||AW.host)?'on':'onwarn');
- b.title=awTitle();
+ if(b.textContent!==txt)b.textContent=txt;
+ var _awCls='wk'+(AW.on?((AW.lock||AW.host)?' on':'onwarn'):'');if(b.className!==_awCls)b.className=_awCls;
+ var _awT=awTitle();if(b.title!==_awT)b.title=_awT;
 }
 function awApply(j){
  if(!j||!j.ok)return;

@@ -94,9 +94,79 @@
     "description": "同一 Wi-Fi 下，用手机、平板或电脑浏览器管理掌机的两张存储卡。支持拖放上传整个文件夹、下载 ZIP、重命名、删除、新建目录和搜索。上传采用 4 MB 分块，中断后可继续。游戏管理页识别 22 个平台，匹配天马、ES-DE、SaveDeck 等本地封面。商店管理页支持安装、更新和卸载应用。掌机下屏显示服务状态、访问地址、二维码、电量和传输进度，并支持合盖防休眠。界面、菜单和文档为简体中文。HTTP 端口为 8081，HTTPS 端口为 8444，更新保留应用数据目录内的证书和日志。",
     "genre": "实用工具"
   },
+  "neroli": {
+    "summary": "双屏 3DS 模拟器前端，使用 Mali Vulkan 驱动。v0.1.0 需要 7.2.7-banana 内核，RG DS Plus 待实测。",
+    "description": "安装前请确认内核版本。作者在 RG DS 的 BananaOS 0.7.0 和 0.8.1 上验证了 v0.1.0，要求内核为 7.2.7-banana。RG DS Plus 兼容性尚未确认。系统更新若更换内核，需要等待匹配的驱动模块才能启动。\n\nNeroli 基于 Azahar 核心，上屏显示游戏，下屏支持触控。支持每款游戏 8 个即时存档槽、分屏分辨率设置和体感测试。游戏放入 roms/3ds，CIA 安装包放入 roms/3ds/cia。安装会调整系统 3DS 游戏栏的启动方式，卸载脚本会尝试恢复原入口。\n\n应用自带 Mali 内核模块和用户态驱动，无需另装 EasyCast。运行时会切换显卡驱动，退出时恢复 Panfrost。存档和设置保存在 banana/neroli/userdata，卸载后保留。",
+    "genre": "模拟器"
+  },
+  "pocketmz": {
+    "summary": "仅支持 RG DS Plus。双屏运行 RPG Maker MV/MZ 游戏，支持触控操作、封面抓取和存档备份。",
+    "genre": "游戏工具",
+    "description": "PocketMZ 是面向 RG DS Plus 的 RPG Maker MV/MZ 游戏运行器和双屏启动器，需要 BananaOS 0.6.0 或更高版本。上屏显示游戏，下屏提供触控板、游戏菜单和变速等操作。支持收藏、游玩时长统计、状态标签、封面与截图轮播，也可为每款游戏单独设置按键和灵敏度。\n\n将游戏放入任一张存储卡的 roms/rpgmaker 目录，优先扫描第二张卡。存档和备份位于游戏所在卡的 roms/savestates/rpgmz 目录。商店更新保留设置、单独的游戏配置和本地游戏库。"
+  },
+  "easyrpg": {
+    "summary": "支持 RG DS 与 RG DS Plus。APPDSUI 双屏选择器、114 款游戏离线图标与中文简介，上屏游玩、按 X 切换下屏原生菜单。",
+    "genre": "模拟器",
+    "description": "基于 EasyRPG Player 0.8.2，支持在 RG DS 和 RG DS Plus 上运行 RPG Maker 2000/2003 游戏。将游戏放入任一张存储卡的 roms/easyrpg 目录，可使用游戏文件夹、ZIP、LZH 或 SquashFS 镜像。\n\nAPPDSUI 双屏选择器在上屏以三列网格展示游戏图标，下屏显示游戏名称、作者、中文简介和按键提示。内置 114 款游戏的离线图标、封面与简介，支持读取 RPG_RT.ini 中的 GBK 中文标题。\n\n游戏在上屏运行。按 X 暂停并在下屏打开原生菜单，按 B 返回，长按 Select 重启游戏。退出游戏后回到选择器。商店版与国区安装向导内置版共用安装目录，更新或卸载时保留游戏和存档。"
+  },
+  "bananos-pc98": {
+    "summary": "PC-98（NEC PC-9801）模拟器，双屏游玩：上屏显示游戏画面，下屏为触摸键盘与触摸板。",
+    "genre": "模拟器",
+    "description": "面向 RG DS 与 RG DS Plus 的 PC-98 模拟器，基于 Kairo98 核心（Neko Project 21/W，内置 HLE BIOS，无需系统 ROM）。上屏按比例显示 640×400 游戏画面，下屏为三页触摸键盘（字母、符号、PC-98 功能键与小键盘）、触摸板和鼠标左右键。手柄 A/B/X/Y 对应 Z/X/C/空格，Start/Select 对应回车/Esc，十字键为方向键，L/R 为鼠标左右键，L2/R2 为 Shift/Ctrl，左摇杆移动鼠标；按住 F（Mode）+ R/L 存/读即时档（共 9 槽，F + 十字键上下切换槽位），F + Select 截图到 /data/screenshots，F + B 开关底屏键盘，F + Y 显示帧率，F + R2 快进。把镜像放到 /data/roms/pc98（支持 hdi nhd thd slh 硬盘、fdi fdd d88 88d d98 98d dcp dcu nfd hdm xdf 软盘、cue ccd cdm mds nrg iso chd 光盘，可放在子目录）：点击应用图标进入游戏选择界面，从 1.0.1 起，已有自定义 PC-98 入口时保留原配置，否则自动注册主菜单入口。卸载会保留用户修改过的入口。内置 CPU 自动调速：游戏空等按键时自动降低模拟 CPU 倍率以保持画面 56.4 Hz，有余量时再升回（kairo98.conf 可调 autoClock、baseClock、gdcClock、cpuMultiple、skipMemoryCheck、ownBios）。存档、设置与固件保存在应用目录内，更新和卸载后保留；日志位于 /data/banana/logs/kairo98/。"
+  },
+  "pocketrm": {
+    "summary": "支持 RG DS 与 RG DS Plus。运行 RPG Maker XP/VX/VX Ace 游戏，直接从系统货架启动。",
+    "genre": "模拟器",
+    "description": "PocketRM 是为 BananaOS 打造的 RPG Maker XP / VX / VX Ace 原生运行时，基于 mkxp-z 2.4.2（GLES，aarch64），沿用 easyrpg-banana 的货架直出设计：把游戏文件夹（含 Game.ini 与 Game.rgss3a / Game.rgss2a / Game.rgssad）或 .zip 包放到任一张卡的 roms/rpgss 目录，游戏会直接出现在主菜单的 RPG Maker（rpgss）货架，选中即可游玩；按键布局与 EasyRPG 对齐，F + Start 可强制退出游戏。缺少封面时，会从游戏包内解出标题画面（Graphics/Titles1、Graphics/Titles 或加密档案内的资源）并缩放为 320×448。存档、设置与缓存跟随游戏保存在卡上，更新或卸载后保留。安装脚本会注册 [rpgss] 系统段与主题图标，卸载前钩子会移除这些注册但保留游戏与存档。由 xboo1985 制作（自由软件），商店跟随其 GitHub Releases 更新。"
+  },
+  "bananaair": {
+    "summary": "上屏看网络电视、听电台，下屏选频道。",
+    "description": "支持中文界面。用按键或触屏选择频道，播放期间仍可在下屏浏览节目列表。",
+    "genre": "影音与媒体"
+  },
+  "twinana": {
+    "summary": "双屏观看 Twitch 直播，下屏浏览频道、查看聊天。",
+    "description": "非官方 Twitch 客户端，支持中文界面。上屏播放直播或预览频道，下屏可查看热门直播、分类、收藏和聊天，也可按频道 ID 搜索。",
+    "genre": "影音与媒体"
+  },
   "onsyuri": {
     "summary": "用 ONScripter Yuri 运行视觉小说，支持 GBK 中文游戏。",
     "description": "安装时会将核心复制到 /data/retroarch/cores/ 并注册 ONScripter 机种。游戏放入 roms/ons。支持商店接管的国区固件可直接更新向导安装的版本。旧固件请避免重复安装。",
     "genre": "模拟器"
+  },
+  "bananadeck": {
+    "summary": "将掌机用作 Windows 电脑的无线副屏，查看时钟与消息提醒。",
+    "description": "支持中文界面。掌机和 Windows 电脑需连接同一局域网。上屏显示像素时钟、日期及 QQ、微信和 Discord 的消息通知。",
+    "genre": "实用工具"
+  },
+  "cmp": {
+    "summary": "播放本地视频和音乐，用下屏控制播放。",
+    "description": "上屏显示影片或专辑封面，可用方向键和 A 键选择，也可触屏操作。支持分别续播视频和音乐、切换音轨和字幕、调整字幕时间。",
+    "genre": "影音与媒体"
+  },
+  "rgdsssh": {
+    "summary": "上屏显示 SSH 终端，下屏提供触摸键盘。",
+    "description": "输入 user@host 或 user@host:port，核对服务器指纹后登录。终端每行显示 80 列，保留 500 行历史记录，下屏提供 Ctrl、Alt、Esc 等按键。",
+    "genre": "实用工具"
+  },
+  "rgdsmoon": {
+    "summary": "串流运行 Sunshine 的电脑游戏，下屏可作为触摸板。",
+    "description": "在局域网内配对电脑后，可启动或继续游戏。支持原生分辨率、H.264 视频和立体声。自动模式下 RG DS Plus 目标为 60 帧，RG DS 为 30 帧。",
+    "genre": "串流"
+  },
+  "tougepocket": {
+    "summary": "仅支持 RG DS Plus。在三条山路上练习漂移，挑战自己的历史成绩。",
+    "description": "选择赛车和车漆后，可参加计时赛、漂移赛或进入自由练习。上屏显示赛车，下屏可查看路线。",
+    "genre": "赛车游戏"
+  },
+  "bananachat": {
+    "summary": "通过本地无线网络交换手绘图和消息。",
+    "description": "无需互联网。上屏显示滚动消息和房间状态，下屏提供黑白画布，可使用画笔、橡皮和三种笔刷尺寸。",
+    "genre": "通讯"
+  },
+  "openpal4": {
+    "summary": "《仙剑奇侠传四》双屏移植。仅限 RG DS 标准版，需自备正版游戏数据与高清界面包。",
+    "description": "仅支持 RG DS 标准版，需 7.2.7-banana 内核。上屏游玩，下屏显示地图和七个触摸快捷键。方向键走路，左摇杆跑步，按 R3 切换镜像触控和虚拟鼠标。安装后打开 /data/banana/pal4/openpal4/，将正版 PC 版的 gamedata 文件夹复制到这里，再将 OpenPAL4 高清界面包 1.0.0 解压到这里的 ui 文件夹。已有 Ports 版可复制原来的 gamedata、ui 和 user。启动时临时切换显卡驱动，退出后恢复。卸载保留游戏数据、界面与存档。",
+    "genre": "角色扮演"
   }
 }

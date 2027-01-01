@@ -41,6 +41,19 @@ class Card(unittest.TestCase):
         for name in ("VERSION", "launch.sh", "menu.py", "start.sh", "stop.sh", "CananaFileManager.py"):
             (self.share / "filemanager" / name).write_text("bundled")
 
+        (self.share / "filemanager/VERSION").write_text("1.1.9\n")
+
+    def test_cfm_upgrade_preserves_data(self):
+        cfm = self.g["CFM"]
+        (cfm / "data").mkdir(parents=True)
+        (cfm / "data/settings").write_text("custom")
+        (cfm / "VERSION").write_text("1.0.26")
+        (cfm / "menu.py").write_text("old")
+        self.main("add", "filemanager")
+        self.assertEqual((cfm / "VERSION").read_text().strip(), "1.1.9")
+        self.assertEqual((cfm / "menu.py").read_text(), "bundled")
+        self.assertEqual((cfm / "data/settings").read_text(), "custom")
+
     def test_install_update_remove(self):
         self.xml.write_text("<gameList><game><path>./Store.sh</path></game></gameList>")
         for action in ("add", "add", "del"):
@@ -70,7 +83,7 @@ class Card(unittest.TestCase):
         self.assertEqual(path.read_text(), "custom")
         cfm = self.g["CFM"]
         cfm.mkdir(parents=True)
-        (cfm / "VERSION").write_text("1.1.0")
+        (cfm / "VERSION").write_text("1.1.10")
         (cfm / "menu.py").write_text("newer")
         self.main("add", "filemanager")
         self.assertEqual((cfm / "menu.py").read_text(), "newer")
@@ -100,7 +113,7 @@ class Card(unittest.TestCase):
         custom.write_text("custom")
         cfm = self.g["CFM"]
         cfm.mkdir(parents=True)
-        for name, value in (("VERSION", "1.0.27"), ("menu.py", "newer"), ("launch.sh", "newer")):
+        for name, value in (("VERSION", "1.2.0"), ("menu.py", "newer"), ("launch.sh", "newer")):
             (cfm / name).write_text(value)
         (self.tiles / "CananaFileManager.sh").write_bytes(self.g["store_tile"]("CananaFileManager", cfm))
         self.main("add", "filemanager")
