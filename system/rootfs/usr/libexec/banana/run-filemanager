@@ -1,3 +1,10 @@
 #!/bin/sh
-export CFM_DIR=/usr/share/banana/filemanager
-exec python3 /usr/share/banana/filemanager/menu.py
+# Legacy FileManager.sh tiles may survive an OTA before wizard migration.
+app=/data/store/apps/cananafilemanager
+if [ -f "$app/launch.sh" ]; then
+    exec sh "$app/launch.sh" "$@"
+fi
+export CFM_DIR="$app/data"
+export XDG_CACHE_HOME="$CFM_DIR/cache"
+mkdir -p "$XDG_CACHE_HOME" || exit 1
+exec python3 /usr/share/banana/filemanager/menu.py "$@"

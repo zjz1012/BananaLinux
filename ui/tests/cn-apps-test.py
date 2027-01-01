@@ -43,6 +43,19 @@ class Card(unittest.TestCase):
 
         (self.share / "filemanager/VERSION").write_text("1.1.9\n")
 
+    def test_legacy_cfm_after_ota(self):
+        app = self.data / "store/apps/cananafilemanager"
+        script = (LIB / "run-filemanager").read_text().replace("/data/", f"{self.data}/")
+        probe = self.usr / "bin/python3"
+        probe.write_text('#!/bin/sh\nset -e\ntest -d "$XDG_CACHE_HOME"\ntouch "$CFM_DIR/menu.log" "$CFM_DIR/CananaFileManager.pid"\n')
+        probe.chmod(0o755)
+        env = dict(os.environ, PATH=f"{probe.parent}:{os.environ['PATH']}")
+        subprocess.run(["sh", "-c", script], env=env, check=True)
+        for name in ("menu.log", "CananaFileManager.pid"):
+            self.assertTrue((app / "data" / name).is_file())
+        (app / "launch.sh").write_text("echo installed\n")
+        self.assertEqual(subprocess.check_output(["sh", "-c", script], env=env), b"installed\n")
+
     def test_cfm_upgrade_preserves_data(self):
         cfm = self.g["CFM"]
         (cfm / "data").mkdir(parents=True)
