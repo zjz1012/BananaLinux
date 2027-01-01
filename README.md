@@ -2,7 +2,7 @@
   <img src="docs/img/readme/banner.png" width="100%" alt="BananaOS on an RG DS Plus, showing play statistics above the system library">
 </p>
 
-# BananaOS（国内中文维护分支）
+# BananaOS 0.8.3（国内中文维护分支）
 
 > **语言切换**：**简体中文** | [繁體中文](README.zh-hant.md) | [English](README.en.md)
 
@@ -11,22 +11,24 @@
 ## 下载与版本选择
 
 > [!WARNING]
-> **旧卡即使升级到 0.8.1，也不会自动修复 GPT 分区表。** Windows 刷新旧卡分区表可能导致掌机无法启动。若弹出初始化、格式化或修复提示，请取消并保留原卡。建议备份游戏、存档和配置后，将 0.8.1 完整镜像写入备用卡，确认能启动和读档后再迁移数据。详见 [分区修复与离线恢复说明](docs/0.8.1.md)。
+> **离线或在线升级到 0.8.3 都不会修复旧卡的 GPT 分区表。** 如果 Windows 提示初始化、格式化或修复，请取消。建议先备份游戏、存档和配置，待新版发布后将完整镜像写入备用卡，确认能启动和读档后再迁移数据。详见[分区修复与离线恢复说明](docs/0.8.1.md)。
 
 | 版本 | 适合谁 | 下载与进度 |
 |---|---|---|
-| **中文特供版** · [china-edition](https://github.com/zjz1012/BananaLinux/tree/china-edition) | 需要国内镜像、中文封面、拼音输入和可选应用管理的玩家 | [下载 0.8.1 正式版](https://github.com/zjz1012/BananaLinux/releases/tag/v0.8.1-bananaosCN) |
-| **纯净汉化版** · [main](https://github.com/zjz1012/BananaLinux/tree/main) | 想沿用上游系统体验，使用简体或繁体中文界面的玩家 | 源码已同步 [0.8.3](docs/0.8.3.md)，对应中文镜像尚未发布 · [查看发布页](https://github.com/zjz1012/BananaLinux/releases) |
+| **中文特供版 0.8.3** · [china-edition](https://github.com/zjz1012/BananaLinux/tree/china-edition) | 需要国内镜像、中文封面、拼音输入和可选应用管理的玩家 | **敬请期待，近期发布。** |
+| **纯净汉化版 0.8.3** · [main](https://github.com/zjz1012/BananaLinux/tree/main) | 想沿用上游系统体验，使用简体或繁体中文界面的玩家 | **敬请期待，近期发布。** |
 | **社区外挂包** | 想在现有系统上单独加装工具、着色器或补丁的玩家 | [下载 extras-v1](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1) · [安装说明](extras/README.md) |
 
-**请先核对版本名称，再选机型。** 当前特供版的更新包包含中国区功能。希望保留纯净版的玩家，请等待[发布页](https://github.com/zjz1012/BananaLinux/releases)出现标有「纯净汉化」的 0.8.1。旧版固件已下架，请勿使用旧镜像重新刷卡。
+**请先核对版本，再选机型。** 纯净汉化版保留上游系统体验。中文特供版另含国区商店、拼音输入和文件管理工具。希望保留纯净版的玩家，请使用对应的纯净汉化版升级包。
 
-### 中文特供版 0.8.1 文件下载
+### 中文特供版 0.8.3 文件下载
 
 | 机型 | 完整镜像 · 会覆盖目标卡 | 离线升级包 · 保留原卡分区布局 | 校验文件 |
 |---|---|---|---|
-| **RG DS** | [banana-rgds.img.gz](https://github.com/zjz1012/BananaLinux/releases/download/v0.8.1-bananaosCN/banana-rgds.img.gz) | [banana-rgds-0.8.1.update.tar](https://github.com/zjz1012/BananaLinux/releases/download/v0.8.1-bananaosCN/banana-rgds-0.8.1.update.tar) | [SHA256SUMS-rgds.txt](https://github.com/zjz1012/BananaLinux/releases/download/v0.8.1-bananaosCN/SHA256SUMS-rgds.txt) |
-| **RG DS Plus** | [banana-rgds-plus.img.gz](https://github.com/zjz1012/BananaLinux/releases/download/v0.8.1-bananaosCN/banana-rgds-plus.img.gz) | [banana-rgds-plus-0.8.1.update.tar](https://github.com/zjz1012/BananaLinux/releases/download/v0.8.1-bananaosCN/banana-rgds-plus-0.8.1.update.tar) | [SHA256SUMS-rgds-plus.txt](https://github.com/zjz1012/BananaLinux/releases/download/v0.8.1-bananaosCN/SHA256SUMS-rgds-plus.txt) |
+| **RG DS** | **敬请期待，近期发布。** | **敬请期待，近期发布。** | **敬请期待，近期发布。** |
+| **RG DS Plus** | **敬请期待，近期发布。** | **敬请期待，近期发布。** | **敬请期待，近期发布。** |
+
+**发布后可按以下方式安装，操作前请备份重要数据。**
 
 - **完整刷机**：核对 SHA-256 后，用支持 `.img.gz` 的写卡工具将镜像写入对应机型的存储卡。刷卡前请再次确认目标盘。
 - **在线升级**：旧版中文特供用户进入「设置 → 系统 → 更新 → 检查更新」。
@@ -34,17 +36,39 @@
 
 启动异常时，可按[首次启动排查指南](docs/FIRST-BOOT.md)收集日志。
 
+### 0.8.3 更新亮点
+
+- **系统与模拟器**：改善合盖休眠、唤醒后的无线重连和低电量处理，更新 BananaDS 至 0.6.0、EasyPSP 至 0.0.5、EasyCast 至 0.3.3。详见[上游版本说明](docs/0.8.3.md)。
+- **中文界面**：补齐简体和繁体中文的主题设置翻译，主题预览也会跟随界面语言。
+- **国区商店**：本次整理了 [37 款应用的中文简介](https://github.com/zjz1012/BananaLinux/blob/china-edition/store/catalog.zh-CN.json)。掌机和 CFM 网页端均可按需安装应用，实际清单以联网刷新结果为准。
+
 ## 中国区应用管理
 
-中文特供版将应用安装文件随系统提供。**RG DS 可选 9 款，RG DS Plus 可选 10 款**。全新安装默认勾选 NetBoost 和 BananaFileManager。安装可以离线完成，音乐、视频和同步等在线服务仍需联网。
+### 内置 CananaFileManager（CFM 1.2.1）
 
-| 用途 | 可选应用 | 使用提示 |
+中文特供版首次启动或 OTA 升级后会自动安装或迁移 CFM，保留已安装的更高版本。无需在向导中勾选。进入「应用 → CananaFileManager」，按 **A** 启动服务，用同一 Wi-Fi 下的手机扫码，或在电脑浏览器打开 `http://掌机IP:8081/`。
+
+| 功能 | 使用提示 |
+|---|---|
+| 双卡传文件 | 支持断点续传、文件夹打包下载，下屏可查看传输进度 |
+| 游戏封面 | 可匹配本地封面，也可用 LinkRom 在线刮削双卡缺失的封面，跳过已有封面并写回游戏所在卡 |
+| 国区商店 | 在浏览器中安装、更新或卸载应用，查看掌机上的安装状态 |
+| 主题管理 | 在线浏览 BananaThemes，也可从本地 ZIP 安装主题 |
+
+> [!NOTE]
+> CFM 网页默认无需登录，请只在可信局域网使用，用完再按 **A** 关闭服务。首次绑定 LinkRom 在线服务会上传芯片序列号和 Wi-Fi MAC 地址，刮削额度以服务页面显示为准。
+
+### 首次安装向导
+
+两款机型均提供 3 款可离线安装的工具，默认勾选 NetBoost。模拟器和影音应用可通过国区商店单独更新。
+
+| 用途 | 应用 | 获取方式 |
 |---|---|---|
-| 网络与传文件 | NetBoost、[BananaFileManager 2.3](https://github.com/acggxx/BananaFileManager) | 检查镜像连通性、配置局域网代理，或用手机扫描下屏二维码传文件 |
-| 存档同步 | Syncthing、LinkSave | 按需选择设备间同步或 WebDAV，避免同时写入同一份存档 |
-| 视觉小说与 RPG | ONScripter Yuri、[EasyRPG 0.6.4](https://github.com/xboo1985/easyrpg-banana) | 游戏分别放入 `roms/ons/` 和 `roms/easyrpg/`。EasyRPG 支持 RPG Maker 2000 / 2003 |
-| 双屏影音与阅读 | [Qmunana 1.2.1](https://github.com/Majirefy/Qmunana)、[Bilinana 1.1.7](https://github.com/Majirefy/Bilinana)、[Manganana 1.0.2](https://github.com/Majirefy/Manganana) | QQ 音乐、哔哩哔哩和双页漫画阅读 |
-| 遮罩切换 | BezelSwitch（仅 Plus） | 预览并切换 8 套 1024×768 边框，修复了首次使用后入口失效的问题 |
+| 网络自检与代理 | NetBoost | 安装向导，默认勾选 |
+| 存档同步 | Syncthing、LinkSave | 安装向导，按需选择跨设备同步或 WebDAV |
+| 视觉小说与 RPG | ONScripter Yuri、EasyRPG | 国区商店 |
+| 双屏 DOS | [BananOS-DOS](https://github.com/zjz1012/bananos-dos) | 国区商店，自备游戏 ZIP 放入 `roms/dos/` |
+| 双屏影音与阅读 | Qmunana、Bilinana、Manganana | 国区商店 |
 
 首次进入向导时，按 **A** 勾选，按 **X 或 START** 应用更改。按 **B** 或闲置 60 秒可跳过，之后在「应用 → 中国区应用管理」重新打开。
 
@@ -57,7 +81,7 @@ Majirefy、Zhimiao 共同维护[简体中文](ui/assets/lang/zh-cn.tsv)和[繁�
 
 ## 可选增强外挂（中国区社区适配）
 
-请先查看各项目的适用机型及系统版本。部分补丁仅支持旧版固件，0.8.1 用户请勿强行加载。
+请先查看各项目的适用机型及系统版本。部分补丁仅支持旧版固件，0.8.3 用户请勿强行加载。
 
 - **国内网络检测与代理接入（外挂）**（作者：**Zhimiao**，推荐国内玩家）：[zjz1012/bananaos-net-boost](https://github.com/zjz1012/bananaos-net-boost) · [直接下载 net-boost-full.zip](https://github.com/zjz1012/bananaos-net-boost/releases/latest/download/net-boost-full.zip)（解决商店加载慢/下载失败、PortMaster 闪退与超时、在线更新拉不动三类问题；支持接入局域网 Clash/软路由并在断开时自动回退 GitHub 镜像/直连，自带像素风连通性检测界面，可一键还原）；
 
@@ -69,10 +93,10 @@ Majirefy、Zhimiao 共同维护[简体中文](ui/assets/lang/zh-cn.tsv)和[繁�
 - **NDS 暖色 4 倍子像素着色器**（原着色器：GammaOS `4xLCD Subpixel Warm`，移植：**Zhimiao**，适用 0.6.0 及以上版本）：[4xlcd-subpixel-warm.zip](https://github.com/zjz1012/BananaLinux/releases/download/extras-v1/4xlcd-subpixel-warm.zip)（解压至 `/data/banana/shaders/`，SuperDrastic 与 BananaDS 均支持）；
 - **NDS 原色 4 倍子像素着色器**（作者：**LQ**，中性色温原色版，适用 0.6.0 及以上版本，已内置于中国区特供版）：[4xlcd-subpixel-original.zip](https://github.com/zjz1012/BananaLinux/releases/download/extras-v1/4xlcd-subpixel-original.zip)（解压至 `/data/banana/shaders/`，SuperDrastic 与 BananaDS 均支持）；
 - **BananaOS 管理器（Windows PC 端工具）**（作者：**香香猛男**）：[BananaOS-Manager-win64.zip](https://github.com/zjz1012/BananaLinux/releases/download/extras-v1/BananaOS-Manager-win64.zip)（Windows 64 位电脑端图形管理工具，解压后直接运行 `BananaOS管理器.exe`）；
-- **GBAds 遮罩切换器（轻量化优化版）**（原开发者：**香香猛男**，实现与优化：**Zhimiao**，适用 RG DS Plus，已内置于中国区特供版）：[bezelswitch-addon.zip](https://github.com/zjz1012/BananaLinux/releases/download/extras-v1/bezelswitch-addon.zip)（内置 8 套 1024×768 GBA DS 边框遮罩与实时预览界面，瘦身至 4.1 MB，解压至 TF 卡根目录后在「应用」栏打开）；
+- **GBAds 遮罩切换器（轻量化优化版）**（原开发者：**香香猛男**，实现与优化：**Zhimiao**，适用 RG DS Plus）：[bezelswitch-addon.zip](https://github.com/zjz1012/BananaLinux/releases/download/extras-v1/bezelswitch-addon.zip)（内置 8 套 1024×768 GBA DS 边框遮罩与实时预览界面，瘦身至 4.1 MB，解压至 TF 卡根目录后在「应用」栏打开）；
 - **DraStic / SuperDrastic 中文补丁包**（作者：**xboo1985**，适用 BananaOS 0.7.0）：[xboo1985/DraStic_CN_BananaOS](https://github.com/xboo1985/DraStic_CN_BananaOS)（菜单、选项、按键页与金手指名称全中文，带六档倍速，支持一键安装与一键还原）；
 - **Banana Player 简体中文汉化补丁**（作者：**xboo1985**）：[xboo1985/banana-player-zh](https://github.com/xboo1985/banana-player-zh)（双屏媒体播放器 Banana Player 的简体中文汉化，含 576 条词条表与预编译 aarch64 二进制）；
-- **BananaFileManager 浏览器文件服务器**（作者：**LQ / acggxx**）：[acggxx/BananaFileManager](https://github.com/acggxx/BananaFileManager)（纯 Python 3 零依赖单文件，同 Wi-Fi 下通过浏览器 `http://IP:8080/` 无线传文件，支持双卡目录、断点续传与打包下载）。
+- **CananaFileManager 文件管理器**（作者：**LQ / acggxx**）：[acggxx/CananaFileManager](https://github.com/acggxx/CananaFileManager)（中文特供版已内置，支持无线传文件、封面刮削、商店与主题管理）。
 
 ## 社区贡献者与致谢
 
