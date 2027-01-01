@@ -6697,7 +6697,7 @@ namespace banana
 		// Carts change with it)
 		std::string id = value;
 		for (auto& c : id) if (!isalnum((unsigned char)c) && c != '-' && c != '_') c = '_';
-		std::string what = value + "|" + readLine("/etc/banana/version");
+		std::string what = value + "|" + lang::current().code + "|" + readLine("/etc/banana/version");
 		struct stat st;
 		std::string tp = themePath(value);
 		if (!tp.empty() && stat(tp.c_str(), &st) == 0) what += "|" + std::to_string((long long)st.st_size) + "|" + std::to_string((long long)st.st_mtime);
@@ -6741,7 +6741,7 @@ namespace banana
 			if (access(top.c_str(), F_OK) == 0 && access(bot.c_str(), F_OK) == 0) continue;
 			bool ownTop = top.compare(0, dir.size() + 1, dir + "/") != 0;	// the theme's own picture: never written over
 			std::string id = bot.substr(dir.size() + 1, bot.size() - dir.size() - 1 - 17);	// (less "-<8 hex>-bot.png")
-			cmd += "mkdir -p \"$D/x\" && printf 'theme = %s\\n' " + q(v) + " > \"$D/x/settings.conf\" && timeout 40 " + q(exe) +
+			cmd += "mkdir -p \"$D/x\" && printf 'theme = %s\\nlanguage = %s\\n' " + q(v) + " " + q(lang::current().code) + " > \"$D/x/settings.conf\" && timeout 40 " + q(exe) +
 				" --headless \"$D/x/\" --size 640x480 " + thumbArgs + " --data \"$D/x\" --script 'home 0; wait 1500; shot s' >/dev/null 2>&1 && " +
 				"mkdir -p " + q(dir) + " && rm -f " + q(dir + "/" + id) + "-???????\?-???.png; " +
 				(ownTop ? std::string() : "mv \"$D/x/s-top.png\" " + q(top) + "; ") + "mv \"$D/x/s-bot.png\" " + q(bot) + "; rm -rf \"$D/x\"; ";
