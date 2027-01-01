@@ -162,7 +162,11 @@ grep -q "rcS: slot a booted" "$OUT/serial.log" && ok "the third boot ran slot a"
 # Start > System (L from the first group) > Updates (its third row since System was reorganised: Language,
 # Time zone, Updates) > the package, then its confirmation (the rest as on main)
 key s pgup ret down down ret ret; sleep 1; shot third-updates; key up ret ret
-wait_for "written to slot b" 300 "the update was written to slot b and checked"
+# Under software emulation writing and verifying a CN image can take nearly five minutes.
+wait_for "written to slot b" 600 "the update was written to slot b and checked" || {
+    shot third-timeout || true
+    exit 1
+}
 sleep 2; shot third-updated
 key ret            # Restart
 for i in $(seq 120); do kill -0 $QEMU 2>/dev/null || break; sleep 0.5; done

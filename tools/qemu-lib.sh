@@ -97,7 +97,15 @@ shot() {    # shot <name>: both panels, top and bottom
     [ -s "$OUT/$1-top.png" ] && [ -s "$OUT/$1-bot.png" ] && ok "screenshots $1" || bad "no screenshots for $1"
 }
 wait_for() {    # wait_for <pattern> <seconds> <what>: in the serial log
-    for i in $(seq $(($2 * 2))); do grep -q "$1" "$OUT/serial.log" 2>/dev/null && { ok "$3 ($(grep -o "at [0-9.]* s" "$OUT/serial.log" | tail -n 1 | sed 's/at //'))"; return 0; }; sleep 0.5; done
+    wait_start=$(date +%s)
+    while :; do
+        if grep -q "$1" "$OUT/serial.log" 2>/dev/null; then
+            ok "$3 ($(( $(date +%s) - wait_start )) s elapsed)"
+            return 0
+        fi
+        [ "$(( $(date +%s) - wait_start ))" -lt "$2" ] || break
+        sleep 0.5
+    done
     bad "$3: not within $2 s"; return 1
 }
 boot() {    # boot <name>: start the VM (with the kernel and root the card's extlinux.conf names), wait for the menu
