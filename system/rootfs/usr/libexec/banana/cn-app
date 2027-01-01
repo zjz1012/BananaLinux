@@ -294,7 +294,9 @@ def provision_cfm():
     version = (SHARE / "filemanager/VERSION").read_bytes().strip()
     if not re.fullmatch(rb"\d+(\.\d+)*", version):
         raise ValueError("invalid bundled CFM version")
-    if previous and previous.strip() == version:
+    # Re-provision existing 1.1.9 installs once for the CN Store display fix.
+    revision = version + b"-cn1"
+    if previous and previous.strip() == revision:
         return
     old = read(TILES / "CananaFileManager.sh")
     if old is not None and not managed_tile("filemanager", old):
@@ -303,7 +305,7 @@ def provision_cfm():
         return  # Respect uninstall after initial provisioning.
     main("add", "filemanager")
     with transaction() as change:
-        change(stamp, version + b"\n")
+        change(stamp, revision + b"\n")
 
 
 def main(action, app=None):

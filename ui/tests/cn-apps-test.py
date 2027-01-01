@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run the shipped CN helper and XML updater on disposable card fixtures."""
+import json
 import os
 from pathlib import Path
 import runpy
@@ -42,6 +43,40 @@ class Card(unittest.TestCase):
             (self.share / "filemanager" / name).write_text("bundled")
 
         (self.share / "filemanager/VERSION").write_text("1.1.9\n")
+
+    def test_cfm_image_versions(self):
+        api = runpy.run_path(str(LIB.parents[1] / "share/banana/filemanager/store.py"))["api_list"]
+        g = api.__globals__
+        rows = [dict(id=i, name=i, have="0.0.4", new="0.0.5", state="update")
+                for i in ("easypsp", "easycast", "other")]
+        g.update(_IMAGE_ROOT=str(self.share), _find_cli=lambda: "store", _catalog_map=dict,
+                 _cli_list=lambda: (rows, {}, {}, 0, ""), _extras=lambda ids: [], _ports_list=list)
+        self.assertEqual(json.loads(api()[2])["counts"]["updates"], 3)
+        for name in ("easypsp", "easycast", "other"):
+            folder = self.share / name
+            folder.mkdir()
+            (folder / "run.py").touch()
+            (folder / "VERSION").write_text("0.0.5\n")
+        result = json.loads(api()[2])
+        self.assertEqual(result["counts"]["updates"], 1)
+        for app in result["apps"][:2]:
+            self.assertTrue(app["image_managed"])
+            self.assertEqual((app["have"], app["new"], app["state"]), ("0.0.5", "", "installed"))
+            for action in ("install", "update", "remove"):
+                self.assertEqual(g["_run"]({"id": [app["id"]], "action": [action]})[0], 409)
+        (self.share / "easypsp/VERSION").write_text("invalid")
+        self.assertEqual(json.loads(api()[2])["apps"][0]["have"], "0.0.4")
+
+    def test_cfm_display_revision(self):
+        self.main("add", "filemanager")
+        (self.conf / ".cn-cfm-version").write_text("1.1.9")
+        (self.share / "filemanager/store.py").write_text("patched")
+        self.main("provision-cfm")
+        installed = self.g["CFM"] / "store.py"
+        self.assertEqual(installed.read_text(), "patched")
+        installed.write_text("later")
+        self.main("provision-cfm")
+        self.assertEqual(installed.read_text(), "later")
 
     def test_boot_cfm(self):
         self.main("provision-cfm")
