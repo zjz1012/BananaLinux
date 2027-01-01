@@ -23,7 +23,18 @@ for job in checks 'image (rgds)' 'image (rgds-plus)'; do
     jq -e --arg job "$job" 'any(.jobs[]; .name==$job and .conclusion=="success")' jobs.json
 done
 gh api "$api/git/matching-refs/tags/$TAG" | jq -e --arg tag "refs/tags/$TAG" 'all(.[]; .ref!=$tag)'
-gh api --paginate "$api/releases?per_page=100" --slurp | jq -e --arg tag "$TAG" 'all(.[][]; .tag_name!=$tag)'
+# The Actions token may not create a release for an older commit.
+# Allow an owner-prepared empty draft only if its source and title match.
+find_draft() {
+    gh api --paginate "$api/releases?per_page=100" --slurp >pages.json
+    jq -e --arg tag "$TAG" --arg sha "$sha" --arg title "$TITLE" '
+      [.[][] | select(.tag_name==$tag)] |
+      if length==0 then "new"
+      elif length==1 and (.[0] | .draft and (.prerelease|not) and .target_commitish==$sha and .name==$title and (.assets|length)==0)
+      then "empty"
+      else error("Existing release is not an empty matching draft") end' -r pages.json
+}
+mode=$(find_draft)
 gh api "$run/artifacts?per_page=100" >artifacts.json
 mkdir out
 for board in rgds rgds-plus; do
@@ -48,7 +59,12 @@ for board in rgds rgds-plus; do
     )
     (cd out && sha256sum "$pkg.tar" "$img" >"$sums" && sha256sum -c "$sums")
 done
-gh release create "$TAG" out/* --draft --target "$sha" --title "$TITLE" --notes-file "$notes"
+if [[ $mode == empty ]]; then
+    [[ $(find_draft) == empty ]]
+    gh release upload "$TAG" out/*
+else
+    gh release create "$TAG" out/* --draft --target "$sha" --title "$TITLE" --notes-file "$notes"
+fi
 gh api "$api/releases?per_page=100" | jq -e --arg tag "$TAG" --arg sha "$sha" '.[]|select(.tag_name==$tag and .draft and (.prerelease|not) and .target_commitish==$sha and (.assets|length)==6)' >draft.json
 for path in out/*; do
     jq -e --arg name "${path##*/}" --arg hash "sha256:$(sha256sum "$path" | cut -d' ' -f1)" 'any(.assets[]; .name==$name and .state=="uploaded" and .digest==$hash)' draft.json
