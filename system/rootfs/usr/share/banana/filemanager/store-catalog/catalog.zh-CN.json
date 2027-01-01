@@ -109,6 +109,11 @@
     "genre": "模拟器",
     "description": "基于 EasyRPG Player 0.8.2，支持在 RG DS 和 RG DS Plus 上运行 RPG Maker 2000/2003 游戏。将游戏放入任一张存储卡的 roms/easyrpg 目录，可使用游戏文件夹、ZIP、LZH 或 SquashFS 镜像。\n\nAPPDSUI 双屏选择器在上屏以三列网格展示游戏图标，下屏显示游戏名称、作者、中文简介和按键提示。内置 114 款游戏的离线图标、封面与简介，支持读取 RPG_RT.ini 中的 GBK 中文标题。\n\n游戏在上屏运行。按 X 暂停并在下屏打开原生菜单，按 B 返回，长按 Select 重启游戏。退出游戏后回到选择器。商店版与国区安装向导内置版共用安装目录，更新或卸载时保留游戏和存档。"
   },
+  "bananos-dos": {
+    "summary": "双屏 DOS 模拟器，上屏运行游戏，下屏提供触摸键盘和鼠标。",
+    "genre": "模拟器",
+    "description": "适用于 RG DS 和 RG DS Plus。将自备 DOS 游戏 ZIP 放入 /data/roms/dos/，从应用入口选游戏，或直接从 DOS 分类启动。保留已有的自定义 DOS 启动设置。支持中文文件名、触摸键盘与触摸板，默认输出 60 FPS，内置 MIDI 音色库。游戏内存档保存在 /data/saves/。卸载保留即时档和个人配置。"
+  },
   "bananos-pc98": {
     "summary": "PC-98（NEC PC-9801）模拟器，双屏游玩：上屏显示游戏画面，下屏为触摸键盘与触摸板。",
     "genre": "模拟器",

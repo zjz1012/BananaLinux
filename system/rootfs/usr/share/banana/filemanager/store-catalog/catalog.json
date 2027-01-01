@@ -1176,6 +1176,62 @@
       }
     },
     {
+      "id": "bananos-dos",
+      "name": "BananOS-DOS",
+      "tile": "BananOS-DOS",
+      "kind": "app",
+      "developer": "zjz1012",
+      "genre": "Emulator",
+      "players": "1",
+      "releasedate": "20270101T000000",
+      "accent": "#c8503c",
+      "summary": "双屏 DOS 模拟器，上屏运行游戏，下屏提供触摸键盘和鼠标。",
+      "description": "DOSBox Pure for RG DS and RG DS Plus. Put DOS games in /data/roms/dos/ as ZIP files. Launch from Apps or the DOS shelf. Existing custom DOS launchers are preserved. Includes a touch keyboard, a trackpad, Chinese filename support and a lightweight MIDI sound bank. No games included.",
+      "icon": "apps/bananos-dos/icon.png",
+      "screenshots": [
+        "apps/bananos-dos/dual.png"
+      ],
+      "devices": [
+        "rgds",
+        "rgds-plus"
+      ],
+      "release": {
+        "github": "zjz1012/bananos-dos",
+        "tag_prefix": "v",
+        "asset": "bananos-dos-{version}-aarch64.zip"
+      },
+      "package": {
+        "root": "bananos-dos",
+        "dest": "/storage/.config/rocknixds/bananos-dos",
+        "check": "bin/bananos-dos",
+        "keep": [
+          "bananos-dos.conf",
+          "states",
+          "User.sf2"
+        ],
+        "executable": [
+          "launch.sh",
+          "install.sh",
+          "store-remove.sh",
+          "bin/bananos-dos"
+        ],
+        "version_file": "VERSION",
+        "version_match": "([0-9]+(?:[.][0-9]+)*)",
+        "post_install": "install.sh",
+        "pre_remove": "store-remove.sh"
+      },
+      "menu": {
+        "system": "bananosdos",
+        "folder": "/storage/.config/rocknixds/apps/bananosdos",
+        "entry": "BananOS-DOS.sh",
+        "launch": "launch.sh",
+        "ports": false,
+        "media": {
+          "image": "assets/icon-256.png"
+        }
+      }
+    },
+    {
       "id": "bananos-pc98",
       "name": "BananOS-PC98",
       "tile": "BananOS-PC98",
