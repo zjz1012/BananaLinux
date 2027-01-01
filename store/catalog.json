@@ -1114,10 +1114,10 @@
       "developer": "xboo1985",
       "genre": "Emulator",
       "players": "1",
-      "releasedate": "20261225T000000",
+      "releasedate": "20261231T000000",
       "accent": "#a07ae6",
-      "summary": "支持 RG DS 与 RG DS Plus。APPDSUI 双屏选择器、114 款游戏离线图标与中文简介，上屏游玩、按 X 切换下屏原生菜单。",
-      "description": "Unofficial app, not affiliated with the BananaOS developers. EasyRPG Player 0.8.2 (aarch64 libretro core, SHA256 cd4e109f...) for RPG Maker 2000/2003 games on RG DS (640x480) and RG DS Plus (1024x768), running on stock banana-ui with no system patch. The redesigned APPDSUI dual-screen picker shows a 3-column grid of scraped game icons with filter chips and page dots on the upper screen, and the selected game title, author/source, Chinese synopsis and A/Y/X/B key bar on the lower screen (touch on the lower screen only). It scans both SD cards for game folders, ZIP/LZH packs and .squashfs/.sqsh images and decodes GBK titles from RPG_RT.ini. An offline database (assets/gameinfo.json) covers 114 RPG Maker 2000/2003 titles with 114 unified icons and 114 system shelf boxart images. In-game, the upper screen follows stock v0.7.1 input (B/Y stay on the upper screen in maps and battles); only X pauses the upper screen and pushes EasyRPG's native Scene_Menu onto the lower screen, with B stepping back and resuming the upper screen. RetroArch runs with video_driver = \"null\" and two pure-app DRM bridges drive the panels directly. First run asks Chinese or English once and remembers it; holding Select in a game restarts it; quitting a game returns straight to the picker. Only the visible page of 6 games is rendered, so startup stays fast with large libraries. Games and saves stay untouched by updates or removal. Free software (GPL-3.0); the Store follows its GitHub releases.",
+      "summary": "支持 RG DS 与 RG DS Plus。APPDSUI 双屏选择器、加载期闲置封面卡、逐游戏配置，114 款游戏离线图标与中文简介，复用掌机刮削封面，防双实例死机守护。",
+      "description": "Unofficial app, not affiliated with the BananaOS developers. EasyRPG Player 0.8.2 (aarch64 libretro core, SHA256 cd4e109f...) for RPG Maker 2000/2003 games on RG DS (640x480) and RG DS Plus (1024x768), running on stock banana-ui with no system patch. The APPDSUI dual-screen picker shows a 4x2 grid of game covers (PocketRM-style blurred backdrop + centered title art) with filter chips, page dots and save-slot badges on the upper screen, and the selected game's full path, engine, size, Chinese synopsis, real .lsd save slots, dynamically detected core version and a 5-key legend on the lower screen. An offline database (assets/gameinfo.json) covers 114 RPG Maker 2000/2003 titles with 114 unified icons, blurred backdrops and shelf boxart; covers for newly added games are generated automatically from each game's own Title artwork, and device-scraped shelf covers (<roms>/media/box/<stem>.png) are reused as-is, so EasyRPG never re-scrapes when the handheld already provides covers. During game load the lower screen shows the game's cover card until the core publishes its first frame. In game, B/Y stay on the upper screen in maps and battles; only X pauses the upper screen and pushes EasyRPG's native Scene_Menu onto the lower screen. Per-game profiles (assets/gameprofiles.json) can switch the info strip or the idle cover per title. RetroArch runs with video_driver = \"null\" and two pure-app DRM bridges drive the panels directly; shared-memory frames carry a CRC32 checksum so a corrupt frame keeps the previous one instead of flickering. First run asks Chinese or English once and remembers it; holding Select in a game restarts it; quitting a game returns straight to the picker; a stale-instance guard kills leftovers from previous sessions, so a second launch can never run two RetroArch instances and OOM-freeze the device. Games and saves stay untouched by updates or removal. Free software (GPL-3.0); the Store follows its GitHub releases.",
       "icon": "apps/easyrpg/icon.png",
       "screenshots": [
         "apps/easyrpg/screen-top.png",
@@ -1132,10 +1132,10 @@
       "release": {
         "github": "xboo1985/easyrpg-banana",
         "tag_prefix": "v",
-        "asset": "EasyRPG-{version}-aarch64.zip"
+        "asset": "EasyRPG-v{version}-BananaOS-aarch64.zip"
       },
       "package": {
-        "root": "EasyRPG",
+        "root": "apps/easyrpg",
         "dest": "/storage/.config/rocknixds/easyrpg",
         "check": "launch.sh",
         "keep": [
