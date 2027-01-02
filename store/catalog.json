@@ -943,8 +943,8 @@
       "players": "1",
       "releasedate": "20270102T000000",
       "accent": "#2563eb",
-      "summary": "Manage both cards, apps, themes and covers over Wi-Fi or USB. Version 1.2.2 adds in-app updates on the handheld.",
-      "description": "Update older versions through the store. In 1.2.2 the handheld menu checks for updates on launch. Press START to check again, then follow the download progress and reopen CFM when done. Updates keep the data folder. The web store refreshes on first visit, identifies built-in apps such as EasyPSP and EasyCast, and no longer treats install.sh as a launcher during ZIP import. Manage files on both cards, resume transfers, install themes and match local covers or try LinkRom online scraping. The interface is in Simplified Chinese. Use a trusted network and stop the service when finished.",
+      "summary": "Manage files, apps and themes over Wi-Fi or USB. Import NDS cheats for BananaDS in 1.2.3.",
+      "description": "Open File Manager in a browser to upload an R4 usrcheat.dat database from your phone or computer. CFM backs up the previous database, scans NDS games and converts matches to BananaDS .cht files. Review uncertain matches in the import dialog. SuperDrastic does not read .cht files, so conversion may switch the default DS emulator to BananaDS. Also supports resumable transfers, store apps, themes and LinkRom cover scraping (trial). Press START to check for updates. The interface is in Simplified Chinese. Use a trusted network and stop the service when finished.",
       "icon": "apps/cananafilemanager/icon.png",
       "screenshots": [
         "apps/cananafilemanager/screen-files.png",
