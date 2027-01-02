@@ -11,13 +11,13 @@
 ## 下载与版本选择
 
 > [!TIP]
-> **已刷入中文特供版 0.8.1 的玩家，待 0.8.3 发布后可直接 OTA 升级，无需重新刷卡。** 进入「设置 → 系统 → 更新 → 检查更新」即可。没有网络时，也可使用对应机型的离线升级包。
+> **已刷入中文特供版 0.8.1 的玩家，现在可直接 OTA 升级至 0.8.3，无需重新刷卡。** 进入「设置 → 系统 → 更新 → 检查更新」即可。没有网络时，也可使用对应机型的离线升级包。
 >
 > 重新刷卡的提示针对 0.8.1 的旧卡 GPT 分区表修复。OTA 会更新系统，保留原有分区布局。仍在使用旧分区表的玩家请参考[分区修复与离线恢复说明](docs/0.8.1.md)，遇到 Windows 初始化或格式化提示请取消。
 
 | 版本 | 适合谁 | 下载与进度 |
 |---|---|---|
-| **中文特供版 0.8.3** · [china-edition](https://github.com/zjz1012/BananaLinux/tree/china-edition) | 需要国内镜像、中文封面、拼音输入和可选应用管理的玩家 | **敬请期待，近期发布。** |
+| **中文特供版 0.8.3** · [china-edition](https://github.com/zjz1012/BananaLinux/tree/china-edition) | 需要国内镜像、中文封面、拼音输入和可选应用管理的玩家 | [下载正式版](https://github.com/zjz1012/BananaLinux/releases/tag/v0.8.3-bananaosCN) · 支持 OTA |
 | **纯净汉化版 0.8.3** · [main](https://github.com/zjz1012/BananaLinux/tree/main) | 想沿用上游系统体验，使用简体或繁体中文界面的玩家 | **敬请期待，近期发布。** |
 | **社区外挂包** | 想在现有系统上单独加装工具、着色器或补丁的玩家 | [下载 extras-v1](https://github.com/zjz1012/BananaLinux/releases/tag/extras-v1) · [安装说明](extras/README.md) |
 
@@ -27,10 +27,10 @@
 
 | 机型 | 完整镜像 · 会覆盖目标卡 | 离线升级包 · 保留原卡分区布局 | 校验文件 |
 |---|---|---|---|
-| **RG DS** | **敬请期待，近期发布。** | **敬请期待，近期发布。** | **敬请期待，近期发布。** |
-| **RG DS Plus** | **敬请期待，近期发布。** | **敬请期待，近期发布。** | **敬请期待，近期发布。** |
+| **RG DS** | [banana-rgds.img.gz](https://github.com/zjz1012/BananaLinux/releases/download/untagged-52693b2cc684355dd167/banana-rgds.img.gz) | [banana-rgds-0.8.3.update.tar](https://github.com/zjz1012/BananaLinux/releases/download/untagged-52693b2cc684355dd167/banana-rgds-0.8.3.update.tar) | [SHA256SUMS-rgds.txt](https://github.com/zjz1012/BananaLinux/releases/download/untagged-52693b2cc684355dd167/SHA256SUMS-rgds.txt) |
+| **RG DS Plus** | [banana-rgds-plus.img.gz](https://github.com/zjz1012/BananaLinux/releases/download/untagged-52693b2cc684355dd167/banana-rgds-plus.img.gz) | [banana-rgds-plus-0.8.3.update.tar](https://github.com/zjz1012/BananaLinux/releases/download/untagged-52693b2cc684355dd167/banana-rgds-plus-0.8.3.update.tar) | [SHA256SUMS-rgds-plus.txt](https://github.com/zjz1012/BananaLinux/releases/download/untagged-52693b2cc684355dd167/SHA256SUMS-rgds-plus.txt) |
 
-**发布后可按以下方式安装，操作前请备份重要数据。**
+**可按以下方式安装，操作前请备份重要数据。**
 
 - **完整刷机**：核对 SHA-256 后，用支持 `.img.gz` 的写卡工具将镜像写入对应机型的存储卡。刷卡前请再次确认目标盘。
 - **在线升级**：旧版中文特供用户进入「设置 → 系统 → 更新 → 检查更新」。
