@@ -941,10 +941,10 @@
       "developer": "acggxx",
       "genre": "Tool",
       "players": "1",
-      "releasedate": "20261220T000000",
+      "releasedate": "20270102T000000",
       "accent": "#2563eb",
-      "summary": "The card in a browser, in Chinese, with game covers and a store: upload from a phone, rename, ZIP a folder, install store apps.",
-      "description": "A Chinese-language file server on the handheld: the card in the browser of any phone, tablet or computer on the same Wi-Fi, with nothing installed on either side. Both cards, the folders and files on them: download one or a folder as a ZIP, upload by dropping files or whole folders on the page, rename, delete, make a folder, search names below the one on screen. Uploads go up in 4 MB chunks and keep their offsets, so a page closed halfway through a 3 GB file offers to carry on where it stopped the next time it is opened. Two more pages sit beside the files: a game manager that recognises ROMs for 22 platforms and matches covers from local scraped sets (Tianma, ES-DE, SaveDeck) against the card's roms folder, and a store manager that reads BananaOS's Store catalog to install, update and remove store apps. A full-screen SDL2 menu shows the service state, every address and a QR code, battery, and live transfer progress on the bottom screen, with a sleep guard that keeps the handheld awake while the lid is closed. The interface, menu and documents are Simplified Chinese only. Plain http on 8081 and https on 8444; the certificate, log and pid file stay in the app's data folder, and an update keeps them. Starts and stops from its tile, one press each way.",
+      "summary": "Manage both cards, apps, themes and covers over Wi-Fi or USB. Version 1.2.2 adds in-app updates on the handheld.",
+      "description": "Update older versions through the store. In 1.2.2 the handheld menu checks for updates on launch. Press START to check again, then follow the download progress and reopen CFM when done. Updates keep the data folder. The web store refreshes on first visit, identifies built-in apps such as EasyPSP and EasyCast, and no longer treats install.sh as a launcher during ZIP import. Manage files on both cards, resume transfers, install themes and match local covers or try LinkRom online scraping. The interface is in Simplified Chinese. Use a trusted network and stop the service when finished.",
       "icon": "apps/cananafilemanager/icon.png",
       "screenshots": [
         "apps/cananafilemanager/screen-files.png",
